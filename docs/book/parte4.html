@@ -37,7 +37,7 @@
 </table>
 
 <h2>13.4 Una variable a la vez</h2>
-<p>Si entre dos mediciones cambian dos cosas, la diferencia no se puede atribuir a ninguna. Es la regla 3 de la bitácora y la que más esfuerzo cuesta cumplir, porque en una salida a la azotea todo cambia a la vez: la hora, la temperatura, la posición del Sol, quién está cerca. La caza del peine de 357 kHz (octubre) tardó días precisamente porque se fue descartando un sospechoso por vez: la fuente de poder, las ranuras de la caja, el cable de red, el arnés de termómetros, y al final la distancia a la Raspberry (3 m contra 1 m).</p>
+<p>Si entre dos mediciones cambian dos cosas, la diferencia no se puede atribuir a ninguna. Es la regla 3 de la bitácora y la que más esfuerzo cuesta cumplir, porque en una salida a la azotea todo cambia a la vez: la hora, la temperatura, la posición del Sol, quién está cerca. La caza de la peineta de 357 kHz (octubre) tardó días precisamente porque se fue descartando un sospechoso por vez: la fuente de poder, las ranuras de la caja, el cable de red, el arnés de termómetros, y al final la distancia a la Raspberry (3 m contra 1 m).</p>
 
 <h2>13.5 El veredicto escrito antes</h2>
 <p>Con los datos en la mano, siempre hay una manera de leerlos que da el resultado que uno quería: cambiar la ventana, sacar un punto «raro», comparar máximos en vez de áreas. Cada decisión parece razonable por separado. La defensa es decidir todo eso <b>antes</b> de ver los datos: qué se va a calcular, en qué rango, y qué resultado significa qué. Después solo se aplica la regla.</p>
@@ -47,7 +47,7 @@
 <table>
 <tr><th>Receta</th><th>Pregunta</th><th>Veredicto escrito</th></tr>
 <tr><td>CHAIN-CHECK</td><td>¿Está el hidrógeno donde siempre? (4 min)</td><td>si no aparece, no se corre nada más: la cadena tiene un problema</td></tr>
-<tr><td>VEL-AB</td><td>¿El −5 km/s del 19-11 es del salto, del centrado o de la noche?</td><td>B corre y C no → centrado; B y C corren → salto; ninguno → la noche. Se compara el perfil completo, nunca el máximo</td></tr>
+<tr><td>VEL-AB</td><td>¿El −5 km/s del 19-11 es del salto, del centrado o de la sesión?</td><td>B corre y C no → centrado; B y C corren → salto; ninguno → la sesión. Se compara el perfil completo, nunca el máximo</td></tr>
 <tr><td>SMC-ONOFF</td><td>¿Hay exceso en +120…+200 km/s sobre dos OFF a su altura?</td><td>esperado 0,6–0,9 % de Tsys; NO DETECTADA si ON − OFF es negativo y repetible</td></tr>
 <tr><td>LMC-ONOFF</td><td>¿Hay exceso en +220…+300 km/s?</td><td>esperado ~0,8–1,0 %; salto de 300 kHz para alejar el fantasma</td></tr>
 <tr><td>ROTATION</td><td>¿Qué tan rápido gira la galaxia a 1–7 kpc del centro?</td><td>bordes terminales en ambos lados del centro; corre después de VEL-AB</td></tr>
@@ -60,42 +60,138 @@
 
 <!-- ================================================================ -->
 <h1><span class="num">Capítulo 14</span>Lo que hicimos</h1>
-<p class="lead">Los resultados de ALMITA hasta el 25 de noviembre de 2026, contados con el mismo criterio de las recetas: qué se preguntó, qué salió y qué tan firme es. Incluye lo que no salió, que enseñó tanto como lo que sí.</p>
+<p class="lead">Los resultados de ALMITA hasta el 25 de noviembre de 2026, contados con el mismo criterio de las recetas: qué se preguntó, cómo se midió, qué salió, qué dijo la auditoría y qué tan firme quedó. Incluye lo que no salió, que enseñó tanto como lo que sí.</p>
+
+<p>Este capítulo junta todo lo anterior. Cada resultado usa piezas de los capítulos 1 a 12: el factor Y (capítulo 9) dice cuánto ruido trae el receptor, la conmutación (capítulo 10) limpia la forma de banda, REDUCE (capítulo 12) pasa los espectros a velocidad, y el punto tangente (capítulo 4) convierte un borde del espectro en una velocidad de rotación. Si algo de lo que sigue suena raro, vuelve al capítulo de la pieza.</p>
+<p>Las tres noches con cielo forman una escalera. Cada una arregló la debilidad más grande de la anterior:</p>
+<table>
+<tr><th></th><th>05-11</th><th>12-11</th><th>19-11</th></tr>
+<tr><td>Feed</td><td>dipolo sin balún</td><td>balún Pawsey + placa a 85 mm</td><td>el mismo del 12-11</td></tr>
+<tr><td>Factor Y</td><td>1,53 dB</td><td>4,71 dB</td><td>—</td></tr>
+<tr><td>Método</td><td>espectro directo, sin conmutar</td><td>conmutación de 600 kHz</td><td>conmutación de 300 kHz + pares ON/OFF</td></tr>
+<tr><td>Quién apuntaba</td><td>OBSERVE, grilla 5 × 5</td><td>OBSERVE, grillas 5 × 5</td><td>SURVEY, piloto automático</td></tr>
+<tr><td>Procesado</td><td>QUICKLOOK</td><td>REDUCE (v2) + SCIENCE</td><td>REDUCE (v2 + máscara) + SCIENCE</td></tr>
+<tr><td>Pregunta</td><td>¿se ve el hidrógeno?</td><td>¿se ve limpio en todos los puntos?</td><td>¿se ve girar la galaxia?</td></tr>
+</table>
 
 <h2>14.1 05-11: la primera detección</h2>
-<p>Noche en la azotea, sin balún ni conmutación, con un factor Y de 1,53 dB. La corrida de las 23:01:25, un grid de 5 × 5 en <i>l</i> = +20°, se comparó espectro por espectro con lo que predice HI4PI llevado a nuestra referencia de velocidad. Correlación +0,43 a +0,77 en los 6 puntos comparables; con el eje de frecuencia espejado, −0,32 a +0,11 <span class="tag med">MEDIDO</span>. Reprocesado el 25-11 con REDUCE, la correlación queda en 0,37–0,51, y el espectro de HI4PI de <em>otro</em> punto da casi lo mismo: hay hidrógeno y con el signo correcto, pero la prueba no distingue el apuntado. La sesión de 80 puntos de esa noche es la portada de este libro: en las 25 líneas del plano la joroba llega a 0,4–0,65 dB.</p>
-<p><b>Qué tan firme:</b> detección real, pero con ondas de ±2–6 % por la deriva del receptor (capítulo 8) y sin pasar por REDUCE. Fue la razón para construir la conmutación.</p>
+<p><b>La pregunta.</b> La más simple de todas: con la cadena completa armada en la azotea (plato, dipolo, LNA, SDR, montura), ¿aparece la línea de 21 cm donde debe aparecer?</p>
+<p><b>El instrumento esa noche.</b> El dipolo todavía no tenía balún y no existía la conmutación. El factor Y salió de 1,53 dB <span class="tag med">MEDIDO</span>. Con la carga a unos 17 °C <span class="tag sup">SUPUESTO</span>, eso da una <i>T</i><sub>sys</sub> de ~246 K: se perdían unos 4 dB antes del LNA. Además, el punto «HI ALTO» del asistente salió 4,6 dB <em>por encima</em> de la carga, cosa que el cielo no puede hacer: era interferencia. O sea, un instrumento con el doble de ruido del que tendría una semana después.</p>
+<p><b>Cómo se midió.</b> La corrida de las 23:01:25 fue una grilla de 5 × 5 apuntados en <i>l</i> = +20°, cruzando el plano de la galaxia. Cada apuntado dio un espectro, mirado con QUICKLOOK, sin pasar por REDUCE. Para saber si lo que se veía era hidrógeno, cada espectro se comparó con lo que <em>predice</em> HI4PI, el mapa profesional de hidrógeno de todo el cielo, para ese mismo apuntado, llevado a nuestra referencia de velocidad de ese instante (capítulo 3).</p>
+<p><b>Qué salió.</b> En los 6 puntos que caen dentro del cubo de HI4PI que teníamos, la correlación fue de +0,43 a +0,77 <span class="tag med">MEDIDO</span>. Y vino con una primera prueba de control: dar vuelta el eje de frecuencias, como si el gas que se aleja se acercara. Con el eje espejado, la correlación cayó a −0,32…+0,11. Si lo medido fuera una joroba cualquiera del receptor, daría lo mismo con el eje al derecho o al revés. No da lo mismo: la línea está del lado correcto de la velocidad.</p>
+
+<div class="box calc"><div class="box-title">Cuenta · qué mide una correlación</div>
+<p>La correlación <i>r</i> compara la <em>forma</em> de dos curvas, canal por canal. Vale 1 si suben y bajan juntas, 0 si no tienen nada que ver y −1 si una es el espejo de la otra. No le importa la escala: un espectro de 2 % y otro de 20 % con la misma forma dan <i>r</i> = 1.</p>
+<p>Eso es una ventaja, porque permite comparar sin calibrar en kelvin. Pero también es una trampa: si todos los espectros de una zona del cielo tienen más o menos la misma forma, <i>r</i> sale alto para cualquiera de ellos. Esa trampa vuelve en 14.2 y en la auditoría.</p></div>
+
+<p><b>Qué dijo la auditoría (25-11).</b> La misma corrida, pasada por REDUCE y comparada con HI4PI promediado sobre nuestro haz de 20°, da <i>r</i> = 0,37–0,51 en 7 puntos (0,83 en <i>l</i> = 20°, <i>b</i> = 0). El espejo sigue fallando (0,00–0,36). Pero apareció la prueba que faltaba: comparar cada espectro con el HI4PI de <em>otro</em> punto de la grilla. Da casi lo mismo, y uno a 20° de distancia da 0,41. El apuntado verdadero salió mejor que los demás en 1 de 7 puntos. Además, sin conmutación, la base cambiaba 0,55 % rms entre la primera y la segunda mitad de una misma captura: la deriva del receptor (capítulo 8) <span class="tag med">MEDIDO</span>.</p>
+<p>La portada de este libro es la sesión de 80 puntos de esa misma noche (23:19:34). En las 25 líneas del plano, la joroba llega a 0,4–0,65 dB.</p>
+<p><b>Qué tan firme:</b> detección real de hidrógeno galáctico, con el signo de velocidad correcto. Lo que no demuestra es que cada espectro calce con su apuntado. Y la base ondulaba ±2–6 % por la deriva del receptor, del mismo tamaño que la línea en las zonas débiles.</p>
+<div class="box"><div class="box-title">En ALMITA · por qué esta noche trajo la conmutación</div>
+<p>La línea se veía, pero montada sobre una forma de banda que se movía mientras se medía. Promediar más no ayuda contra eso: la forma se mueve, no es ruido. La respuesta fue la conmutación de frecuencia (capítulo 10): alternar rápido entre dos sintonías y restarlas, para que la forma del receptor se cancele y la línea quede. El 9-11 en el banco, la forma de banda de ±14,6 % cayó a ±0,12–0,19 % en el espectro plegado <span class="tag med">MEDIDO</span>.</p></div>
 
 <h2>14.2 12-11: la noche de la madurez</h2>
-<p>Feed nuevo con balún Pawsey y placa a 85 mm (ROE 1,14). Factor Y de 4,71 dB, <i>T</i><sub>sys</sub> ≈ 122 K <span class="tag med">MEDIDO</span>. El grid de <i>l</i> = 20° repetido con conmutación (40 s por punto): hidrógeno en los 25 puntos, base 4 veces más plana que el 05-11, y espectro por espectro contra el cubo de HI4PI pasado por nuestro haz, <b>r = 0,95–0,99</b> <span class="tag med">MEDIDO</span>. El grid de alta latitud (<i>b</i> ≈ −52°) vio el gas local débil (1–3 %).</p>
-<p>La auditoría del 25-11 le hizo a ese r la prueba nula: correlacionar cada espectro nuestro con el HI4PI de <em>otro</em> punto del grid. Dio 0,91–0,98, casi igual; un punto a 20° de distancia, 0,95. El r alto dice que medimos el hidrógeno de esa zona con su forma correcta en velocidad (con el eje espejado cae a 0,3–0,65), no que cada espectro calce con su apuntado. Con los mapas pasa algo parecido: dentro de cada grid r = 0,49 y 0,72, y correr los apuntados 20–40° calza igual.</p>
-<p><b>Qué tan firme:</b> la mejor noche hasta ahora, y la línea es real en los 25 puntos (su área queda decenas de veces sobre el nulo de solo ruido). Lo que no se puede afirmar todavía es el calce punto a punto con HI4PI, ni los detalles del mapa.</p>
+<p><b>La pregunta.</b> Con el feed nuevo y la conmutación, ¿se ve el hidrógeno limpio en <em>todos</em> los puntos de la misma grilla, y se parece a HI4PI?</p>
+<p><b>El feed nuevo.</b> Dipolo con balún Pawsey en RG-58 (37–38 mm entre soldaduras, el largo que dio NEC con las chaquetas de PVC), brazos de 37 mm y la placa reflectora a 85 mm. Con la NanoVNA, a 1420 MHz: 56,5 + j2,6 Ω, ROE 1,14 <span class="tag med">MEDIDO</span>. En palabras: casi toda la potencia que capta el dipolo entra al LNA.</p>
+<p><b>Dos factores Y y una lección.</b> El primer asistente de esa tarde dio Y = 2,85 dB. Parecía poco para el feed nuevo. La explicación salió de una curva de potencia contra altura: hacia el este y el sur-sureste, el cielo está «caliente» hasta unos 60° de altura (Y = 0,1–1,6 dB a 30–45°, 4,3–4,6 dB a 75°) <span class="tag med">MEDIDO</span>. El punto HI BAJO, que debía ser cielo frío, había caído justo en ese sector (azimut 122°, altura 63°). Se repitió el asistente con HI BAJO a 74° de altura: <b>Y = 4,71 dB</b>, <i>T</i><sub>sys</sub> ≈ 122 K, antena ≈ 63 K <span class="tag med">MEDIDO</span>. La <i>T</i><sub>sys</sub> usa el ruido del LNA de su hoja de datos <span class="tag sup">SUPUESTO</span>: con un ruido de LNA entre 35 y 80 K, queda entre 113 y 129 K. La regla que se había fijado era «4 dB o más y el Kraken no hace falta». Se cumplió.</p>
+
+<div class="box calc"><div class="box-title">Cuenta · qué significa pasar de 1,53 a 4,71 dB</div>
+<p>El factor Y es el cociente entre la potencia con la carga tibia y con el cielo frío. 1,53 dB es un cociente de 1,42; 4,71 dB es 2,96. Con la carga a ~300 K, un cociente mayor quiere decir que el receptor aporta menos ruido propio.</p>
+<p>De 246 K a 122 K, la <i>T</i><sub>sys</sub> bajó a la mitad. Por la ecuación del radiómetro (capítulo 5), el ruido relativo es proporcional a <i>T</i><sub>sys</sub>, y para llegar al mismo ruido hace falta un tiempo proporcional a <i>T</i><sub>sys</sub>². Lo que el 05-11 lograba en 4 minutos, el 12-11 lo logra en 1 <span class="tag mod">MODELO</span>.</p></div>
+
+<p><b>Cómo se midió.</b> La misma grilla de <i>l</i> = 20° del 05-11, ahora con conmutación de 600 kHz y 40 s por punto. Después, REDUCE con ESTIMATOR v2 (capítulo 12) y SCIENCE para el mapa.</p>
+<p><b>Qué salió.</b> Hidrógeno en los 25 puntos, corriéndose en frecuencia de un punto a otro como debe. Comparado con el 05-11: la misma forma de línea (correlación 0,77 entre las dos noches) y una base 4 veces más plana. La línea quedó de 3,1 a 14,4 veces sobre la estructura residual de la base <span class="tag med">MEDIDO</span>. Espectro por espectro contra HI4PI pasado por nuestro haz: <b><i>r</i> = 0,95–0,99</b> <span class="tag med">MEDIDO</span>. Esa misma noche, una grilla de alta latitud (<i>b</i> ≈ −52°, lejos del plano) vio el gas local débil, de 1 a 3 % sobre la <i>T</i><sub>sys</sub>.</p>
+
+<p><b>Qué dijo la auditoría (25-11).</b> El 0,95–0,99 se reproduce. Pero la prueba nula, correlacionar cada espectro nuestro con el HI4PI de <em>otro</em> punto de la grilla, dio 0,91–0,98. Con el HI4PI a 3°, 10° y 20° de distancia: 0,977, 0,975 y 0,948. Casi no cae. El apuntado verdadero fue el mejor en 3 de 7 puntos. Con el eje espejado, en cambio, cae a 0,3–0,65.</p>
+<p>¿Por qué? Porque con un haz de 20°, cerca del plano, todos los espectros de esa zona tienen casi la misma forma: el mismo gas, visto un poco más a la izquierda o a la derecha. El <i>r</i> alto prueba que medimos el hidrógeno de esa región con su forma correcta en velocidad. No prueba que cada espectro corresponda a su punto. Hay un detalle más: solo teníamos un cubo de HI4PI (CAR_E01), y nuestro haz de 20° quedaba cubierto entre el 44 y el 63 %. La comparación estaba hecha con la mitad del haz.</p>
+<p>Con los mapas pasa algo parecido. El panel de STATUS daba <i>r</i> = 0,92 contra HI4PI, juntando las dos grillas del 12-11. Dentro de cada grilla, la auditoría da 0,49 (plano) y 0,72 (alta latitud), y correr los apuntados 20–40° calza igual o mejor. Casi todo el 0,92 venía del contraste entre una zona brillante (el plano) y una débil (la alta latitud).</p>
+<div class="box warn"><div class="box-title">Ojo · el termómetro que distingue verano de invierno</div>
+<p>Un termómetro que separa verano de invierno no necesariamente separa un martes de un miércoles. El mapa combinado separa el plano de la alta latitud (verano e invierno). Dentro de cada grilla, distinguir un punto de su vecino (martes y miércoles) todavía no se logra. En la alta latitud, los vecinos casi no se parecen entre sí (<i>r</i> = 0,12) y hay áreas negativas en una esquina, que el hidrógeno no puede dar.</p></div>
+<p><b>Qué tan firme:</b> la mejor noche hasta ahora. La línea es real en los 25 puntos: sus áreas son unas 35 veces la dispersión del nulo hecho con la carga (14.6). El factor Y se confirmó desde los bytes crudos (cociente 2,960 = 4,71 dB). Lo que no se puede afirmar todavía es el calce punto a punto con HI4PI, ni los detalles finos del mapa.</p>
 
 <h2>14.3 19-11: la galaxia girando</h2>
-<p>Primera corrida del piloto automático SURVEY con la montura real: 99 capturas de 2 minutos, ninguna fallida. Espectros a lo largo del plano de <i>l</i> = −30° a +30°, con conmutación de 300 kHz y además pares ON/OFF para los bordes.</p>
+<p><b>La pregunta.</b> La del capítulo 4: si el disco gira, el gas a un lado del centro galáctico tiene que alejarse y al otro acercarse. ¿Se ve eso con ALMITA? Y si se ve, ¿se puede sacar la velocidad de giro?</p>
+<p><b>Cómo se midió.</b> Fue la primera corrida del piloto automático SURVEY con la montura real: 99 capturas de 2 minutos, ninguna fallida. Hubo dos tipos de medición:</p>
+<ul>
+<li><b>NUCLEO:</b> espectros a lo largo del plano, de <i>l</i> = −30° a +30°, en 9 tandas, con conmutación de 300 kHz y el centro en <code>auto</code>, que corre la ventana hacia el borde del gas rápido (capítulo 10).</li>
+<li><b>ON/OFF:</b> 6 apuntados ON en <i>l</i> = ±10°, ±20° y ±30°, y 2 OFF en <i>b</i> = −40°, lejos del plano. Restar el OFF deja el gas del ON sin la ventana limitada de la conmutación, que es lo que hace falta para ver el borde del espectro.</li>
+</ul>
 <figure>{{img:rotation}}
 <figcaption><b>Figura 14.1.</b> La rotación de la Vía Láctea vista desde la azotea, 19-11. (a) Espectros a lo largo del plano: el gas a <i>l</i> &gt; 0 se aleja (rojo), a <i>l</i> &lt; 0 se acerca (azul). (b) Velocidad media con una ventana simétrica en torno a 0 (negro) y con la ventana que se usó primero (gris). (c) Dos espectros ON/OFF con el borde medido a dos umbrales. (d) Cada «velocidad de rotación» separada en lo medido (el borde) y lo supuesto (V₀). Versión reprocesada el 25-11. <span class="tag med">MEDIDO</span></figcaption></figure>
-<p>Es el resultado del capítulo 4 hecho con nuestro instrumento: el gas a un lado del centro galáctico se aleja y al otro se acerca. Con una ventana simétrica, la velocidad media va de +18 km/s en <i>l</i> = +30° a −19 km/s en −30°, pasando por 0 en el centro.</p>
-<p>Al principio publicamos además dos velocidades de rotación, 200 ± 15 y 218 ± 5 km/s. La auditoría del 25-11 las retiró. El borde del espectro se mide contra un umbral de ~0,45 %, y la base del ON/OFF ondulaba ±1–2 % porque los OFF estaban 20–40° más altos que los ON: el borde lo decidía la base. En <i>l</i> = −20° cambiar el umbral de 3 % a 5 % movía V de 257 a 204 km/s. Y en <i>l</i> = +30° la mitad de V era el V₀ supuesto. Las velocidades medias publicadas también estaban infladas: la conmutación centrada hacia el borde dejaba ventanas como −31…+250 km/s, que empujan el promedio hacia afuera.</p>
-<p><b>Qué tan firme:</b> el giro del disco, sin ambigüedad. El borde de <i>l</i> = +30° (+104 ± 2 km/s con cualquier umbral), firme. Una curva de rotación, todavía no: hace falta ON y OFF a la misma altura, alternados muchas veces, y resolver el corrimiento de −5 km/s de esa noche (VEL-AB).</p>
+<p><b>Qué salió: el giro.</b> Es el resultado del capítulo 4 hecho con nuestro instrumento. La forma más simple de verlo es la <b>velocidad media</b> de la línea en cada dirección: el promedio de las velocidades, pesado por cuánto hidrógeno hay a cada velocidad. Con una ventana simétrica en torno a 0 <span class="tag med">MEDIDO</span>:</p>
+<table>
+<tr><th><i>l</i></th><th class="r">+30°</th><th class="r">+20°</th><th class="r">+10°</th><th class="r">0°</th><th class="r">−10°</th><th class="r">−20°</th><th class="r">−30°</th></tr>
+<tr><td>velocidad media (km/s)</td><td class="r">+18,3</td><td class="r">+6,9</td><td class="r">+2,8</td><td class="r">+0,2</td><td class="r">−2,8</td><td class="r">−9,0</td><td class="r">−19,2</td></tr>
+</table>
+<p>Positiva a un lado, negativa al otro, cero en el centro y más grande cuanto más lejos. El signo se mantiene con cualquier ventana. Eso es la galaxia girando.</p>
+<div class="box warn"><div class="box-title">Ojo · la ventana que infla el promedio</div>
+<p>Lo primero que publicamos fue +23 / +2 / −26 km/s en <i>l</i> = +30 / 0 / −30°, y en ±10° y ±20° los valores salían 2 a 5 veces más grandes que en la tabla. La causa: el centro <code>auto</code> corre la ventana hacia el gas rápido. En <i>l</i> = +10° la ventana cubría de −31 a +250 km/s. La receta promediaba hasta ±100 km/s, así que hacia un lado entraba gas hasta 100 km/s y hacia el otro solo hasta 31. Es como sacar la estatura promedio de un curso dejando entrar a todos los altos y solo a algunos bajos. La regla que quedó: la velocidad media se calcula con una ventana simétrica, o con la misma ventana para todas las direcciones.</p></div>
+
+<p><b>Qué salió: las velocidades de rotación, y por qué se retiraron.</b> Al principio publicamos además dos velocidades de rotación: 200 ± 15 km/s a 2,8 kpc del centro y 218 ± 5 km/s a 4,1 kpc. Salían del <b>borde</b> del espectro ON/OFF, la velocidad más alta a la que todavía hay gas (el punto tangente del capítulo 4). La auditoría del 25-11 las retiró, por tres razones:</p>
+<ul>
+<li><b>El umbral.</b> El borde se mide donde el perfil cae al 3 % de su máximo, que aquí es ~0,45 % de la <i>T</i><sub>sys</sub>. Pero la base del ON/OFF ondulaba ±1–2 %, porque los OFF estaban a 67–82° de altura y los ON a 36–50°. Y el cielo cambia con la altura, como mostró la curva del 12-11. Cuando la ondulación es de dos a cuatro veces el umbral, el borde lo decide la base y no el gas.</li>
+<li><b>La sensibilidad.</b> En <i>l</i> = −20°, cambiar el umbral del 3 % al 5 % del máximo movía el borde de −182 a −129 km/s.</li>
+<li><b>El supuesto.</b> Para pasar del borde a la velocidad de giro hay que sumar el giro del Sol, que no medimos.</li>
+</ul>
+<div class="box calc"><div class="box-title">Cuenta · cuánto de la «velocidad de rotación» era supuesto</div>
+<p>De la ecuación 4.2, la velocidad de giro en el punto tangente es <i>V</i> = |<i>v</i><sub>t</sub>| + <i>V</i>₀ · |sen <i>l</i>|, con <i>V</i>₀ = 220 km/s, el giro del Sol <span class="tag sup">SUPUESTO</span>.</p>
+<p><b>En <i>l</i> = +30°:</b> sen 30° = 0,5, así que <i>V</i>₀ aporta 110 km/s. El borde medido es 105 km/s, y <i>V</i> = 105 + 110 = 215 km/s. La mitad del número es el supuesto.</p>
+<p><b>En <i>l</i> = −20°:</b> sen 20° = 0,342, así que <i>V</i>₀ aporta 75 km/s. Con el borde a 182 km/s, <i>V</i> = 257. Con el borde a 129, <i>V</i> = 204. Un cambio de umbral movió la «medición» 53 km/s, mucho más que el ±15 publicado.</p>
+<p>Por eso «dentro del rango profesional» era en buena parte circular: si se le suman 110 km/s de un valor profesional, el resultado se parece a los valores profesionales.</p></div>
+<p>Lo que sí quedó en pie es el borde de <i>l</i> = +30°: +104 ± 2 km/s con cualquier umbral <span class="tag med">MEDIDO</span>.</p>
+<p><b>Una pregunta abierta: el corrimiento de −5 km/s.</b> En <i>l</i> = 10° y 20°, el hidrógeno del 19-11 aparece 5 a 6,5 km/s más abajo que en HI4PI, y también que en nuestro propio 12-11 (−5,25). Se ve en el centro de la línea y en el plegado crudo, sin REDUCE, y un error de apuntado de hasta 9° no lo explica. Separando por tanda apareció algo más raro: en <i>l</i> = 20°, las tandas B1–B3 (15:01–16:01) dan −8,3 km/s y las B4–B5 (16:30–16:40) dan −1 km/s, en el mismo modo <span class="tag med">MEDIDO</span>. El corrimiento cambia con la hora. La receta VEL-AB (capítulo 13) está hecha para separar las explicaciones: el salto, el centrado o algo de esa sesión.</p>
+<p><b>Qué tan firme:</b> el giro del disco, sin ambigüedad. El borde de <i>l</i> = +30°, firme. Una curva de rotación, todavía no: hace falta ON y OFF a la misma altura, alternados muchas veces, y resolver el corrimiento de −5 km/s de esa sesión (VEL-AB).</p>
 
 <h2>14.4 Las Nubes de Magallanes: lo que no salió</h2>
-<p>Tres intentos, tres no.</p>
-<p><b>SMC, 12-11.</b> Dos pasadas mostraron la misma joroba de +4–5 % cerca de +165 km/s, y el punto vacío no la tenía. Parecía una detección. Una hora después, con el mismo método, la joroba no estaba; los puntos lejanos daban +1,6 a +1,9 %. Veredicto: NO CONFIRMADA <span class="tag med">MEDIDO</span>.</p>
-<p><b>LMC, 12-11.</b> Barrido horizontal a la altura de la Nube: en la LMC el exceso salió <em>negativo</em> (−1,6 %), y puntos vecinos separados 7,5° saltaban de −1,6 a +3,0, algo imposible con un haz de 20°. Veredicto: NO DETECTADA. Hallazgo útil: la misma dirección repetida daba el mismo valor. La base depende de la dirección.</p>
+<p>Las Nubes son dos galaxias vecinas, visibles todo el año desde Chile. Su hidrógeno se mueve a +160 km/s (la Chica, SMC) y a +260 km/s (la Grande, LMC), lejos del gas de nuestra galaxia, así que en el espectro no se confunden. El problema es el brillo. Las Nubes miden de unos grados a una decena, y nuestro haz de 20° las diluye con cielo vacío alrededor. Según el cubo GASS, la señal esperada es de alrededor de 1 K, cerca del 1 % de la <i>T</i><sub>sys</sub>, y la de la SMC es de 0,6–0,9 % <span class="tag mod">MODELO</span>.</p>
+<div class="box calc"><div class="box-title">Cuenta · ¿alcanza la sensibilidad?</div>
+<p>Con la ecuación del radiómetro, el ruido relativo es 1/√(<i>B</i>·τ). Con canales suavizados a ~20 km/s (unos 95 kHz) y 2 minutos: √(95 000 × 120) ≈ 3400, así que el ruido es ~0,03 % de la <i>T</i><sub>sys</sub>. La conmutación lo empeora en un factor de 2 o algo más, porque reparte el tiempo entre dos sintonías y resta. Aun así queda bajo 0,1 % <span class="tag mod">MODELO</span>.</p>
+<p>Una señal de 0,6 % queda varias veces sobre ese ruido. En el papel, 2 minutos bastan. Si la Nube no aparece, no es por falta de tiempo.</p></div>
+<p>Hubo tres intentos y ninguno salió.</p>
+<p><b>SMC, 12-11.</b> A las 20:33–20:42, con conmutación de ±600 kHz centrada en +168 km/s (topocéntrico) y 2 minutos por pasada, el orden fue SMC, punto vacío, SMC. Las dos pasadas a la SMC mostraron la <em>misma</em> joroba (correlación 0,99 entre ellas), de +5,0 % y +4,1 %, cerca de +165 km/s y de 50–60 km/s de ancho. El punto vacío no la tenía. Parecía una detección. Una hora después, con el mismo método, un corte de la SMC hacia el vacío no mostró la joroba en la SMC (−0,25 % y −1,55 %), y los puntos lejanos daban +1,6 a +1,9 %. La temperatura del receptor había cambiado solo 0,25 °C, así que la culpa no era del calor. Veredicto: NO CONFIRMADA <span class="tag med">MEDIDO</span>.</p>
+<p><b>LMC, 12-11.</b> De 23:46 a 00:19 se hizo un barrido horizontal a la altura de la LMC (43°), de −45° a +30° en azimut cada 7,5°, con ±300 kHz para alejar el fantasma del gas local (capítulo 10). En la LMC el exceso salió <em>negativo</em> (−1,65 %). Puntos vecinos separados 7,5° saltaban de −1,6 a +3,0 y volvían a −1,6, algo imposible con un haz de 20°, que mezcla todo lo que está a menos de 10°. Veredicto: NO DETECTADA. Pero dejó un hallazgo útil: la LMC repetida 13 minutos después dio casi el mismo valor (−1,62 %). La base depende de hacia dónde apunta el plato, y se repite.</p>
 <figure>{{img:smc}}
 <figcaption><b>Figura 14.2.</b> SMC, 19-11: 20 pasadas de 2 min con conmutación de ±650 kHz centrada en +160 km/s. La SMC da −4,6 % en las 6 pasadas; los OFF, alrededor de 0. El hidrógeno solo puede sumar: un valor negativo y repetible no es cielo, es la base que cambia con la dirección. La franja gris del panel inferior es lo esperado según GASS. <span class="tag med">MEDIDO</span></figcaption></figure>
-<p><b>SMC, 19-11.</b> Veredicto: NO DETECTADA. La señal esperada (0,6–0,9 %) es diez veces menor que la estructura de ±5 % que aparece solo hacia la SMC, al sur, en el sector «caliente» de la curva contra altura.</p>
-<p><b>Qué se aprendió:</b> las Nubes no fallan por falta de sensibilidad (la ecuación del radiómetro dice que 2 minutos bastan para bajar el ruido a una fracción de la señal), sino por un sistemático que depende de la dirección. Eso cambió el diseño: OFF a la misma altura, alternando muchas veces (recetas SMC-ONOFF y LMC-ONOFF).</p>
+<p><b>SMC, 19-11.</b> Fueron 20 espectros reducidos, alternando la SMC con tres OFF. En la ventana de la SMC salió −4,6 %, negativo en las 6 pasadas. Los OFF dieron ~0 (+0,1, 0,0 y +0,7 %). Veredicto: NO DETECTADA. La estructura de ±5 % aparece solo hacia la SMC, que está al sur, a 45–48° de altura, en el sector «caliente» de la curva contra altura. La señal esperada (0,6–0,9 %) es de seis a ocho veces menor que esa estructura.</p>
+<div class="box warn"><div class="box-title">Ojo · ruido contra sistemático</div>
+<p>El <b>ruido</b> cambia cada vez que se mide, y promediando baja. Un <b>sistemático</b> da lo mismo cada vez que se mide en las mismas condiciones, y promediando no baja nada: solo se vuelve más preciso, no más correcto. La LMC repetida a los 13 minutos con el mismo valor, y la SMC negativa en 6 de 6 pasadas, son la firma de un sistemático. Integrar una hora más no lo habría arreglado.</p></div>
+<p><b>Qué se aprendió:</b> las Nubes no fallan por falta de sensibilidad, sino por un sistemático que depende de la dirección. Eso cambió el diseño: los OFF van a la <em>misma altura</em> que la Nube (40° al este y al oeste en azimut), y se alterna muchas veces Nube y OFF (recetas SMC-ONOFF y LMC-ONOFF, capítulo 13).</p>
 
 <h2>14.5 21-11: retirar un resultado</h2>
-<p>Desde el 05-11 se repetía que nuestro hidrógeno salía «3 a 10 km/s por encima de HI4PI». La auditoría del 21-11, preparando la charla en ALMA, lo retiró. Venía de comparar máximos de perfiles con techo plano y dos jorobas; ajustando el perfil completo (escala, base lineal y corrimiento) sobre el REDUCE oficial del 12-11, el corrimiento fue <b>+0,06 km/s</b> con dispersión 1,1 <span class="tag med">MEDIDO</span>. La cadena se verificó entera: el paso a LSRK coincide con un cálculo independiente a 6 m/s, el plegado está bien, las dos sintonías coinciden.</p>
-<p>La auditoría dejó una pregunta nueva, más honesta: el −5 a −6,5 km/s del 19-11, que además cambia con la hora. Y una advertencia: contra el cubo GASS todo sale −3 a −7 km/s, incluso el 12-11, así que el cero de velocidad de nuestro armado de GASS no está verificado y GASS no sirve de referencia de velocidad hasta revisarlo.</p>
+<p>Desde el 05-11 se repetía que nuestro hidrógeno salía «3 a 10 km/s por encima de HI4PI». Se había anotado como algo «por explicar», y empezaba a parecer un hallazgo. La auditoría del 21-11, preparando la charla en ALMA, lo retiró.</p>
+<p><b>De dónde venía el error.</b> El número salía de comparar el <em>máximo</em> de nuestro perfil con el máximo de HI4PI. Pero en esa zona el perfil del hidrógeno tiene techo plano y dos jorobas: en <i>l</i> = 5°, el techo de HI4PI va de +1 a +11 km/s. Dónde cae exactamente el máximo dentro de un techo plano depende del ruido, de una ondulación chica, de casi cualquier cosa. Comparar máximos de perfiles así es como medir la posición de una mesa por su punto más alto.</p>
+<p><b>Cómo se midió bien.</b> En vez de mirar un punto se ajustó el perfil completo: se tomó HI4PI y se le permitió cambiar de escala, sumarle una base recta y correrse en velocidad, hasta calzar lo mejor posible con nuestro espectro. El corrimiento que da el mejor calce es la diferencia real. Sobre el REDUCE oficial del 12-11 (9 puntos dentro del cubo), el corrimiento fue <b>+0,06 km/s</b>, con dispersión 1,1 <span class="tag med">MEDIDO</span>. Con los mismos datos, comparar máximos vuelve a dar +2…+8. El artefacto era del método, no del cielo.</p>
+<p><b>La cadena, verificada entera.</b> Para estar seguros de que no había otro error escondido, se revisó cada eslabón:</p>
+<ul>
+<li>El paso a LSRK coincide con un cálculo independiente a 6 m/s.</li>
+<li>El plegado de la conmutación está bien, y las dos sintonías dan lo mismo.</li>
+<li>El SDR estaba a 52–54 °C las dos noches.</li>
+<li>Una portadora débil de ~1420,009 MHz cae en la misma frecuencia el 12-11 y el 19-11 (±1,3 kHz). Es una regla de frecuencia gratis: si el eje se hubiera corrido, ella también.</li>
+</ul>
+<p>La auditoría dejó una pregunta nueva, más honesta: el −5 a −6,5 km/s del 19-11, que además cambia con la hora (14.3). Y una advertencia: contra el cubo GASS todo sale −3 a −7 km/s, incluso el 12-11. El cero de velocidad de nuestro armado de GASS no está verificado, así que GASS no sirve de referencia de velocidad hasta revisarlo.</p>
 <div class="box"><div class="box-title">En ALMITA · por qué esto es un logro</div>
 <p>Retirar un resultado propio en público es la parte más difícil del oficio y la que más credibilidad da. La bitácora lo muestra tachado, no borrado: «<s>falta explicarlo</s> → era un artefacto de comparar máximos». Cualquiera que lea la bitácora puede seguir el razonamiento entero, incluida la equivocación.</p></div>
 
 <h2>14.6 25-11: la auditoría, o cómo bajarse los humos a tiempo</h2>
 <p>Después de una revisión del código, todos los resultados publicados se reprocesaron desde los crudos, con una pregunta por cada uno: ¿qué daría este número si la respuesta fuera falsa? Esa es la <b>prueba nula</b>, y es la herramienta más barata y más subestimada de la ciencia. Si un espectro de HI4PI elegido <em>mal</em> calza casi igual que el bueno, el calce no está midiendo lo que creíamos. Si una carga de 50 Ω, que no tiene hidrógeno, produce «áreas» de línea de 4 a 7 veces el error reportado, el error reportado está mal.</p>
+<p>Se hicieron cinco tipos de prueba:</p>
+<ul>
+<li><b>Apuntado equivocado:</b> comparar cada espectro con el HI4PI de otro punto (14.1 y 14.2).</li>
+<li><b>Eje espejado:</b> dar vuelta las velocidades. Si la correlación no cae, la forma no es la del hidrógeno.</li>
+<li><b>Mapa corrido:</b> mover todos los apuntados 20–40° y ver si el mapa calza igual.</li>
+<li><b>La carga como cielo:</b> pasar por el pipeline datos que con certeza no tienen línea.</li>
+<li><b>Los errores:</b> medir el ruido real y compararlo con el que reporta el software.</li>
+</ul>
+<p><b>El nulo con la carga.</b> No existía ninguna captura conmutada con la carga de 50 Ω. Se armó una conmutación sintética: 4 capturas reales de 2 s de la carga, ordenadas ABBA y rotuladas como si fueran las dos sintonías, pasadas por el mismo plegado. Lo que saliera lo fabricaba el pipeline. Con salto de 600 kHz, el pipeline fabricó «áreas» de 4 a 7 veces el error reportado: venían de la base, ajustada solo en el centro de la banda y extrapolada al resto. En el plano, donde las áreas reales son de 2 a 7, eso no importa. En alta latitud (áreas de 0 a 1,8) es del mismo tamaño que la señal. Con 300 kHz y ESTIMATOR v2, el nulo salió limpio: el error real igual al reportado <span class="tag med">MEDIDO</span>.</p>
+<p><b>Los errores reportados.</b> Se midieron tres cosas <span class="tag med">MEDIDO</span>:</p>
+<ul>
+<li><b>Por canal:</b> con ESTIMATOR v2 el error por canal está bien. Con el estimador clásico (la mediana), el ruido real era 1,32–1,35 veces el reportado.</li>
+<li><b>En las integrales:</b> las integrales salían 1,4–1,9 veces más ruidosas que lo reportado.</li>
+<li><b>Entre direcciones:</b> en ventanas sin línea, la dispersión era de 4,7 a 7,3 veces el error reportado. Es la base que cambia con la dirección, la misma de las Nubes.</li>
+</ul>
+<div class="box calc"><div class="box-title">Cuenta · por qué sumar canales vecinos engaña</div>
+<p>La ventana de Hann (capítulo 7) hace que cada canal comparta información con sus vecinos. La correlación teórica de potencia entre canales vecinos es ρ₁ = 4/9 ≈ 0,44 y, a dos canales, ρ₂ = 1/36. Medida en nuestros datos con v2, ρ₁ ≈ 0,47 <span class="tag med">MEDIDO</span>.</p>
+<p>Si se suman canales como si fueran independientes, se subestima el error. El factor correcto es √(1 + 2ρ₁ + 2ρ₂) = √(1 + 0,889 + 0,056) = √1,944 ≈ 1,39. El error de una integral es 1,39 veces lo que se creía, antes de contar la deriva. El arreglo del mismo 25-11 ya lo incluye en SCIENCE.</p></div>
 <table>
 <tr><th>Resultado</th><th>Antes</th><th>Después de la prueba nula</th></tr>
 <tr><td>Hidrógeno detectado (05-11, 12-11)</td><td>sí</td><td><b>sí</b>, con el signo de velocidad correcto</td></tr>
@@ -104,12 +200,21 @@
 <tr><td>El disco gira (19-11)</td><td>sí</td><td><b>sí</b></td></tr>
 <tr><td>Velocidades de rotación</td><td>200 ± 15 y 218 ± 5 km/s</td><td>retiradas; queda el borde de +104 km/s en <i>l</i> = +30°</td></tr>
 <tr><td>Factor Y del 12-11</td><td>4,71 dB</td><td><b>4,71 dB</b>, confirmado desde los bytes crudos</td></tr>
-<tr><td>Signo de la corrección LSRK</td><td>supuesto bueno</td><td><b>bueno</b>, a 5 m/s de un cálculo independiente</td></tr>
+<tr><td>Signo de la corrección LSRK</td><td>supuesto bueno</td><td><b>bueno</b>, a 5–6 m/s de un cálculo independiente</td></tr>
+<tr><td>Nubes de Magallanes</td><td>no detectadas</td><td>no detectadas (la auditoría no lo contradice)</td></tr>
 </table>
+<p>Hubo una sola cosa que no se pudo revisar: el banco de 400 puntos del 10-11 ya no estaba en el disco. Sus números (0,29 % por punto) quedaron como no verificables, y así se dice.</p>
 <div class="box"><div class="box-title">En ALMITA · lo que se corrigió en público</div>
-<p>El README y el sitio de GitHub se corrigieron el mismo día, con las tres figuras rehechas, y cada corrección dice qué decía antes. El informe completo, con sus scripts y figuras, quedó en <code>data/audit_20261125/</code>. Para una charla en ALMA, «esto lo creíamos, esto hicimos para romperlo y esto quedó en pie» vale más que cualquier número bonito.</p></div>
+<p>El README y el sitio de GitHub se corrigieron el mismo día, con las tres figuras rehechas, y cada corrección dice qué decía antes. El informe completo, con sus scripts y figuras, quedó en <code>data/audit_20261125/</code>. El código se arregló en la rama <code>audit-fixes-v1</code>, en estos puntos:</p>
+<ul>
+<li>el error de la mediana se calcula bien;</li>
+<li>las integrales cuentan la correlación de Hann;</li>
+<li>la velocidad media exige una ventana cubierta;</li>
+<li>la rotación separa lo medido de lo supuesto.</li>
+</ul>
+<p>Para una charla en ALMA, «esto lo creíamos, esto hicimos para romperlo y esto quedó en pie» vale más que cualquier número bonito.</p></div>
 
-<div class="box sum"><div class="box-title">Capítulo 14 en tres líneas</div><ul><li>Hidrógeno detectado (05-11, 12-11) con el signo correcto, y el disco de la galaxia girando (19-11).</li><li>Las velocidades de rotación y el calce punto a punto con HI4PI no pasaron la prueba nula; las Nubes las frena un sistemático.</li><li>Retirar un resultado equivocado también es un resultado, y la prueba nula es la manera de encontrarlos.</li></ul></div>
+<div class="box sum"><div class="box-title">Capítulo 14 en tres líneas</div><ul><li>Hidrógeno detectado (05-11, 12-11) con el signo correcto, y el disco de la galaxia girando (19-11).</li><li>Las velocidades de rotación y el calce punto a punto con HI4PI no pasaron la prueba nula; las Nubes las frena un sistemático que depende de la dirección.</li><li>Retirar un resultado equivocado también es un resultado, y la prueba nula es la manera de encontrarlos.</li></ul></div>
 
 <!-- ================================================================ -->
 <h1><span class="num">Capítulo 15</span>Lo que queda, y las trampas</h1>
@@ -119,7 +224,7 @@
 <tr><th>Experimento</th><th>Para qué</th><th>Cuándo</th></tr>
 <tr><td>CHAIN-CHECK</td><td>verificar la cadena antes de cada noche</td><td>siempre primero</td></tr>
 <tr><td>VEL-AB</td><td>cerrar la pregunta del −5 km/s</td><td>la próxima noche de cielo (~30 min)</td></tr>
-<tr><td>Polera del Águila</td><td>80 espectros en <i>l</i> = 35°, <i>b</i> −40° a +40°</td><td>jueves 26-11, ~14:30</td></tr>
+<tr><td>Polera del Águila</td><td>80 espectros en <i>l</i> = 35°, <i>b</i> −40° a +40°</td><td>pendiente: una tarde despejada con el Águila alta</td></tr>
 <tr><td>LOBE CROSS + área efectiva</td><td>medir el haz real y una escala en kelvin independiente</td><td>de día, tras un ALIGN solar aprobado</td></tr>
 <tr><td>SMC-ONOFF y LMC-ONOFF</td><td>las Nubes con OFF a su altura</td><td>noches oscuras; Petorca, semana del 06-12</td></tr>
 <tr><td>ROTATION</td><td>la curva con los bordes bien medidos</td><td>después de VEL-AB; temporada del centro galáctico (mayo–septiembre) para el lado interno</td></tr>

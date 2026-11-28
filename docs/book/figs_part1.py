@@ -12,7 +12,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Circle, Ellipse
 
-OUT = Path(__file__).with_name("fig")
+from bn import BN, FIG_DIR, VEL_CMAP, restyle  # noqa: E402
+
+OUT = Path(__file__).with_name(FIG_DIR)
 OUT.mkdir(exist_ok=True)
 
 INK, MUTED, GRID = "#1b1b1f", "#6b6b75", "#d9d9de"
@@ -33,6 +35,7 @@ R0, V0 = 8.2, 220.0
 
 
 def save(fig, name):
+    restyle(fig)
     fig.savefig(OUT / f"{name}.svg", bbox_inches="tight", transparent=True)
     plt.close(fig)
 
@@ -144,9 +147,9 @@ d = np.linspace(0, 21, 400)
 pts = sun[None, :] + d[:, None]*dirv[None, :]
 inside = np.hypot(*pts.T) < 15
 vr, _ = vr_along(l, d)
-sc = ax.scatter(pts[inside, 0], pts[inside, 1], c=vr[inside], cmap="RdBu_r", vmin=-100, vmax=100, s=7, zorder=3)
+sc = ax.scatter(pts[inside, 0], pts[inside, 1], c=vr[inside], cmap=VEL_CMAP if BN else "RdBu_r", vmin=-100, vmax=100, s=7, zorder=3)
 dt = R0*np.cos(np.radians(l)); tp = sun + dt*dirv
-ax.plot(*tp, "o", color=RUST, ms=6, zorder=4)
+ax.plot(*tp, "o", color=RUST, ms=8 if BN else 6, zorder=4, **({"mfc": "white", "mec": "black", "mew": 1.5} if BN else {}))
 ax.annotate("punto tangente\nR = 4,7 kpc\nv máx ≈ +94 km/s", tp, (tp[0]+2.2, tp[1]-6.5), fontsize=8,
             color=RUST, arrowprops=dict(arrowstyle="-", color=RUST, lw=.8))
 ax.plot(0, 0, "*", color=INK, ms=11); ax.text(.4, .3, "centro", fontsize=8)

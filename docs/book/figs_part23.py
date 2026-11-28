@@ -15,6 +15,8 @@ import numpy as np
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parents[1]))
 import fswitch as F  # noqa: E402
+sys.path.insert(0, str(HERE))
+from bn import BN, FIG_DIR, restyle  # noqa: E402
 import reduce_estimator_v2 as V2  # noqa: E402
 
 INK, MUTED, GRID = "#1b1b1f", "#6b6b75", "#d9d9de"
@@ -28,11 +30,13 @@ plt.rcParams.update({
 
 
 def save(fig, name):
+    restyle(fig)
     fig.savefig(OUT / f"{name}.svg", bbox_inches="tight", transparent=True)
     plt.close(fig)
 
 
-OUT = HERE / "fig"
+OUT = HERE / FIG_DIR
+OUT.mkdir(exist_ok=True)
 D = np.load(HERE / "data_part2.npz")
 bb = D["bb_hz"] / 1e3   # kHz
 NU0 = 1420405752.0
@@ -174,7 +178,7 @@ ax.set_title("2 · al dividir, la forma se cancela y queda la línea dos veces",
 ax.set_xlabel("frecuencia respecto de la sintonía de cada mitad (kHz)", fontsize=8)
 ax = axs[2]
 ok = np.isfinite(T)
-ax.plot(vrf[ok], smooth(np.nan_to_num(T), 33)[ok] * 100, color=GREEN, lw=1.4)
+ax.plot(vrf[ok], smooth(np.nan_to_num(T), 33)[ok] * 100, color=INK if BN else GREEN, lw=1.4)
 ax.axhline(0, color=MUTED, lw=.7)
 ax.set_xlim(-210, 210); ax.set_ylabel("exceso (%)"); ax.set_xlabel("velocidad topocéntrica (km/s)")
 ax.set_title("3 · plegado: la línea una vez, en su frecuencia real, en una ventana de ±84 km/s", fontsize=9, loc="left")
@@ -215,7 +219,7 @@ fig, ax = plt.subplots(figsize=(6.4, 2.6))
 bins = np.linspace(0, 3.2, 160)
 for s, col, lab in ((sk_noise, BLUE, "ruido (cielo, carga, línea HI)"), (sk_puls, RUST, "ruido + pulsos (3 cuadros de 128)"),
                     (sk_car, GREEN, "portadora fuerte y estable")):
-    ax.hist(np.clip(s, 0, 3.19), bins=bins, color=col, alpha=.75, label=lab)
+    ax.hist(np.clip(s, 0, 3.19), bins=bins, color=col, **(({"histtype": "stepfilled", "alpha": .35} if col == BLUE else {"histtype": "step", "lw": 1.6}) if BN else {"alpha": .75}), label=lab)
 ax.axvspan(lo, hi, color=GRID, alpha=.5, lw=0)
 ax.text((lo + hi) / 2, ax.get_ylim()[1] * .9, "se acepta", ha="center", fontsize=8)
 ax.set_xlabel("curtosis espectral SK (M = 128 cuadros)"); ax.set_yticks([])

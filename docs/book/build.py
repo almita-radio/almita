@@ -1,20 +1,44 @@
 """Build the ALMITA book: parte1.html (full document) + parte2..5 fragments, figures inlined, PDF via headless Chrome.
-Usage: python3 docs/book/build.py
+Usage: python3 docs/book/build.py          -> ALMITA_libro.pdf (colour)
+       python3 docs/book/build.py --bn     -> ALMITA_libro_BN.pdf (black and white: figures from fig_bn/, made with
+                                              ALMITA_BN=1 figs_part1.py / figs_part23.py; captions that name colours reworded)
 """
-import base64, re, subprocess
+import base64, re, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
+BN = "--bn" in sys.argv
+FIG_DIR = "fig_bn" if BN else "fig"
+# black-and-white edition: every sentence that names a colour, said with line styles and shades instead
+BN_TEXT = [
+    ("Borrador para leer con lápiz · noviembre de 2026", "Borrador para leer con lápiz · noviembre de 2026 · edición en blanco y negro"),
+    ("versión impresa del 27 de noviembre de 2026.", "versión impresa del 27 de noviembre de 2026, edición en blanco y negro."),
+    ("en un recuadro azul <b>En ALMITA</b>", "en un recuadro <b>En ALMITA</b>"),
+    ("La barra azul, el hidrógeno del punto tangente,", "La barra negra, el hidrógeno del punto tangente,"),
+    ("cada punto está coloreado con la velocidad", "cada punto está sombreado con la velocidad"),
+    ("Rojo se aleja, azul se acerca.", "Oscuro se aleja, claro se acerca; el círculo blanco es el punto tangente."),
+    ("En verde, el rango donde", "La franja sombreada es el rango donde"),
+    ("Las líneas verdes marcan", "Las dos líneas horizontales marcan"),
+    ("En el plano galáctico (verde)", "En el plano galáctico (línea punteada)"),
+    ("se aleja (rojo), a <i>l</i> &lt; 0 se acerca (azul).", "se aleja (la línea queda a la derecha del 0), a <i>l</i> &lt; 0 se acerca (queda a la izquierda)."),
+    ("muestra la galaxia girando: rojo a un lado del centro galáctico, azul al otro", "muestra la galaxia girando: velocidades positivas a un lado del centro galáctico, negativas al otro"),
+]
 IMAGES = {"cover": ("cover_20261105.png", None), "aquila": ("sim_aquila.png", "width:118mm;background:#000"),
           "rotation": ("rotation_20261119.png", "width:100%"), "smc": ("ALMITA_SMC_20261119.png", "width:100%")}
+if "--bn" in sys.argv:   # dark-background figure, inverted to grey on white for a black-and-white printer
+    IMAGES["smc"] = ("ALMITA_SMC_20261119_bn.png", "width:100%")
 
 html = (HERE / "parte1.html").read_text(encoding="utf-8")
 frags = "\n".join((HERE / f"parte{i}.html").read_text(encoding="utf-8") for i in range(2, 6))
 html = html.replace("</body>", frags + "\n</body>")
+if BN:
+    for a, b in BN_TEXT:
+        assert html.count(a) == 1, ("BN text not found exactly once", a)
+        html = html.replace(a, b)
 
 
 def fig(m):
-    svg = (HERE / "fig" / f"{m.group(1)}.svg").read_text(encoding="utf-8")
+    svg = (HERE / FIG_DIR / f"{m.group(1)}.svg").read_text(encoding="utf-8")
     return svg[svg.index("<svg"):]
 
 
@@ -43,8 +67,8 @@ for t in targets:
 html = re.sub(r"\{\{fig:(\w+)\}\}", fig, html)
 html = re.sub(r"\{\{img:(\w+)\}\}", img, html)
 def render(h):
-    built = HERE / "build" / "libro.html"; built.parent.mkdir(exist_ok=True); built.write_text(h, encoding="utf-8")
-    pdf = HERE / "ALMITA_libro.pdf"
+    built = HERE / "build" / ("libro_bn.html" if BN else "libro.html"); built.parent.mkdir(exist_ok=True); built.write_text(h, encoding="utf-8")
+    pdf = HERE / ("ALMITA_libro_BN.pdf" if BN else "ALMITA_libro.pdf")
     subprocess.run(["google-chrome", "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--virtual-time-budget=20000",
                     f"--print-to-pdf={pdf}", built.as_uri()], check=True, capture_output=True)
     return pdf
