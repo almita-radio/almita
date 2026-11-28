@@ -51,7 +51,7 @@
 <tr><th>Método</th><th>Qué cambia entre las dos mediciones</th><th>Qué se cancela</th><th>Qué no</th></tr>
 <tr><td><b>ON/OFF</b> (posición)</td><td>hacia dónde apunta la antena</td><td>la forma del receptor, si no derivó</td><td>lo que depende de la dirección: suelo, lóbulos, ondulaciones de base</td></tr>
 <tr><td><b>Conmutación de frecuencia</b></td><td>la sintonía, cada 2 s</td><td>la forma del receptor y su deriva lenta</td><td>lo que cambia con la sintonía; deja «fantasmas»</td></tr>
-<tr><td><b>Conmutación de carga</b> (Dicke)</td><td>antena o carga, con un relé rápido</td><td>la deriva de ganancia</td><td>no se usa en ALMITA</td></tr>
+<tr><td><b>Conmutación de carga</b> (Dicke)</td><td>antena o carga, con un relé rápido</td><td>la deriva de ganancia</td><td>las diferencias entre la antena y la carga (no se usa en ALMITA)</td></tr>
 </table>
 
 <h2>10.2 La conmutación de frecuencia, paso a paso</h2>
@@ -81,7 +81,7 @@
 <h2>10.4 Mover la ventana: el centro de conmutación</h2>
 <p>Si la ventana de ±84 km/s queda corta (el borde de rotación en <i>l</i> = 20° está en +145 km/s), se puede correr: sintonizar las dos mitades alrededor de otra velocidad central. BL-105 agregó eso: un centro fijo (por ejemplo +270 para la Nube Grande) o <code>auto</code>, que corre la ventana hacia el borde de alta velocidad. Funciona: el banco del 17-11 confirmó el eje de velocidad con una interferencia fija que siempre cayó en −83 km/s.</p>
 <div class="box"><div class="box-title">En ALMITA · la pregunta abierta</div>
-<p>El 19-11, con 300 kHz centrado en <code>auto</code>, la línea salió corrida −5 a −6,5 km/s respecto del 12-11 (600 kHz centrado en 0, que coincide con HI4PI a +0,06 km/s) <span class="tag med">MEDIDO</span>. Separando por pasada, el corrimiento cambió con la hora (−8,3 km/s a las 15–16 h, −1 km/s a las 16:30) en el mismo modo. La receta VEL-AB está diseñada para separar las tres explicaciones posibles: el salto, el centrado o la noche (capítulo 13).</p></div>
+<p>El 19-11, con 300 kHz centrado en <code>auto</code>, la línea salió corrida −5 a −6,5 km/s respecto del 12-11 (600 kHz centrado en 0, que coincide con HI4PI a +0,06 km/s) <span class="tag med">MEDIDO</span>. Separando por pasada, el corrimiento cambió con la hora (−8,3 km/s a las 15–16 h, −1 km/s a las 16:30) en el mismo modo. La receta VEL-AB está diseñada para separar las tres explicaciones posibles: el salto, el centrado o la sesión (capítulo 13).</p></div>
 
 <h2>10.5 Lo que la conmutación no cancela</h2>
 <p>La conmutación cancela lo que es igual en las dos sintonías. No cancela lo que cambia con la frecuencia del cielo: ondulaciones de la base que dependen de hacia dónde apunta el plato. La Nube Grande el 12-11 y la Chica el 19-11 mostraron estructuras repetibles de ±2–5 % que cambiaban con la dirección y no con el tiempo <span class="tag med">MEDIDO</span>: la misma dirección, repetida 13 minutos después, daba casi el mismo valor. Contra eso, la herramienta es volver al ON/OFF, pero con los OFF a la <b>misma altura</b> que la fuente, para que vean el mismo suelo (recetas SMC-ONOFF y LMC-ONOFF).</p>
@@ -108,7 +108,7 @@
 <h2>11.3 La máscara de RFI</h2>
 <p><code>rfi_mask.py</code> analiza cada captura en canales de 293 Hz y busca tres cosas, siempre medidas contra la propia captura:</p>
 <p><b>PULSE.</b> Cuadros de 3,4 ms cuya potencia total se dispara sobre el nivel robusto de la captura (calculado con la mediana y la desviación absoluta mediana, que no se dejan arrastrar por los propios pulsos). Se dejan fuera del promedio.</p>
-<p><b>COMB.</b> Los armónicos de la peineta de 357 kHz, cada uno buscado en ±6 kHz (el cristal del SDR tiene un pequeño error de frecuencia). Un diente que sobresale se marca.</p>
+<p><b>COMB.</b> Los armónicos de la peineta de 357 kHz, cada uno buscado en ±6 kHz (los relojes de la Raspberry y del SDR tienen pequeños errores de frecuencia). Un diente que sobresale se marca.</p>
 <p><b>LINE.</b> Cualquier otro pico angosto sobre una mediana móvil de ~30 kHz. Necesita sobresalir 8 veces el ruido del canal y al menos 1 dB, y su ancho tiene un tope: <b>nada tan ancho como el hidrógeno puede ser declarado «línea»</b>. Esa condición está escrita en el código para que la máscara jamás se coma la señal.</p>
 <p>A eso se suma una lista fija, <code>known_rfi_lines.json</code>, de portadoras que aparecen siempre, aunque sean demasiado débiles para detectarlas en una sola captura.</p>
 
@@ -135,7 +135,7 @@
 <p>Tiempo aprovechado: de ~32 % (estimador clásico) a ~95 % (v2) <span class="tag mod">MODELO</span>. En datos reales con conmutación (10-11), ruido ÷1,7 a 2,1: como observar 3 a 4,6 veces más tiempo <span class="tag med">MEDIDO</span>. Sin conmutación la ganancia no se nota, porque ahí manda la forma del receptor, no el ruido (la lección del capítulo 5: los sistemáticos no se promedian). En una captura conmutada, las marcas de SK se calculan en cada sintonía y se trasladan al espectro plegado por las dos imágenes de la línea, para que nada marcado se cuele por el plegado.</p></div>
 
 <div class="box warn"><div class="box-title">Ojo · la portadora que la curtosis no ve</div>
-<p>La portadora de 1420,0398 MHz estaba en los 400 puntos del banco del 10-11, entre 70 % y 340 % sobre el ruido, y la curtosis no la marcó. ¿Por qué? Porque una portadora <em>débil</em> comparada con el ruido de su canal casi no cambia la estadística: el canal sigue fluctuando como ruido y SK queda cerca de 1. La curtosis solo detecta portadoras que dominan su canal. Por eso existe la lista fija <code>known_rfi_lines.json</code>: lo que es estable y débil se conoce de antemano y se marca siempre. Ninguna herramienta lo ve todo; se combinan.</p></div>
+<p>La portadora de 1420,0398 MHz estaba en los 400 puntos del banco del 10-11, entre 70 % y 340 % sobre el ruido, y la curtosis no la marcó. ¿Por qué? Porque una portadora que no domina su canal casi no cambia la estadística: el canal sigue fluctuando casi como ruido. Para una portadora pura, SK baja de 0,48 solo cuando supera unas 2,6 veces el ruido de su canal; con +70 % queda en ~0,83, dentro de los límites <span class="tag mod">MODELO</span>. La curtosis solo detecta portadoras que dominan su canal. Por eso existe la lista fija <code>known_rfi_lines.json</code>: lo que es estable y débil se conoce de antemano y se marca siempre. Ninguna herramienta lo ve todo; se combinan.</p></div>
 
 <div class="box sum"><div class="box-title">Capítulo 11 en tres líneas</div><ul><li>La interferencia se marca, nunca se rellena.</li><li>La curtosis vale 1 para cualquier ruido, hidrógeno incluido; pulsos y portadoras fuertes se salen.</li><li>Gracias a ella REDUCE puede promediar y aprovechar ~95 % del tiempo.</li></ul></div>
 
@@ -189,7 +189,7 @@
 <p>Si la línea es más ancha que la zona que se le reserva, la base se ajusta sobre las alas de la propia línea y le resta señal. En el plano galáctico en <i>l</i> = 20°, el gas llega a +145 km/s y la ventana de 600 kHz solo cubre ±84: parte del gas queda fuera y otra parte se va con la base. Por eso en el mapa de STATUS, en el plano, ALMITA/HI4PI ≈ 0,6, mientras a latitud alta, donde la línea es angosta, da ≈ 1,3. No es que la antena vea menos hidrógeno: es la ventana.</p></div>
 
 <h2>12.4 Velocidad, apilado e incertidumbre</h2>
-<p>La conversión a LSRK se calcula una vez por punto, con la hora, el lugar y la dirección de la captura, y se suma al eje entero: en la convención de velocidad de radio un cambio de sistema es un desplazamiento constante, así que esto es exacto. Las tablas de rotación terrestre se usan fuera de línea, para que REDUCE funcione sin internet.</p>
+<p>La conversión a LSRK se calcula una vez por punto, con la hora, el lugar y la dirección de la captura, y se suma al eje entero: en la convención de velocidad de radio un cambio de sistema es casi exactamente un desplazamiento constante (el error, a lo ancho de la banda, es de unas decenas de m/s en el peor caso, mucho menos que un canal). Las tablas de rotación terrestre se usan fuera de línea, para que REDUCE funcione sin internet.</p>
 <p>Si un punto tiene varias capturas, se apilan con pesos inversos a su varianza, y en cada canal se rechazan los valores extremos usando la mediana y la desviación absoluta mediana (para que un espectro malo no infle su propia barra de error). La incertidumbre por canal sale de la dispersión entre sub-integraciones independientes, y el informe de calidad combina recorte del ADC, fracción de canales útiles, ocupación de RFI y calidad del ajuste de base en un veredicto con razones: <code>GOOD</code>, <code>WARNING</code> o <code>BAD</code>.</p>
 
 <div class="box warn"><div class="box-title">Ojo · la barra de error que el pipeline no ve</div>

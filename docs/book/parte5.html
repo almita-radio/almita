@@ -48,7 +48,6 @@
 <tr><td>21-11</td><td>Auditoría de velocidad: se retira el «+3 a +10 km/s»; página EXPERIMENT</td></tr>
 <tr><td>22-11</td><td>Este libro</td></tr>
 <tr><td><b>25-11</b></td><td><b>Auditoría con pruebas nulas:</b> se retiran las velocidades de rotación y el calce punto a punto con HI4PI; README y sitio corregidos</td></tr>
-<tr><td>26-11</td><td>Polera del Águila (planificada)</td></tr>
 <tr><td>Semana del 06-12</td><td>Petorca, luna nueva (planificado); después, coloquio en ALMA</td></tr>
 </table>
 
@@ -69,22 +68,27 @@
 <tr><td>Densidad de columna</td><td>átomos por cm² a lo largo de la línea de visión; proporcional al área de la línea</td></tr>
 <tr><td>Factor Y</td><td>cociente de potencia carga caliente / cielo frío; no depende de la ganancia</td></tr>
 <tr><td>Fantasma</td><td>copia negativa de una línea, a ±2δ, que deja el plegado de la conmutación</td></tr>
+<tr><td>Feed</td><td>el alimentador: la antena chica (en ALMITA, el dipolo con su placa) puesta en el foco del plato, que recoge lo que el plato concentra</td></tr>
 <tr><td>FFT</td><td>algoritmo rápido para la transformada de Fourier: de muestras en el tiempo a canales en frecuencia</td></tr>
 <tr><td>FWHM</td><td>ancho a media potencia (de un haz o de una línea)</td></tr>
 <tr><td>GASS</td><td>relevamiento de HI del cielo austral hecho con Parkes; lo usamos para estimar el brillo de las Nubes</td></tr>
 <tr><td>Haz</td><td>la mancha de cielo que la antena ve a la vez; ~20° en ALMITA</td></tr>
 <tr><td>HI</td><td>hidrógeno atómico neutro, el que emite en 21 cm</td></tr>
+<tr><td>HI ALTO / HI BAJO</td><td>en el wizard CALIBRATE, un punto del plano galáctico con mucho hidrógeno y un punto de cielo frío con poco</td></tr>
 <tr><td>HI4PI</td><td>relevamiento de HI de todo el cielo con resolución de 0,27°; la referencia de comparación</td></tr>
 <tr><td>I/Q</td><td>las dos componentes de una muestra compleja; permiten distinguir frecuencias positivas y negativas</td></tr>
 <tr><td>kpc</td><td>kiloparsec: 3260 años luz</td></tr>
 <tr><td>LNA</td><td>amplificador de bajo ruido, la primera etapa después de la antena</td></tr>
 <tr><td>LSR / LSRK</td><td>sistema de referencia que gira con la galaxia en la posición del Sol; donde se comparan velocidades</td></tr>
+<tr><td>MAD</td><td>desviación absoluta mediana: una medida del ancho del ruido que no se deja arrastrar por los valores extremos</td></tr>
 <tr><td>Momento 0 / 1</td><td>área de la línea (cuánto gas) / velocidad media (hacia dónde se mueve)</td></tr>
 <tr><td>MS/s</td><td>millones de muestras por segundo; el SDR trabaja a 2,4 MS/s</td></tr>
+<tr><td>NanoVNA</td><td>analizador de redes de bolsillo: mide la ROE y la impedancia de la antena; mientras barre, irradia</td></tr>
 <tr><td>NATIVE_GRID</td><td>contrato de ALMITA: los canales se marcan, nunca se rellenan ni se interpolan sin necesidad</td></tr>
 <tr><td>NEC</td><td>programa de simulación de antenas; sus valores mandan sobre las fórmulas de manual</td></tr>
 <tr><td>ON/OFF</td><td>comparar la fuente con un punto vacío del cielo</td></tr>
 <tr><td>Oscilador local (LO)</td><td>la oscilación que el mezclador usa para bajar la señal; elegirla es sintonizar</td></tr>
+<tr><td>Polera (del Águila)</td><td>80 espectros apilados de abajo hacia arriba al estilo de <i>Unknown Pleasures</i>, pensados para estamparlos</td></tr>
 <tr><td>Prueba nula</td><td>repetir una comparación con una respuesta que se sabe falsa (otra posición, eje espejado, una carga sin cielo); si da casi lo mismo, la comparación no prueba nada</td></tr>
 <tr><td>Punto tangente</td><td>donde la línea de visión pasa más cerca del centro galáctico; da la velocidad máxima</td></tr>
 <tr><td>RFI</td><td>interferencia de radiofrecuencia: lo que entra por la antena sin venir del cielo</td></tr>
@@ -94,7 +98,10 @@
 <tr><td>σ (sigma)</td><td>el tamaño típico del ruido; un resultado a 5–6σ difícilmente es casualidad</td></tr>
 <tr><td>Temperatura de antena / de brillo</td><td>potencia o brillo expresados como la temperatura de un cuerpo que los produciría</td></tr>
 <tr><td>T<sub>sys</sub></td><td>temperatura de sistema: todo el ruido de la cadena, referido a la antena</td></tr>
+<tr><td>Unknown Pleasures</td><td>disco de Joy Division (1979), cuya portada apila los pulsos del púlsar CP 1919; ALMITA apila espectros de la misma manera (la portada de este libro)</td></tr>
+<tr><td>Varianza de Allan</td><td>cómo cambia el ruido de un promedio según cuánto se promedia; muestra desde cuándo la deriva le gana al ruido (~8 s en ALMITA)</td></tr>
 <tr><td>Ventana (FFT)</td><td>función que suaviza los bordes de cada cuadro para reducir la fuga; Hann en ALMITA</td></tr>
+<tr><td>Wizard</td><td>asistente paso a paso de la consola (CALIBRATE): carga, cielo frío y plano, en orden, con sus chequeos</td></tr>
 </table>
 
 <h1><span class="num">Anexo C</span>Para seguir leyendo</h1>
@@ -106,4 +113,4 @@
 <p><b>Nita y Gary (2010)</b>, el artículo que define el estimador de curtosis espectral que usa <code>reduce_estimator_v2.py</code>.</p>
 <p><b>DSPIRA</b> (NRAO / Green Bank) y <b>SARA</b> (Society of Amateur Radio Astronomers): proyectos de radiotelescopios de hidrógeno con SDR, los parientes más cercanos de ALMITA.</p>
 <p><b>La bitácora</b>, <code>docs/BITACORA.md</code>: cada resultado de este libro tiene ahí su fecha, su contexto y, cuando hizo falta, su corrección.</p>
-<p class="small" style="margin-top:8mm">ALMITA · crónica técnica de un radiotelescopio casero · borrador del 22 de noviembre de 2026. Las cifras marcadas MEDIDO provienen de los archivos y de la bitácora del proyecto; las marcadas MODELO, de simulaciones y cálculos reproducibles en <code>docs/book/</code>; las SUPUESTO, de hojas de datos o valores asumidos.</p>
+<p class="small" style="margin-top:8mm">ALMITA · crónica técnica de un radiotelescopio casero · versión impresa del 27 de noviembre de 2026. Las cifras marcadas MEDIDO provienen de los archivos y de la bitácora del proyecto; las marcadas MODELO, de simulaciones y cálculos reproducibles en <code>docs/book/</code>; las SUPUESTO, de hojas de datos o valores asumidos.</p>
