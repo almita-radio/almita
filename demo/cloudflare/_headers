@@ -1,0 +1,7 @@
+# Cloudflare Pages response headers for almita-radio.space
+# the pages.dev copy is a mirror: keep it out of search results (almita-radio.space is the canonical site)
+https://almita-radio.pages.dev/*
+  X-Robots-Tag: noindex
+
+/sw.js
+  Cache-Control: no-cache

@@ -74,7 +74,7 @@ async function respond(e, extraHtml) {
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "X-Almita-Demo": "SIMULATED" } });
 
-const STATIC_PAGES = /^\/(home|console-tour|demo|about-demo|simulator|404)(\.html)?$/;
+const STATIC_PAGES = /^\/(home|console-tour|demo|about-demo|simulator|404|en\/?|en\/index)(\.html)?$/;
 
 async function handle(req) {
   const url = new URL(req.url);

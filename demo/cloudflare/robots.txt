@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://almita-radio.space/sitemap.xml
