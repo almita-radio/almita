@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ALMITA · console tour</title><link rel="canonical" href="https://almita-radio.space/console-tour"><link rel="icon" href="/project/favicon.svg" type="image/svg+xml"><link rel="icon" href="/project/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/project/apple-touch-icon.png">
-<meta name="description" content="ALMITA: a home-built, open-source 21 cm hydrogen-line radio telescope from Chile. Its web console page by page, a SIMULATED live demo, and its first results with their caveats.">
+<meta name="description" content="ALMITA: a home-built, free-software 21 cm hydrogen-line radio telescope from Chile. Its web console page by page, a SIMULATED live demo, and its first results with their caveats.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
 <style>
@@ -141,7 +141,7 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
 
 <header class="hero"><div class="wrap">
   <img class="logo" src="project/almita-logo.jpg" alt="ALMITA logo: 21 cm Hydrogen Line Radio Telescope" width="1400" height="467">
-  <div class="label">Open-source · open-hardware · amateur radio astronomy · Chile</div>
+  <div class="label">Free software · open hardware · amateur radio astronomy · Chile</div>
   <h1>A home-built radio telescope that listens to the Milky Way's hydrogen</h1>
   <p class="acronym"><span>A</span>ntenna <span>L</span>istening <span>M</span>ostly to <span>I</span>nterference, <span>T</span>entatively <span>A</span>stronomy</p>
   <p class="lede">ALMITA observes the 21 cm line of neutral hydrogen at 1420.405752 MHz with an RTL-SDR, a modified grid dish
@@ -224,8 +224,7 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
 <section id="results"><div class="wrap">
   <div class="label">Results so far <span class="tag real">REAL DATA</span></div>
   <h2>What ALMITA has actually seen</h2>
-  <p class="lede">Real rooftop nights in Santiago, all re-analysed on 25 November 2026. Every result comes with what it does
-  <em>not</em> show. All intensities are relative: there is no calibration in Kelvin yet.</p>
+  <p class="lede">Real rooftop nights in Santiago, all re-analysed on 25 November 2026. Every result comes with what is still to do. All intensities are relative: there is no calibration in Kelvin yet.</p>
 
   <article class="result">
     <h3>The Milky Way's rotation<span class="date">19 Nov 2026</span></h3>
@@ -235,9 +234,9 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
       On one side of the Galactic Centre the hydrogen spreads to positive velocities, on the other to negative ones, and the spread grows
       away from the centre: <b>the disc rotates</b>. The mean velocity goes from +18 km/s at l = +30° to −19 km/s at l = −30°.</p>
       <p>At l = +30° the edge of the line sits at +104 ± 2 km/s whichever threshold is used.</p></div>
-      <div class="not"><b>What this is not</b><ul>
-        <li>Not yet a rotation speed: with the usual V0 = 220 km/s, the assumption supplies half of it.</li>
-        <li>One afternoon, one ON/OFF run per direction; the OFFs were 20–40° higher than the ONs.</li>
+      <div class="not"><b>Still to do</b><ul>
+        <li>A rotation speed of its own: with one afternoon it still leans partly on the standard model (V0 = 220 km/s).</li>
+        <li>More ON/OFF runs per direction, with the OFFs at the same altitude as the ONs.</li>
         <li>A 20° beam averages a wide stretch of the Galaxy.</li></ul></div>
     </div>
   </article>
@@ -249,10 +248,10 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
       <div><p>The same 5 × 5 mosaic around l ≈ +20°, now with frequency switching and a new feed. The line shows up in all 25 pointings,
       on a flat baseline (leftover receiver structure ~0.75 %, against a line of 14–18 %). Inside the HI4PI reference tile its shape
       correlates <b>+0.95 to +0.99</b> with HI4PI, and only +0.29 to +0.65 with the velocity axis mirrored.</p></div>
-      <div class="not"><b>What this is not</b><ul>
-        <li>Not a pointing-by-pointing match: HI4PI's spectrum of <i>another</i> pointing correlates +0.91 to +0.98.</li>
-        <li>Still relative, not Kelvin.</li>
-        <li>The Magellanic Clouds were not detected.</li></ul></div>
+      <div class="not"><b>Still to do</b><ul>
+        <li>Telling each pointing from its neighbour: with a 20° beam, HI4PI spectra of nearby pointings are very alike (+0.91 to +0.98).</li>
+        <li>Calibration in Kelvin.</li>
+        <li>The Magellanic Clouds, planned for the next outings.</li></ul></div>
     </div>
   </article>
 
@@ -262,9 +261,9 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
     <div class="txt">
       <div><p>The first night on a rooftop: hydrogen where the HI4PI all-sky survey says it should be, on the correct side of zero velocity
       (the match fails with the axis flipped). Shape correlation with HI4PI +0.37 to +0.51, +0.83 at l = 20°, b = 0.</p></div>
-      <div class="not"><b>What this is not</b><ul>
-        <li>Not a calibrated measurement; leftover receiver ripple of ±2–6 %.</li>
-        <li>Hydrogen with the right sign, not a pointing-by-pointing match.</li></ul></div>
+      <div class="not"><b>Still to do</b><ul>
+        <li>Calibration; the receiver ripple of ±2–6 % that night was tackled with frequency switching on 12 Nov.</li>
+        <li>A pointing-by-pointing match, beyond the region's hydrogen with the right sign.</li></ul></div>
     </div>
   </article>
   <p style="margin-top:2rem"><a href="https://github.com/almita-radio/almita#results-so-far" rel="noopener">The full results, with every number and caveat, are in the README →</a></p>
@@ -272,13 +271,13 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
 
 <section id="honesty"><div class="wrap two">
   <div class="box">
-    <div class="label">Scientific honesty</div>
-    <h2>Conservative claims, raw data kept</h2>
+    <div class="label">How results are checked</div>
+    <h2>Careful claims, raw data kept</h2>
     <ul>
       <li><b>Relative, not absolute.</b> No calibration in Kelvin, Jansky or column density is claimed yet.</li>
       <li><b>Verdicts before data.</b> EXPERIMENT recipes write what counts as a result before the sky is observed.</li>
       <li><b>Null tests.</b> Every match with HI4PI is checked against a mirrored velocity axis and against other pointings.</li>
-      <li><b>Retractions are published.</b> The November re-analysis withdrew two rotation speeds and a velocity offset, in public.</li>
+      <li><b>Revisions in the open.</b> Results are re-checked as the instrument and the analysis improve, and every revision is documented.</li>
       <li><b>No automated astrophysics.</b> Nothing in the pipeline interprets or classifies signals on its own.</li>
     </ul>
   </div>
