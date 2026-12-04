@@ -27,7 +27,7 @@ META = {
         "path": "/",
         "title": "ALMITA · radiotelescopio casero que escucha el hidrógeno de la Vía Láctea",
         "description": "ALMITA es un radiotelescopio amateur hecho en Chile que capta la línea de 21 cm del hidrógeno neutro "
-                       "(1420 MHz) y la usa para ver cómo se mueve el gas de la Vía Láctea. Software abierto escrito desde "
+                       "(1420 MHz) y la usa para ver cómo se mueve el gas de la Vía Láctea. Software libre escrito desde "
                        "cero, datos reales y una demo simulada de la consola.",
         "locale": "es_CL",
         "about": "Radioastronomía amateur: la línea de 21 cm del hidrógeno neutro",
@@ -36,7 +36,7 @@ META = {
         "path": "/en/",
         "title": "ALMITA · a home-built radio telescope that listens to the Milky Way's hydrogen",
         "description": "ALMITA is an amateur radio telescope built in Chile that picks up the 21 cm line of neutral hydrogen "
-                       "(1420 MHz) and uses it to see how the Milky Way's gas moves. Open software written from scratch, "
+                       "(1420 MHz) and uses it to see how the Milky Way's gas moves. Free software written from scratch, "
                        "real data and a simulated demo of the console.",
         "locale": "en_US",
         "about": "Amateur radio astronomy: the 21 cm line of neutral hydrogen",
@@ -99,7 +99,7 @@ def head_tags(lang: str) -> str:
              "about": m["about"], "primaryImageOfPage": {"@type": "ImageObject", "url": img, "width": 1200, "height": 630}},
             {"@type": "SoftwareSourceCode", "@id": SITE + "/#code", "name": "ALMITA", "codeRepository": REPO,
              "programmingLanguage": "Python", "author": {"@id": SITE + "/#felipe"},
-             "description": "Open-source software for a 21 cm hydrogen-line radio telescope: planning, mount control, "
+             "description": "Free software for a 21 cm hydrogen-line radio telescope: planning, mount control, "
                             "capture, data reduction, maps and a web console."},
         ],
     }
