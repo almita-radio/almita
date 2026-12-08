@@ -10,7 +10,7 @@
 
 <h2>6.2 El viaje de la señal</h2>
 <figure>
-<svg viewBox="0 0 660 240" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, DejaVu Sans, sans-serif" font-size="11">
+<svg viewBox="0 0 660 246" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, DejaVu Sans, sans-serif" font-size="11">
   <defs><marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b1b1f"/></marker></defs>
   <g stroke="#1b1b1f" stroke-width="1.2">
     <rect x="8" y="30" width="78" height="56" rx="5" fill="#f3f6fa"/>
@@ -41,10 +41,10 @@
     <text x="518" y="108">4,8 millones de</text><text x="518" y="121">bytes por segundo</text>
     <text x="616" y="108">cable de red;</text><text x="616" y="121">archivo HDF5</text>
   </g>
-  <rect x="8" y="150" width="644" height="76" rx="6" fill="#f3f6fa"/>
+  <rect x="8" y="150" width="644" height="90" rx="6" fill="#f3f6fa"/>
   <text x="20" y="171" font-weight="600" fill="#1f5a8c">Lo que guarda el archivo, por cada muestra: dos bytes</text>
   <text x="20" y="192" font-family="IBM Plex Mono, DejaVu Sans Mono, monospace" font-size="11">I₀ Q₀ I₁ Q₁ I₂ Q₂ …   = 131 124 129 133 125 127 …   (enteros de 0 a 255, centro 127,5)</text>
-  <text x="20" y="213" font-size="10.5" fill="#6b6b75">40 s de un punto = 96 millones de muestras complejas = 192 MB. El archivo crudo nunca se modifica: todo lo demás se recalcula desde él.</text>
+  <text x="20" y="212" font-size="10.5" fill="#6b6b75">40 s de un punto = 96 millones de muestras complejas = 192 MB.</text><text x="20" y="228" font-size="10.5" fill="#6b6b75">El archivo crudo nunca se modifica: todo lo demás se recalcula desde él.</text>
 </svg>
 <figcaption><b>Figura 6.1.</b> La cadena de captura. El SDR baja la banda de 1420 MHz a frecuencias cercanas a cero y la entrega como pares de números (I, Q). La Raspberry Pi 4 junto a la antena solo reenvía esos bytes por la red; el notebook los guarda.</figcaption></figure>
 
