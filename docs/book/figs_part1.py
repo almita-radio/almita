@@ -155,7 +155,7 @@ ax.annotate("punto tangente\nR = 4,7 kpc\nv máx ≈ +94 km/s", tp, (tp[0]+2.2, 
 ax.plot(0, 0, "*", color=INK, ms=11); ax.text(.4, .3, "centro", fontsize=8)
 ax.plot(*sun, "o", color="#e3a21a", ms=9, mec=INK, zorder=5); ax.text(sun[0]-.6, sun[1]-1.1, "Sol", fontsize=8.5, ha="center")
 ax.text(-7.2, -7.6, "círculo solar\nR₀ = 8,2 kpc", fontsize=7.5, color=MUTED, ha="center")
-ax.annotate("rotación", (-11.5, 4.5), (-12.6, 1.0), fontsize=8, color=MUTED,
+ax.annotate("rotación", (-12.6, -1.0), (-11.5, 4.5), fontsize=8, color=MUTED,
             arrowprops=dict(arrowstyle="->", color=MUTED, connectionstyle="arc3,rad=-.25"))
 ax.text(9.2, 10.2, "l = 35°", fontsize=9, color=INK)
 ax.set_xlim(-15.5, 15.5); ax.set_ylim(-15.5, 15.5)

@@ -1,4 +1,4 @@
-<section class="partpage"><div class="pn">Parte V</div><div class="pt">El hardware en corto, y anexos</div><div class="ps">Lo mínimo del fierro para entender los capítulos anteriores, una línea de tiempo, un glosario y lecturas para seguir.</div></section>
+<section class="partpage"><div class="pn">Parte V</div><div class="pt">Construir el tuyo</div><div class="ps">El instrumento en una página, y todo lo que aprendimos armándolo: la antena, el silencio, el orden de las pruebas, el software libre y una guía de su código, para que puedas hacer el tuyo. Al final, un glosario y lecturas para seguir.</div></section>
 
 <h1><span class="num">Capítulo 16</span>El instrumento en una página</h1>
 <table class="long">
@@ -11,7 +11,7 @@
 <tr><td>Cable</td><td>2 m de RG-58 LNA → SDR</td><td>~0,8 dB/m</td><td>después del LNA casi no pesa</td></tr>
 <tr><td>Receptor</td><td>RTL-SDR Blog V3, EEPROM con serial 00000001 (MAIN)</td><td>2,4 MS/s, 40,2 dB, AGC apagado</td><td>el V4 murió el 17-10</td></tr>
 <tr><td>Junto al trípode</td><td>Raspberry Pi 4: <code>rtl_tcp</code>, agente de instrumento, INDI</td><td>a ≥ 1 m del feed; WiFi apagado</td><td>la Raspberry irradia (peineta de 357 kHz con la Pi 5)</td></tr>
-<tr><td>En la casa</td><td>notebook: web, captura, REDUCE, datos</td><td>cable de red directo a la Pi 4</td><td>lo ruidoso, lejos de la antena</td></tr>
+<tr><td>En la azotea, aparte</td><td>notebook: web, captura, REDUCE, datos</td><td>cable de red directo a la Pi 4; desde la casa, por Tailscale</td><td>se opera sin estar al lado de la antena</td></tr>
 <tr><td>Montura</td><td>OnStep (protocolo LX200) vía INDI</td><td>alineación con el Sol (SUN SYNC)</td><td>un solo «conductor» de la montura a la vez</td></tr>
 <tr><td>Termómetros</td><td>4 × DS18B20: sdr, lna, cable, carga</td><td>SDR a 52–54 °C en operación</td><td>la carga sin temperatura no da kelvin; la ganancia deriva con el calor</td></tr>
 </table>
@@ -24,34 +24,600 @@
 <b>3. Una carga de 50 Ω desde el primer día.</b> Es el control que separa lo que fabrica el receptor de lo que entra por la antena, y la temperatura conocida del factor Y.<br>
 <b>4. Medir el factor Y antes de buscar hidrógeno.</b> Si Y no llega a ~4 dB, el problema está en la antena o en los conectores, y buscar galaxias es perder la noche.<br>
 <b>5. Comparar casi al mismo tiempo.</b> Una referencia de hace minutos ya no sirve; la conmutación de frecuencia es la manera más barata de tenerla al instante.<br>
-<b>6. Anotarlo todo.</b> Adentro o afuera, quién estaba cerca, qué cambió. La mitad de los misterios de ALMITA se resolvieron leyendo notas.</p></div>
+<b>6. Anotarlo todo.</b> Adentro o afuera, quién estaba cerca, qué cambió. La mitad de los misterios de ALMITA se resolvieron leyendo notas.<br>El detalle de cada punto está en los capítulos que siguen.</p></div>
 
-<h1><span class="num">Anexo A</span>Línea de tiempo</h1>
+<div class="box datos"><div class="box-title">Datos notables</div><ul><li>La antena de Jansky (1932) medía unos 30 m de largo, trabajaba en 20,5 MHz y giraba sobre cuatro ruedas de un Ford modelo T: le decían «el carrusel de Jansky».</li><li>La antena de Ewen y Purcell, la que detectó por primera vez la línea de 21 cm en 1951, era una bocina de madera terciada forrada en cobre, asomada por una ventana del laboratorio de física de Harvard.</li></ul></div>
+
+<h1><span class="num">Capítulo 17</span>El mapa del instrumento</h1>
+<p class="lead">Si llegaste hasta aquí y te dieron ganas de armar uno, este capítulo y los cuatro que siguen son para ti. No son un manual paso a paso con un solo camino correcto: son lo que aprendimos armando ALMITA, con los errores incluidos, para que tú cometas otros, más interesantes.</p>
+
+<figure>{{img:azotea}}
+<figcaption><b>Figura 17.1.</b> ALMITA en la azotea, en Santiago. El plato de grilla, con el alimentador en su foco, va sobre una montura ecuatorial motorizada en un trípode. Los cables del suelo son la alimentación y la red. Nada de lo que se ve es caro ni exótico: lo difícil no fue conseguir las piezas, sino hacer que trabajaran juntas sin meter ruido.</figcaption></figure>
+
+<h2>17.1 Tres caminos que hay que entender</h2>
+<p>Un radiotelescopio casero tiene tres caminos que se cruzan, y casi todos los problemas aparecen donde se cruzan. El primero es el de la <b>señal</b>: del cielo al plato, del plato al dipolo, del dipolo al amplificador, del amplificador al receptor. Es el camino delicado, por donde viajan esos cuatro femtowatts del capítulo 1. El segundo es el de la <b>energía</b>: el amplificador necesita corriente, la montura necesita corriente, los computadores también, y cada fuente de poder es un potencial emisor de ruido. El tercero es el de los <b>datos y el control</b>: los números que salen del receptor, las órdenes que van a la montura, las temperaturas que vuelven de los termómetros.</p>
+
+<figure>
+<svg viewBox="0 0 640 372" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, DejaVu Sans, sans-serif" font-size="11.5">
+  <defs><marker id="a17" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b1b1f"/></marker>
+  <marker id="a17b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b5532a"/></marker></defs>
+  <rect x="4" y="18" width="632" height="296" rx="8" fill="none" stroke="#6b6b75" stroke-dasharray="5 4"/>
+  <text x="14" y="34" fill="#6b6b75" font-size="10.5" letter-spacing="1">EN LA AZOTEA</text>
+    <!-- signal chain -->
+  <g fill="#e8eff7" stroke="#1f5a8c">
+    <rect x="14" y="50" width="70" height="56" rx="5"/><rect x="100" y="50" width="78" height="56" rx="5"/>
+    <rect x="194" y="50" width="112" height="56" rx="5"/><rect x="322" y="50" width="82" height="56" rx="5"/>
+    <rect x="508" y="50" width="118" height="56" rx="5"/></g>
+  <g text-anchor="middle" fill="#1b1b1f">
+    <text x="49" y="72" font-weight="600">Cielo</text><text x="49" y="88">21 cm</text>
+    <text x="139" y="72" font-weight="600">Plato</text><text x="139" y="88">grilla 90×60</text>
+    <text x="250" y="70" font-weight="600">Dipolo + balún</text><text x="250" y="85">+ placa</text><text x="250" y="99" font-size="10.5">ROE 1,14</text>
+    <text x="363" y="72" font-weight="600">LNA</text><text x="363" y="88">~30 dB</text>
+    <text x="567" y="72" font-weight="600">SDR</text><text x="567" y="88">RTL-SDR V3</text>
+  </g>
+  <g stroke="#1b1b1f" stroke-width="1.6" marker-end="url(#a17)">
+    <line x1="84" y1="78" x2="98" y2="78"/><line x1="178" y1="78" x2="192" y2="78"/><line x1="306" y1="78" x2="320" y2="78"/><line x1="404" y1="78" x2="506" y2="78"/></g>
+  <text x="455" y="70" text-anchor="middle" font-size="10.5">2 m RG-58</text>
+  <text x="250" y="122" text-anchor="middle" font-size="10.5" fill="#1f5a8c">≤ 25 cm hasta el LNA</text>
+  <!-- bias tee -->
+  <path d="M560,108 C560,140 380,140 370,110" fill="none" stroke="#b5532a" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#a17b)"/>
+  <text x="465" y="152" text-anchor="middle" font-size="10.5" fill="#b5532a">Bias-T: corriente para el LNA por el mismo coaxial</text>
+  <!-- computers -->
+  <rect x="300" y="190" width="190" height="72" rx="5" fill="#ebe9e2" stroke="#1b1b1f"/>
+  <text x="395" y="210" text-anchor="middle" font-weight="600">Raspberry Pi 4 · caja metálica</text>
+  <text x="395" y="227" text-anchor="middle">rtl_tcp · agente · INDI</text>
+  <text x="395" y="244" text-anchor="middle" font-size="10.5" fill="#4f4f58">a ≥ 1 m del feed · WiFi apagado</text>
+  <rect x="514" y="190" width="112" height="72" rx="5" fill="#ebe9e2" stroke="#1b1b1f"/>
+  <text x="570" y="212" text-anchor="middle" font-weight="600">Montura</text><text x="570" y="229" text-anchor="middle">ecuatorial</text><text x="570" y="246" text-anchor="middle">OnStep</text>
+  <rect x="14" y="252" width="230" height="52" rx="5" fill="#ebe9e2" stroke="#1b1b1f"/>
+  <text x="129" y="272" text-anchor="middle" font-weight="600">Notebook</text>
+  <text x="129" y="289" text-anchor="middle">consola web · captura · REDUCE</text>
+  <rect x="14" y="326" width="230" height="40" rx="5" fill="#fff" stroke="#1b1b1f" stroke-dasharray="4 3"/>
+  <text x="129" y="343" text-anchor="middle" font-weight="600">En la casa: un navegador</text>
+  <text x="129" y="359" text-anchor="middle" font-size="10.5">abre la consola de la azotea</text>
+  <line x1="129" y1="324" x2="129" y2="306" stroke="#1b1b1f" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#a17)"/>
+  <text x="252" y="350" font-size="10.5" fill="#4f4f58">↕ Tailscale, por internet</text>
+  <g stroke="#1b1b1f" stroke-width="1.6">
+    <line x1="590" y1="106" x2="470" y2="188" marker-end="url(#a17)"/>
+    <line x1="490" y1="226" x2="512" y2="226" marker-end="url(#a17)"/>
+    <line x1="300" y1="240" x2="246" y2="270" marker-end="url(#a17)"/></g>
+  <text x="498" y="181" font-size="10.5">USB corto, con ferritas</text>
+  <text x="262" y="272" font-size="10.5">cable de red</text>
+  <text x="300" y="300" font-size="10.5" fill="#4f4f58">+ 4 termómetros DS18B20 (SDR, LNA, cable, carga)</text>
+</svg>
+<figcaption><b>Figura 17.2.</b> Los tres caminos de ALMITA. La señal (arriba) va del cielo al receptor en una línea recta y lo más corta posible antes del amplificador. Los datos bajan del receptor a la Raspberry, que los reenvía por cable de red al notebook, también en la azotea. Desde la casa, el notebook se maneja por internet con Tailscale. El Bias-T es la línea punteada: la corriente que alimenta al LNA viaja por el mismo coaxial que la señal, en sentido contrario.</figcaption></figure>
+
+<p>La regla que ordena el dibujo es una sola: <b>lo delicado cerca y corto, lo ruidoso lejos</b>. El amplificador va pegado al dipolo porque ahí cada centímetro de cable cuesta kelvin (capítulo 5). Los computadores van lejos porque cada uno es una pequeña radio emisora que nadie pidió (capítulo 19). Y lo que hay que cuidar en el medio son los cruces: un cable de datos que pasa junto al feed, una fuente de poder pegada al amplificador, un termómetro cuyo cable hace de antena.</p>
+
+<h2>17.2 La lista de compras, por función</h2>
+<p>Más que marcas, conviene pensar en funciones. Cualquier pieza que cumpla la función sirve; las de ALMITA son una opción entre muchas.</p>
 <table class="long">
-<tr><th>Fecha</th><th>Hito</th></tr>
-<tr><td>10-08-2026</td><td>Línea base del repositorio: generador de grillas v1</td></tr>
-<tr><td>20-08</td><td>Control de la montura por INDI endurecido; campaña de pruebas de la montura</td></tr>
-<tr><td>08-10</td><td>Sincronización de la montura con el Sol y con el HI (protegida)</td></tr>
-<tr><td>15-10</td><td>Página LOBE; arreglos nocturnos: bloqueo de la montura, AGC del RTL apagado, chequeos de meridiano</td></tr>
-<tr><td>17-10</td><td>Muere el V4; el V3 se reprograma como MAIN. Prueba con carga: el radiómetro casi ideal; ninguna línea espuria propia</td></tr>
-<tr><td>18-10</td><td>Factor Y ≈ 1 dB: conector del LNA intermitente</td></tr>
-<tr><td>27-10</td><td>El SMA del feed hace cortocircuito intermitente; se rehace</td></tr>
-<tr><td>28–29-10</td><td>La peineta de 357 kHz: la Raspberry Pi 5 irradia por el aire</td></tr>
-<tr><td>01–02-11</td><td>Pi 4 limpia a ≥ 1 m; división en dos computadores: Pi 4 en el trípode, notebook en la casa</td></tr>
-<tr><td><b>05-11</b></td><td><b>Primera detección de hidrógeno</b> desde la azotea</td></tr>
-<tr><td>09-11</td><td>Conmutación de frecuencia: forma de banda de ±14,6 % → ±0,12–0,19 %</td></tr>
-<tr><td>10-11</td><td>Factor Y dentro de CALIBRATE; ESTIMATOR v2 con curtosis; balún Pawsey calculado con NEC</td></tr>
-<tr><td><b>12-11</b></td><td><b>Feed con balún y placa (ROE 1,14); Y = 4,71 dB; hidrógeno en los 25 puntos con conmutación</b>; SMC no confirmada, LMC no detectada</td></tr>
-<tr><td>17-11</td><td>Centro de conmutación configurable (BL-105) pasa el banco y entra en producción</td></tr>
-<tr><td>18-11</td><td>Mapa «El cielo de ALMITA» en STATUS (r = 0,92); deconvolución</td></tr>
-<tr><td><b>19-11</b></td><td><b>Piloto SURVEY con la montura real: la rotación de la Vía Láctea</b>; SMC no detectada</td></tr>
-<tr><td>21-11</td><td>Auditoría de velocidad: se retira el «+3 a +10 km/s»; página EXPERIMENT</td></tr>
-<tr><td>22-11</td><td>Este libro</td></tr>
-<tr><td><b>25-11</b></td><td><b>Auditoría con pruebas nulas:</b> se retiran las velocidades de rotación y el calce punto a punto con HI4PI; README y sitio corregidos</td></tr>
-<tr><td>Semana del 06-12</td><td>Petorca, luna nueva (planificado); después, coloquio en ALMA</td></tr>
+<tr><th>Función</th><th>En ALMITA</th><th>Qué mirar al elegir</th></tr>
+<tr><td>Juntar ondas</td><td>plato de grilla para WiFi, 90 × 60 cm</td><td>mientras más grande, haz más angosto y más señal; la grilla tiene que ser más fina que ~2 cm (un décimo de la onda)</td></tr>
+<tr><td>Recoger lo que junta el plato</td><td>dipolo de cinta de cobre con balún y placa</td><td>que esté afinado para 1420 MHz <em>dentro de su caja</em>; se mide con un NanoVNA</td></tr>
+<tr><td>Amplificar sin ensuciar</td><td>LNA SAWbird+ H1, ~30 dB, con filtro</td><td>bajo ruido (pocas decenas de kelvin) y un filtro que corte los celulares y la TV</td></tr>
+<tr><td>Convertir en números</td><td>RTL-SDR Blog V3</td><td>que tenga Bias-T, ganancia fija y buen manejo térmico</td></tr>
+<tr><td>Reenviar los datos</td><td>Raspberry Pi 4 en caja metálica</td><td>cualquier computador chico; lo que importa es que irradie poco y pueda ir lejos del feed</td></tr>
+<tr><td>Procesar</td><td>un notebook con Linux</td><td>memoria: una captura de un punto pesa ~192 MB</td></tr>
+<tr><td>Apuntar y seguir</td><td>montura ecuatorial con OnStep, controlada por INDI</td><td>que aguante el peso y el viento del plato, y que se pueda manejar por software</td></tr>
+<tr><td>Saber la temperatura</td><td>4 sensores DS18B20</td><td>la de la carga es imprescindible; la del SDR y el LNA explican derivas</td></tr>
+<tr><td>Medir el fierro</td><td>NanoVNA, multímetro, carga de 50 Ω</td><td>sin estas tres, cada problema es una adivinanza</td></tr>
+<tr><td>Bajar el ruido</td><td>ferritas de broche, caja metálica, cables cortos</td><td>son lo más barato de la lista y de lo que más rinde</td></tr>
 </table>
 
-<h1><span class="num">Anexo B</span>Glosario</h1>
+<div class="box idea"><div class="box-title">Para imaginarlo · la cocina antes de la receta</div>
+<p>En una cocina, el horno, la balanza y el termómetro no son la comida, pero sin ellos ninguna receta sale dos veces igual. El NanoVNA, el multímetro y la carga de 50 Ω son la balanza y el termómetro de un radiotelescopio. Es tentador gastar todo en la antena y medir «a ojo»: casi todos los meses perdidos en ALMITA fueron meses midiendo a ojo.</p></div>
+
+<h2>17.3 Por dentro del SDR</h2>
+<p>El RTL-SDR es una radio entera en una placa del tamaño de un pendrive, nacida como sintonizador de televisión digital para computador. Por dentro tiene dos chips principales, y entenderlos explica varias reglas de los capítulos 6 a 8.</p>
+<figure>
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, DejaVu Sans, sans-serif" font-size="11.5">
+  <defs><marker id="a173" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b1b1f"/></marker>
+  <marker id="a173r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b5532a"/></marker></defs>
+  <rect x="58" y="14" width="532" height="168" rx="10" fill="none" stroke="#6b6b75" stroke-dasharray="5 4"/>
+  <text x="70" y="30" fill="#6b6b75" font-size="10.5" letter-spacing="1">RTL-SDR BLOG V3</text>
+  <rect x="4" y="74" width="46" height="34" rx="4" fill="#ebe9e2" stroke="#1b1b1f"/><text x="27" y="95" text-anchor="middle" font-size="10.5">SMA</text>
+  <rect x="72" y="44" width="200" height="94" rx="6" fill="#e8eff7" stroke="#1f5a8c"/>
+  <text x="172" y="62" text-anchor="middle" font-weight="600">Sintonizador R820T2</text>
+  <text x="172" y="80" text-anchor="middle">amplifica (ganancia fija 40,2 dB)</text>
+  <text x="172" y="96" text-anchor="middle">mezcla con el oscilador local</text>
+  <text x="172" y="112" text-anchor="middle">filtra: deja una banda angosta</text>
+  <text x="172" y="128" text-anchor="middle" font-size="10.5" fill="#4f4f58">1420 MHz → ~3,6 MHz</text>
+  <rect x="318" y="44" width="200" height="94" rx="6" fill="#e5f0e6" stroke="#3d7a46"/>
+  <text x="418" y="62" text-anchor="middle" font-weight="600">RTL2832U</text>
+  <text x="418" y="80" text-anchor="middle">ADC de 8 bits, 28,8 MS/s</text>
+  <text x="418" y="96" text-anchor="middle">baja digitalmente a cero: I y Q</text>
+  <text x="418" y="112" text-anchor="middle">filtra y diezma a 2,4 MS/s</text>
+  <text x="418" y="128" text-anchor="middle" font-size="10.5" fill="#4f4f58">(aquí vive el AGC: apagado)</text>
+  <rect x="546" y="74" width="40" height="34" rx="4" fill="#ebe9e2" stroke="#1b1b1f"/><text x="566" y="95" text-anchor="middle" font-size="10.5">USB</text>
+  <g stroke="#1b1b1f" stroke-width="1.6" marker-end="url(#a173)"><line x1="50" y1="91" x2="70" y2="91"/><line x1="272" y1="91" x2="316" y2="91"/><line x1="518" y1="91" x2="544" y2="91"/><line x1="586" y1="91" x2="632" y2="91"/></g>
+  <text x="294" y="84" text-anchor="middle" font-size="10">FI</text>
+  <text x="612" y="112" text-anchor="middle" font-size="10">a la Pi</text>
+  <rect x="210" y="150" width="210" height="26" rx="4" fill="#ebe9e2" stroke="#1b1b1f"/>
+  <text x="315" y="167" text-anchor="middle" font-size="10.5">reloj TCXO 28,8 MHz · ±1 ppm</text>
+  <g stroke="#6b6b75" stroke-width="1.2" stroke-dasharray="3 3"><line x1="260" y1="150" x2="200" y2="138"/><line x1="370" y1="150" x2="418" y2="138"/></g>
+  <path d="M110,182 C110,222 30,222 27,112" fill="none" stroke="#b5532a" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#a173r)"/>
+  <text x="120" y="214" fill="#b5532a" font-size="10.5">Bias-T: 4,5 V de corriente continua hacia el LNA, por el mismo conector</text>
+  <text x="120" y="240" fill="#4f4f58" font-size="10.5">Todo junto trabaja a 52–54 °C: la ganancia cambia con la temperatura (capítulo 8).</text>
+</svg>
+<figcaption><b>Figura 17.3.</b> El RTL-SDR por dentro. El sintonizador baja la señal de 1420 MHz a una frecuencia intermedia (FI) de unos pocos MHz; el RTL2832U la digitaliza y la convierte en pares I/Q a 2,4 millones por segundo. Un solo reloj de cuarzo marca el paso de los dos chips. Las cifras de los chips son de sus hojas de datos <span class="tag sup">SUPUESTO</span>; la ganancia y la temperatura, de ALMITA <span class="tag med">MEDIDO</span>.</figcaption></figure>
+<p>Tres consecuencias prácticas. Primera: la <b>ganancia se fija a mano</b> (40,2 dB en ALMITA) y el control automático se apaga, porque un receptor que se ajusta solo arruina toda comparación entre dos mediciones (capítulo 6). Segunda: el <b>reloj de cuarzo</b> decide qué tan bien se conoce la frecuencia. Un error de 1 parte por millón en 1420 MHz son 1,4 kHz, unos 0,3 km/s: menos que un canal de QUICKLOOK, pero no cero, y el reloj se corre con la temperatura. Tercera: el SDR es un aparato digital que <b>irradia</b> como cualquier otro y se <b>calienta</b>: va lejos del feed, con ferritas en su cable, y con un termómetro pegado (capítulo 19).</p>
+<div class="box idea"><div class="box-title">Para imaginarlo · el ascensor de las frecuencias</div>
+<p>La onda de 1420 MHz es demasiado rápida para medirla directo, como un tren que pasa a una velocidad que ninguna cámara alcanza a fotografiar. El SDR la baja en dos tramos, como un ascensor que para en un piso intermedio: el sintonizador la lleva de 1420 MHz a unos pocos MHz, y el segundo chip, ya con números, la baja hasta cero. En cada tramo la «forma» de la señal (el hidrógeno, sus velocidades) viaja intacta: solo cambia el piso en que está.</p></div>
+<div class="box datos"><div class="box-title">Datos notables</div><ul><li>La Raspberry Pi nació en 2012, como un computador barato para enseñar a programar en los colegios. Se han vendido más de 60 millones.</li><li>El RTL-SDR Blog V3 cuesta del orden de 30 a 40 dólares. Un receptor de radioastronomía profesional puede costar cientos de miles.</li></ul></div>
+
+<h1><span class="num">Capítulo 18</span>La antena: plato, dipolo y balún</h1>
+<p class="lead">La parte más artesanal del instrumento, y la que más subió el factor Y: de 1,53 dB a 4,71 dB, la sensibilidad casi se duplicó cambiando unos pocos centímetros de cobre y de cable.</p>
+
+<h2>18.1 Una grilla que elige polarización</h2>
+<p>Un plato de grilla no es un espejo completo: es un peine de barras paralelas. Refleja bien las ondas cuyo campo eléctrico va <em>a lo largo</em> de las barras, y deja pasar casi sin tocar las que lo tienen cruzado. Por eso el dipolo tiene que ir <b>paralelo a las barras</b>. Montado cruzado, el plato sería casi transparente para lo que el dipolo puede recibir, y la antena entera quedaría reducida a un dipolo solo, mirando el cielo y el suelo por igual.</p>
+<div class="box idea"><div class="box-title">Para imaginarlo · los lentes polarizados</div>
+<p>Los lentes de sol polarizados dejan pasar la luz que vibra en una dirección y bloquean la otra: por eso quitan el reflejo del agua. Si giras unos lentes polarizados frente a la pantalla de un celular, en cierto ángulo la pantalla se oscurece. La grilla hace lo mismo con las ondas de radio, y el dipolo tiene que «mirar» en la misma dirección que la grilla refleja.</p></div>
+
+<h2>18.2 El dipolo: afinarlo dentro de su casa</h2>
+<p>Un dipolo de media onda mide algo menos de la mitad de la longitud de onda: para 21,1 cm, unos 10 cm de punta a punta. Pero el número del manual es solo el punto de partida, porque todo lo que rodea al dipolo lo «alarga»: el plástico de su caja, la placa reflectora, el propio cable. Lo que manda es medir. La historia del feed del 12-11, en la tabla, es la mejor lección que tenemos sobre eso.</p>
+<table>
+<tr><th>Estado del feed (NanoVNA, 1420 MHz)</th><th class="r">Impedancia</th><th class="r">ROE</th><th class="r">Se refleja</th></tr>
+<tr><td>Dipolo con balún, al aire</td><td class="r">48 − j32 Ω</td><td class="r">1,91</td><td class="r">~10 %</td></tr>
+<tr><td>Dentro de su caja impresa</td><td class="r">60 − j6 Ω</td><td class="r">1,24</td><td class="r">~1 %</td></tr>
+<tr><td>Con la placa reflectora cerca</td><td class="r">58 + j51 Ω</td><td class="r">2,5</td><td class="r">~18 %</td></tr>
+<tr><td><b>Brazos de 37 mm, placa a 85 mm</b></td><td class="r"><b>56,5 + j2,6 Ω</b></td><td class="r"><b>1,14</b></td><td class="r"><b>~0,4 %</b></td></tr>
+</table>
+<p>El gráfico de la figura 18.1 cuenta la misma historia en barras. Mientras más corta la barra, mejor: una ROE de 1 sería una antena perfecta, en la que no rebota nada. La línea punteada marca 1,5, donde lo que rebota ya es tan poco que conviene dejar de pelear con la antena y ocuparse de otra cosa.</p>
+<figure>{{fig:f18_swr}}
+<figcaption><b>Figura 18.1.</b> La ROE del feed después de cada cambio, medida con el NanoVNA en 1420 MHz el 12-11, y el porcentaje de la potencia que rebota en vez de entrar al LNA. Meter el dipolo en su caja lo mejoró; acercar la placa lo empeoró; alejar la placa a 85 mm lo dejó casi perfecto. <span class="tag med">MEDIDO</span></figcaption></figure>
+<div class="box idea"><div class="box-title">Para imaginarlo · dos mangueras que no calzan</div>
+<p>Si unes dos mangueras de distinto grosor, en la unión el agua choca, salpica y parte se devuelve: llega menos agua al final. Si son del mismo grosor, el agua pasa derecho. La ROE mide qué tan bien «calzan» la antena y el cable: con 1,14 calzan casi perfecto y pasa todo; con 2,5, casi una quinta parte de la señal salpica de vuelta en la unión y nunca llega al amplificador.</p></div>
+<p>La caja de plástico bajó la resonancia cerca de un 7 %: cerca del plástico la onda viaja más lento y el dipolo «parece» más largo. La placa, demasiado cerca, desafinó todo; cortar los brazos no lo arregló, alejar la placa sí.</p>
+<div class="box calc"><div class="box-title">Cuenta · qué significa la ROE</div>
+<p>La ROE (razón de onda estacionaria) dice cuánta potencia rebota en la unión entre la antena y el cable en vez de entrar. Con ROE = s, la fracción reflejada es ((s − 1)/(s + 1))². Con 2,5 rebota (1,5/3,5)² ≈ 18 %: casi 0,9 dB perdidos antes del amplificador, más de lo que cuesta un metro de cable (capítulo 5). Con 1,14 rebota (0,14/2,14)² ≈ 0,4 %: nada. Bajo 1,5 se puede dejar de pelear con la antena.</p></div>
+
+<h2>18.3 El balún: que la malla no sea un tercer brazo</h2>
+<p>Un dipolo es <em>balanceado</em>: sus dos brazos son iguales y llevan corrientes opuestas. Un coaxial es <em>desbalanceado</em>: un conductor central y una malla alrededor. Si se conecta el dipolo directo al coaxial, parte de la corriente se escapa por la cara <em>exterior</em> de la malla, y el cable entero se convierte en un tercer brazo de la antena: deforma el haz, recoge ruido de todo lo que hay cerca (computadores incluidos) y lo mete en la señal. Según el modelo NEC de ALMITA, sin balún se fugaba ~34 % de la corriente por ahí <span class="tag mod">MODELO</span>.</p>
+<p>El balún es la pieza que corta esa fuga. ALMITA usa un <b>balún Pawsey</b>: un segundo trozo de coaxial pegado al primero, con su malla unida a la del cable de alimentación abajo y a uno de los brazos arriba. Bien hecho, corta la corriente exterior entre 30 y 38 dB en toda la banda <span class="tag mod">MODELO</span>.</p>
+
+<figure>
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, DejaVu Sans, sans-serif" font-size="11.5">
+  <defs><marker id="a18" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b1b1f"/></marker></defs>
+  <!-- arms -->
+  <rect x="120" y="36" width="140" height="10" rx="2" fill="#b5532a"/><rect x="300" y="36" width="140" height="10" rx="2" fill="#b5532a"/>
+  <text x="190" y="28" text-anchor="middle">brazo A · 37 mm</text><text x="370" y="28" text-anchor="middle">brazo B · 37 mm</text>
+  <!-- feed coax -->
+  <rect x="246" y="60" width="22" height="150" fill="#ebe9e2" stroke="#1b1b1f"/><line x1="257" y1="60" x2="257" y2="210" stroke="#1f5a8c" stroke-width="2.5"/>
+  <!-- stub coax -->
+  <rect x="294" y="60" width="22" height="120" fill="#ebe9e2" stroke="#1b1b1f"/><line x1="305" y1="60" x2="305" y2="180" stroke="#9a9aa2" stroke-width="2.5" stroke-dasharray="4 3"/>
+  <!-- connections top -->
+  <line x1="250" y1="60" x2="250" y2="46" stroke="#1b1b1f" stroke-width="2"/>
+  <line x1="257" y1="60" x2="300" y2="46" stroke="#1f5a8c" stroke-width="2"/>
+  <line x1="312" y1="60" x2="312" y2="46" stroke="#1b1b1f" stroke-width="2"/>
+  <!-- bottom bridge -->
+  <rect x="268" y="170" width="26" height="10" fill="#1b1b1f"/>
+  <text x="300" y="196" font-size="10.5">← mallas unidas</text>
+  <!-- dimension -->
+  <line x1="340" y1="60" x2="340" y2="180" stroke="#3d7a46" stroke-width="1.4"/><line x1="334" y1="60" x2="346" y2="60" stroke="#3d7a46"/><line x1="334" y1="180" x2="346" y2="180" stroke="#3d7a46"/>
+  <text x="352" y="116" fill="#3d7a46" font-weight="600">37–38 mm</text><text x="352" y="132" fill="#3d7a46" font-size="10.5">entre soldaduras</text>
+  <text x="352" y="147" fill="#3d7a46" font-size="10.5">(NEC con chaquetas de PVC)</text>
+  <text x="236" y="140" text-anchor="end">coaxial al LNA</text>
+  <text x="236" y="156" text-anchor="end" font-size="10.5" fill="#4f4f58">central a B, malla a A</text>
+  <text x="257" y="228" text-anchor="middle">↓ hacia el LNA (≤ 25 cm)</text>
+  <!-- explanation right -->
+  <text x="470" y="80" font-weight="600">Sin balún</text>
+  <text x="470" y="97" font-size="10.5">la malla exterior lleva</text><text x="470" y="111" font-size="10.5">corriente: el cable es</text><text x="470" y="125" font-size="10.5">un tercer brazo (~34 %)</text>
+  <text x="470" y="158" font-weight="600">Con balún</text>
+  <text x="470" y="175" font-size="10.5">la fuga cae 30–38 dB:</text><text x="470" y="189" font-size="10.5">el cable vuelve a ser</text><text x="470" y="203" font-size="10.5">solo un cable</text>
+</svg>
+<figcaption><b>Figura 18.2.</b> El balún Pawsey de ALMITA, en esquema. El coaxial de alimentación (izquierda) lleva su conductor central al brazo B y su malla al brazo A. El trozo extra (derecha), del mismo largo, tiene su malla unida al brazo B arriba y a la malla del cable abajo; su conductor central no se usa. El largo no sale del manual: sale del simulador.</figcaption></figure>
+
+<div class="box warn"><div class="box-title">Ojo · el largo del manual no era el largo real</div>
+<p>El largo «de manual» de un balún Pawsey es un cuarto de onda: unos 52 mm a 1420 MHz. Pero con dos RG-58 pegados, la chaqueta de PVC hace que la onda viaje entre las mallas a ~73 % de la velocidad de la luz, y el largo correcto baja a <b>37–38 mm entre soldaduras</b> <span class="tag mod">MODELO</span>. Un balún de 52 mm habría quedado afinado para otra frecuencia. La lección se repitió tanto que quedó como regla del proyecto: antes de cortar cobre, se mira el valor del simulador o el medido, nunca el de la fórmula de manual.</p></div>
+<p>¿Por qué importa tanto el largo? Porque el trozo extra es un freno afinado: frena muy bien la corriente de la malla en una frecuencia, y peor lejos de ella. La figura 18.3 lo muestra con un modelo sencillo de línea de transmisión. Con el largo de ALMITA, el freno es máximo cerca de 1420 MHz. Con los 52 mm del manual, el freno queda afinado cerca de 1050 MHz, y en la frecuencia del hidrógeno frena casi diez veces menos.</p>
+<figure>{{fig:f18_balun}}
+<figcaption><b>Figura 18.3.</b> Cuánto frena el balún la corriente de la malla según la frecuencia, en un modelo simple (un trozo de línea en cortocircuito, con la velocidad de la onda bajada al 73 % por el PVC y unas pérdidas supuestas que solo fijan la altura del pico). La escala vertical es logarítmica y relativa. Este modelo pone el máximo de 37,5 mm en ~1460 MHz; NEC, que incluye los extremos y las soldaduras, lo pone en 1420 MHz con 37–38 mm, y es el número que manda. <span class="tag mod">MODELO</span></figcaption></figure>
+
+
+<h2>18.4 La placa reflectora</h2>
+<p>Un dipolo solo recibe hacia los dos lados. La placa de 12 × 12 cm detrás de él hace que mire hacia el plato y no hacia el cielo de atrás, y mejora cuánto del plato se aprovecha. Su distancia al dipolo importa mucho: a 45 mm la ROE era 2,5 y la eficiencia, según NEC, 56 %; a <b>85 mm</b>, ROE 1,14 y eficiencia 66 % <span class="tag mod">MODELO</span>.</p>
+
+<h2>18.5 El LNA pegado al dipolo, y el Bias-T con cuidado</h2>
+<p>El amplificador va a pocos centímetros del dipolo, con el coaxial más corto posible: la regla de ALMITA es <b>≤ 25 cm de RG-58</b>, que a ~0,8 dB por metro cuestan ~0,2 dB, unos 14 kelvin. El LNA no tiene pila: lo alimenta el SDR mandando corriente continua por el mismo coaxial, con el <b>Bias-T</b>.</p>
+<div class="box warn"><div class="box-title">Ojo · el Bias-T no perdona</div>
+<p>Con el Bias-T encendido, el conector del SDR tiene voltaje. Si en vez del LNA se conecta una carga de 50 Ω, o una antena que es un cortocircuito para la corriente continua, esa corriente pasa por donde no debe: puede calentar la carga, falsear la medición o dañar el SDR. La regla de ALMITA: <b>cada vez que algo que no es el LNA va directo al SDR, se pone un bloqueador de DC o se apaga el Bias-T</b> (en <code>rtl_tcp</code>, sin la opción <code>-T</code>). Y se verifica, no se supone.</p></div>
+
+<h2>18.6 Conectores: los saboteadores silenciosos</h2>
+<p>Dos de los misterios más largos de ALMITA fueron conectores: el del LNA, con mal contacto (+6 dB al moverlo, 18-10), y el SMA del feed, con cortocircuito intermitente (27-10) <span class="tag med">MEDIDO</span>. Los dos parecían «el cielo cambiando». Todo crimpado nuevo pasa por el multímetro, moviendo el cable, y por el NanoVNA.</p>
+
+<div class="box datos"><div class="box-title">Datos notables</div><ul><li>Heinrich Hertz armó en 1887 el primer dipolo, para demostrar que las ondas de radio existían. Cuando le preguntaron para qué servían, contestó, según se cuenta, que para nada.</li><li>Según la fórmula de manual, un dipolo de media onda para 1420 MHz mide unos 10 cm de punta a punta. El de ALMITA tiene dos brazos de 37 mm, y ese largo salió de la simulación NEC y de las mediciones con el NanoVNA, no de la fórmula.</li></ul></div>
+
+<h1><span class="num">Capítulo 19</span>Silencio: la guerra contra el ruido de la casa</h1>
+<p class="lead">El peor enemigo de un radiotelescopio casero no es la ciudad ni los satélites: es la casa, empezando por el computador que lo maneja. Este capítulo junta todo lo que aprendimos para que el instrumento escuche el cielo y no a sí mismo.</p>
+
+<h2>19.1 Por dónde entra el ruido</h2>
+<p>La señal del hidrógeno es de femtowatts; un computador cualquiera irradia, sin querer, millones de veces más en frecuencias de radio. Todo circuito digital tiene relojes que suben y bajan miles de millones de veces por segundo, y cada cable conectado a él puede hacer de antena. El ruido llega por tres caminos, y cada uno tiene su remedio.</p>
+<table>
+<tr><th>Camino</th><th>Ejemplo real en ALMITA</th><th>Remedio</th></tr>
+<tr><td><b>Por el aire</b></td><td>la Raspberry Pi 5 irradiaba una peineta de líneas cada 357 kHz: desaparecía a 3 m y volvía a 30 cm (28–29-10)</td><td>distancia y caja metálica</td></tr>
+<tr><td><b>Por los cables</b></td><td>el arnés de los termómetros y un USB de 1,2 m hacían de antena</td><td>ferritas, cables cortos, sacar el cable</td></tr>
+<tr><td><b>Por la gente</b></td><td>una persona cerca de la Pi o del feed traía de vuelta ~30 líneas (01-11)</td><td>observar a distancia, desde la consola</td></tr>
+</table>
+
+<h2>19.2 Distancia: la herramienta más barata</h2>
+<p>Muy cerca de un aparato, su campo de radio cae muy rápido con la distancia: duplicar la distancia puede bajarlo ocho veces o más. Por eso un metro hace milagros. La Raspberry Pi 4 de ALMITA queda <b>limpia a ≥ 1 m del feed y sucia a 30 cm</b> <span class="tag med">MEDIDO</span>. Y el operador no necesita estar ahí: el notebook de la azotea se maneja desde la casa, por internet, con Tailscale. Y como el cuerpo humano también acopla ruido (hace de antena para el de los aparatos), la regla es: nadie a menos de ~1,5 m de la Raspberry ni del feed mientras se mide. Es una de las razones por las que ALMITA se maneja entero desde una consola web.</p>
+<div class="box idea"><div class="box-title">Para imaginarlo · la conversación en la fiesta</div>
+<p>En una fiesta, si quieres escuchar a alguien que habla bajito, no le pides a todos que se callen: te alejas del parlante. A un metro del parlante no oyes nada más; a diez metros, puedes conversar. La antena de ALMITA está tratando de oír un susurro que viene del otro lado de la galaxia, y la Raspberry es el parlante de la fiesta.</p></div>
+
+<h2>19.3 Cajas de metal: la jaula de Faraday</h2>
+<p>Una caja de metal cerrada atrapa lo que irradia el aparato que lleva dentro: es una jaula de Faraday, el mismo efecto por el que un celular pierde señal dentro de un ascensor. La Raspberry Pi 4 de ALMITA va en una caja metálica, y con ella la peineta quedó limpia <span class="tag med">MEDIDO</span>. Pero una caja tiene tres puntos débiles. Las <b>ranuras</b>: una rendija larga deja escapar ondas, aunque una de menos de 1–2 cm, a 21 cm de onda, casi no importa. La <b>tapa</b>: si no hace buen contacto eléctrico con el resto, la caja es dos piezas y no una jaula. Y sobre todo los <b>cables</b>: cada cable que entra y sale de la caja es una antena que saca el ruido para afuera, y ahí entran las ferritas.</p>
+
+<h2>19.4 Ferritas: frenos para la corriente que viaja por fuera</h2>
+<p>Un cable lleva su señal «de ida y vuelta» por dos conductores con corrientes opuestas: eso casi no irradia. El problema es la corriente que viaja <em>igual</em> por todos los conductores a la vez, por fuera, llamada corriente de modo común: esa sí hace del cable una antena. Una <b>ferrita</b> (el cilindro negro que traen muchos cables de cargador) es un anillo de un material magnético que frena justamente esa corriente, y deja pasar la señal útil. Mientras más vueltas da el cable dentro de la ferrita, más frena.</p>
+
+<figure>
+<svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, DejaVu Sans, sans-serif" font-size="11.5">
+  <defs><marker id="a19" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5a8c"/></marker>
+  <marker id="a19r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b5532a"/></marker></defs>
+  <rect x="20" y="60" width="600" height="26" rx="13" fill="#ebe9e2" stroke="#1b1b1f"/>
+  <line x1="40" y1="68" x2="600" y2="68" stroke="#1b1b1f"/><line x1="40" y1="78" x2="600" y2="78" stroke="#1b1b1f"/>
+  <line x1="60" y1="66" x2="200" y2="66" stroke="#1f5a8c" stroke-width="2" marker-end="url(#a19)"/>
+  <line x1="200" y1="80" x2="60" y2="80" stroke="#1f5a8c" stroke-width="2" marker-end="url(#a19)"/>
+  <text x="130" y="108" text-anchor="middle" fill="#1f5a8c">señal útil: ida y vuelta,</text><text x="130" y="122" text-anchor="middle" fill="#1f5a8c">casi no irradia</text>
+  <line x1="60" y1="48" x2="300" y2="48" stroke="#b5532a" stroke-width="2" marker-end="url(#a19r)"/>
+  <text x="180" y="40" text-anchor="middle" fill="#b5532a">modo común: todo junto, por fuera: irradia</text>
+  <rect x="320" y="44" width="70" height="58" rx="8" fill="#4f4f58"/>
+  <text x="355" y="120" text-anchor="middle" font-weight="600">ferrita</text>
+  <line x1="400" y1="48" x2="440" y2="48" stroke="#b5532a" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="520" y="40" text-anchor="middle" fill="#b5532a">frenada</text>
+  <line x1="410" y1="66" x2="560" y2="66" stroke="#1f5a8c" stroke-width="2" marker-end="url(#a19)"/>
+  <text x="510" y="108" text-anchor="middle" fill="#1f5a8c">la señal útil sigue</text>
+</svg>
+<figcaption><b>Figura 19.1.</b> Qué hace una ferrita. La corriente útil va y vuelve por dentro del cable y sus campos se cancelan. La corriente de modo común viaja en el mismo sentido por todo el cable y lo convierte en antena: la ferrita la frena sin tocar la señal.</figcaption></figure>
+
+<p>En ALMITA, las ferritas en el cable USB del SDR bajaron el piso de ruido 6 dB <span class="tag med">MEDIDO</span>, y una ferrita en el arnés de los termómetros hizo desaparecer la peineta que ese arnés irradiaba. Mejor aún que una ferrita es no tener el cable: el USB de 1,2 m que unía el SDR con la Pi 4 hacía de antena, y con el SDR enchufado directo en la Pi el efecto desapareció <span class="tag med">MEDIDO</span>.</p>
+
+<h2>19.5 Calor, frío y aislación térmica</h2>
+<p>El silencio no es solo de radio. La ganancia del LNA y del SDR cambia con su temperatura, y el SDR trabaja a 52–54 °C: un rayo de sol sobre su caja, o una brisa, cambian la forma del receptor en segundos (capítulo 8). Por eso ALMITA lleva termómetros en el SDR, el LNA, el cable y la carga, y por eso conviene dar sombra y algo de aislación térmica a la electrónica de la azotea: no para que esté fría, sino para que cambie lento. La carga de 50 Ω, además, necesita su temperatura real para el factor Y. Y hasta el termómetro puede traicionar: el de la carga casera metía radio por su propio cable, y hubo que sacarlo de la caja de la carga y pegarlo por fuera <span class="tag med">MEDIDO</span>.</p>
+
+<h2>19.6 La prueba que separa: carga contra antena</h2>
+<p>Cuando aparece una línea rara, la primera pregunta es: ¿la fabrica el receptor o entra por la antena? La respuesta es conectar la carga de 50 Ω en lugar de la antena, sin cambiar nada más. Lo que sigue apareciendo con la carga lo fabrica el receptor; lo que desaparece entraba por la antena (capítulo 8). Con esa sola prueba, el 17-10, supimos que las ~11 líneas que se veían venían de afuera, y empezó la cacería que terminó en la Raspberry.</p>
+
+<div class="box datos"><div class="box-title">Datos notables</div><ul><li>Alrededor del Telescopio de Green Bank, en Estados Unidos, hay una Zona Nacional de Silencio Radial de unos 34 000 km². Cerca del telescopio se restringen el WiFi, los celulares y hasta los hornos de microondas, y los autos del observatorio son diésel, sin bujías que hagan chispas.</li><li>El SKA, el próximo gran radiotelescopio del mundo, se está construyendo en dos de los lugares más silenciosos del planeta: el desierto de Australia occidental y la región del Karoo, en Sudáfrica.</li></ul></div>
+<div class="box sum"><div class="box-title">La lista del silencio</div>
+<ul>
+<li>La electrónica digital, a ≥ 1 m del feed.</li>
+<li>WiFi apagado en la Raspberry: los datos van por cable de red.</li>
+<li>Caja metálica con tapa que haga contacto, y ferrita en cada cable que entra o sale.</li>
+<li>Cables cortos; el que no hace falta, se saca.</li>
+<li>El NanoVNA en pausa mientras se mide: barriendo, también irradia.</li>
+<li>Nadie cerca mientras se observa; se maneja desde la consola.</li>
+<li>Sombra y aislación para el SDR y el LNA; termómetro en la carga.</li>
+<li>Ante cualquier línea rara: carga en vez de antena, y una variable a la vez.</li>
+</ul></div>
+
+<h1><span class="num">Capítulo 20</span>Probar en orden</h1>
+<p class="lead">El error más común al armar un radiotelescopio es apuntar al cielo el primer día. Si el hidrógeno no aparece, no hay forma de saber cuál de las diez piezas falla. Probar en orden convierte una adivinanza en una lista de chequeo.</p>
+
+<figure>
+<svg viewBox="0 0 640 430" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, DejaVu Sans, sans-serif" font-size="11">
+  <defs><marker id="a20" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b1b1f"/></marker></defs>
+  <g fill="#e8eff7" stroke="#1f5a8c">
+    <rect x="10" y="10" width="296" height="62" rx="6"/><rect x="10" y="94" width="296" height="62" rx="6"/>
+    <rect x="10" y="178" width="296" height="62" rx="6"/><rect x="10" y="262" width="296" height="62" rx="6"/>
+    <rect x="10" y="346" width="296" height="62" rx="6"/></g>
+  <g fill="#e5f0e6" stroke="#3d7a46">
+    <rect x="334" y="10" width="296" height="62" rx="6"/><rect x="334" y="94" width="296" height="62" rx="6"/>
+    <rect x="334" y="178" width="296" height="62" rx="6"/><rect x="334" y="262" width="296" height="62" rx="6"/></g>
+  <g fill="#1b1b1f">
+    <text x="22" y="30" font-weight="600">1 · El SDR solo, bajo techo</text>
+    <text x="22" y="47">entrega ruido, responde al sintonizar,</text><text x="22" y="62">AGC apagado y ganancia fija</text>
+    <text x="22" y="114" font-weight="600">2 · LNA + carga de 50 Ω</text>
+    <text x="22" y="131">ruido ≈ 1/√(B·τ) a 1 s; sin líneas propias</text><text x="22" y="146">(¡bloqueador de DC si el Bias-T va encendido!)</text>
+    <text x="22" y="198" font-weight="600">3 · La antena en el banco</text>
+    <text x="22" y="215">NanoVNA: ROE &lt; 1,5 a 1420 MHz,</text><text x="22" y="230">dentro de su caja y con la placa puesta</text>
+    <text x="22" y="282" font-weight="600">4 · Conectores y cables</text>
+    <text x="22" y="299">multímetro moviendo cada cable;</text><text x="22" y="314">nada cambia al tocarlo</text>
+    <text x="22" y="366" font-weight="600">5 · Silencio</text>
+    <text x="22" y="383">antena contra carga, con la electrónica lejos;</text><text x="22" y="398">anotar cada línea que no sea cielo</text>
+    <text x="346" y="30" font-weight="600">6 · Factor Y a cielo abierto</text>
+    <text x="346" y="47">carga contra cielo alto (&gt; 70°): Y ≥ 4 dB;</text><text x="346" y="62">si no, volver a 3 y 4</text>
+    <text x="346" y="114" font-weight="600">7 · El Sol</text>
+    <text x="346" y="131">al cruzar el haz sube ~2 dB: la antena apunta</text><text x="346" y="146">donde la montura cree (ALIGN)</text>
+    <text x="346" y="198" font-weight="600">8 · Hidrógeno en el plano galáctico</text>
+    <text x="346" y="215">con conmutación de frecuencia: una línea</text><text x="346" y="230">del 12–18 % de la Tsys, en su velocidad</text>
+    <text x="346" y="282" font-weight="600">9 · Recién ahora: ciencia</text>
+    <text x="346" y="299">grillas, mapas, rotación, survey…</text><text x="346" y="314">con veredictos escritos antes</text>
+  </g>
+  <g stroke="#1b1b1f" stroke-width="1.5" marker-end="url(#a20)">
+    <line x1="158" y1="72" x2="158" y2="92"/><line x1="158" y1="156" x2="158" y2="176"/><line x1="158" y1="240" x2="158" y2="260"/><line x1="158" y1="324" x2="158" y2="344"/>
+    <path d="M306,377 C322,377 318,41 332,41" fill="none"/>
+    <line x1="482" y1="72" x2="482" y2="92"/><line x1="482" y1="156" x2="482" y2="176"/><line x1="482" y1="240" x2="482" y2="260"/></g>
+  <text x="346" y="352" font-weight="600" fill="#b5532a">Si un paso falla:</text>
+  <text x="346" y="369" fill="#b5532a">no se sigue. Se vuelve al paso anterior</text>
+  <text x="346" y="385" fill="#b5532a">y se cambia una sola cosa a la vez.</text>
+  <text x="346" y="410" fill="#4f4f58" font-size="10.5">pasos 1–5 bajo techo · 6–9 bajo el cielo</text>
+</svg>
+<figcaption><b>Figura 20.1.</b> El orden de pruebas que nos habría ahorrado meses. Los cinco primeros pasos se hacen bajo techo y no necesitan cielo. Los números de los criterios son los de ALMITA: el factor Y de 4 dB, el Sol de ~2 dB (capítulo 5) y la línea del 12–18 % (capítulo 8).</figcaption></figure>
+
+<p>Cada paso prueba una sola pieza nueva sobre una base que ya pasó. Si el paso 2 falla, el problema está en el LNA o en la carga, no en la galaxia. Si el paso 6 falla con una antena que pasó el 3, el problema está en el cable, en un conector o en el lugar al que se apunta (capítulo 9). Y la regla más difícil de cumplir: <b>bajo techo no se sacan conclusiones del cielo</b>. Lo que se mide adentro dice cosas del instrumento; lo que se mide afuera, recién ahí, puede decir cosas del cielo.</p>
+
+<div class="box idea"><div class="box-title">Para imaginarlo · la escalera del piloto</div>
+<p>Antes de despegar, un piloto recorre una lista de chequeo en voz alta, aunque haya volado mil veces: frenos, combustible, flaps, instrumentos. No porque no sepa, sino porque el día que falte una cosa, la lista la encuentra en el suelo y no en el aire. Los pasos 1 a 5 son el chequeo en tierra. Saltárselos ahorra una tarde y puede costar un mes.</p></div>
+
+<h2>20.1 La bitácora: el instrumento que más rinde</h2>
+<p>Anotar todo parece burocracia hasta la primera vez que salva una semana. En ALMITA, la mitad de los misterios se resolvieron leyendo notas viejas: quién estaba cerca de la antena, si la medición fue adentro o afuera, qué se había cambiado ese día. Una línea por medición basta: fecha y hora, dónde, qué se cambió, qué salió. El proyecto entero vive en un archivo así, <code>docs/BITACORA.md</code>, y este libro salió de ahí.</p>
+
+<div class="box datos"><div class="box-title">Datos notables</div><ul><li>En 1999, la sonda Mars Climate Orbiter se perdió al llegar a Marte porque un equipo calculó en libras y otro en newtons. Nadie había probado que las dos partes hablaran las mismas unidades.</li><li>La NASA tiene una regla para eso: «prueba como vuelas», es decir, prueba el sistema completo, conectado como va a funcionar, no solo cada pieza por separado.</li></ul></div>
+
+<h1><span class="num">Capítulo 21</span>El software: tómalo y hazlo tuyo</h1>
+<p class="lead">Todo el software de ALMITA es software libre. No está publicado para que lo admires: está publicado para que lo uses, lo desarmes y lo cambies todo lo que haga falta para tu propio instrumento.</p>
+
+<h2>21.1 Cómo está armado</h2>
+<figure>
+<svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, DejaVu Sans, sans-serif" font-size="11.5">
+  <defs><marker id="a21" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b1b1f"/></marker></defs>
+  <rect x="8" y="20" width="170" height="232" rx="8" fill="#ebe9e2" stroke="#1b1b1f"/>
+  <text x="93" y="40" text-anchor="middle" font-weight="600">Raspberry Pi 4</text><text x="93" y="55" text-anchor="middle" font-size="10.5" fill="#4f4f58">junto al trípode</text>
+  <g fill="#fff" stroke="#6b6b75"><rect x="20" y="70" width="146" height="44" rx="4"/><rect x="20" y="124" width="146" height="44" rx="4"/><rect x="20" y="178" width="146" height="58" rx="4"/></g>
+  <text x="93" y="89" text-anchor="middle" font-weight="600">rtl_tcp</text><text x="93" y="104" text-anchor="middle" font-size="10.5">bytes I/Q del SDR</text>
+  <text x="93" y="143" text-anchor="middle" font-weight="600">agente</text><text x="93" y="158" text-anchor="middle" font-size="10.5">temperaturas, Bias-T</text>
+  <text x="93" y="197" text-anchor="middle" font-weight="600">INDI + OnStep</text><text x="93" y="212" text-anchor="middle" font-size="10.5">apuntar y seguir</text><text x="93" y="226" text-anchor="middle" font-size="10.5">la montura</text>
+  <line x1="178" y1="136" x2="214" y2="136" stroke="#1b1b1f" stroke-width="2" marker-end="url(#a21)"/>
+  <line x1="214" y1="150" x2="178" y2="150" stroke="#1b1b1f" stroke-width="2" marker-end="url(#a21)"/>
+  <text x="196" y="128" text-anchor="middle" font-size="10" fill="#4f4f58">red</text>
+  <rect x="216" y="20" width="416" height="232" rx="8" fill="#e8eff7" stroke="#1f5a8c"/>
+  <text x="424" y="40" text-anchor="middle" font-weight="600">Notebook · consola web</text>
+  <text x="424" y="56" text-anchor="middle" font-size="10.5" fill="#1f5a8c">ALIGN · CALIBRATE · OBSERVE · SURVEY · EXPERIMENT · STATUS · SESSIONS</text>
+  <g fill="#fff" stroke="#1f5a8c">
+    <rect x="228" y="76" width="112" height="50" rx="4"/><rect x="356" y="76" width="122" height="50" rx="4"/><rect x="494" y="76" width="126" height="50" rx="4"/>
+    <rect x="228" y="166" width="112" height="56" rx="4"/><rect x="356" y="166" width="122" height="56" rx="4"/><rect x="494" y="166" width="126" height="56" rx="4"/></g>
+  <text x="284" y="97" text-anchor="middle" font-weight="600">capture.py</text><text x="284" y="113" text-anchor="middle" font-size="10.5">graba cada punto</text>
+  <text x="417" y="97" text-anchor="middle" font-weight="600">crudo HDF5</text><text x="417" y="113" text-anchor="middle" font-size="10.5">nunca se modifica</text>
+  <text x="557" y="97" text-anchor="middle" font-weight="600">QUICKLOOK</text><text x="557" y="113" text-anchor="middle" font-size="10.5">espectros en vivo</text>
+  <text x="284" y="188" text-anchor="middle" font-weight="600">REDUCE</text><text x="284" y="204" text-anchor="middle" font-size="10.5">espectro limpio,</text><text x="284" y="217" text-anchor="middle" font-size="10.5">en velocidad</text>
+  <text x="417" y="188" text-anchor="middle" font-weight="600">SCIENCE</text><text x="417" y="204" text-anchor="middle" font-size="10.5">mapas, comparación</text><text x="417" y="217" text-anchor="middle" font-size="10.5">con HI4PI</text>
+  <text x="557" y="188" text-anchor="middle" font-weight="600">SESSIONS</text><text x="557" y="204" text-anchor="middle" font-size="10.5">el archivo de</text><text x="557" y="217" text-anchor="middle" font-size="10.5">cada noche</text>
+  <g stroke="#1b1b1f" stroke-width="1.5" marker-end="url(#a21)">
+    <line x1="340" y1="101" x2="354" y2="101"/><line x1="478" y1="101" x2="492" y2="101"/>
+    <path d="M417,126 L417,146 L284,146 L284,164" fill="none"/>
+    <line x1="340" y1="194" x2="354" y2="194"/><line x1="478" y1="194" x2="492" y2="194"/></g>
+</svg>
+<figcaption><b>Figura 21.1.</b> El software de ALMITA. La Raspberry hace lo mínimo junto a la antena: reenvía los bytes del SDR, lee los termómetros y maneja la montura. Todo lo demás corre en el notebook, detrás de una consola web: capturar, guardar el crudo, mirar en vivo, reducir, hacer mapas y archivar.</figcaption></figure>
+
+<p>Dos decisiones de diseño explican casi todo. La primera: <b>el crudo es sagrado</b>. Cada captura se guarda tal como salió del SDR, y todo lo demás se recalcula desde ahí (capítulo 12). La segunda: <b>una consola web</b> en vez de programas sueltos. Así el telescopio se maneja desde un navegador, lejos de la antena (capítulo 19): en ALMITA el notebook queda en la azotea y se usa desde la casa o desde el celular a través de Tailscale, una red privada por internet.</p>
+
+<h2>21.2 Libre de verdad: úsalo y cámbialo</h2>
+<p>El software de ALMITA tiene licencia MIT y la documentación del hardware, CERN-OHL-S-2.0. En palabras simples: puedes copiarlo, usarlo, modificarlo y redistribuirlo, también con tus cambios, sin pedir permiso. Está en <code>github.com/almita-radio/almita</code>.</p>
+<p>Lo decimos en serio: <b>cámbialo todo lo que necesites</b>. Tu antena no va a ser igual, tu receptor tal vez tampoco, tu cielo y tu casa seguro que no. Las primeras cosas que cualquiera ajusta están en <code>observer_config.json</code>: la ubicación del sitio, la frecuencia, los sensores. Pero no hay partes intocables. En ALMITA, los motores de REDUCE y SCIENCE están «congelados», y un cambio pide una autorización escrita: esa es una disciplina nuestra, para poder reproducir un resultado de hace semanas, no una prohibición para ti. Si tu instrumento necesita otro REDUCE, escribe otro REDUCE. Lo único que te pedimos es lo mismo que nos pedimos a nosotros: anota qué cambiaste y por qué, para que tu yo de dentro de un mes pueda confiar en sus propios datos.</p>
+<div class="box idea"><div class="box-title">Para imaginarlo · la receta de la abuela</div>
+<p>Una buena receta familiar no se copia letra por letra: cada uno le pone menos azúcar, cambia la harina o la hace en otro horno, y la receta mejora pasando de mano en mano. El software libre funciona igual. El código de ALMITA es una receta escrita para una azotea en Santiago, un plato de grilla y una Raspberry; tu cocina es otra. Úsala como punto de partida, no como un molde.</p></div>
+
+<h2>21.3 El ambiente de desarrollo</h2>
+<p>Todo ALMITA se construyó con herramientas libres o gratuitas, en computadores comunes:</p>
+<table>
+<tr><th>Herramienta</th><th>Para qué</th></tr>
+<tr><td>Notebook con <b>Ubuntu 26.04 LTS</b> (Linux)</td><td>la consola web, la captura, REDUCE, SCIENCE y los datos</td></tr>
+<tr><td><b>Raspberry Pi 4</b> con Linux</td><td>junto al trípode: <code>rtl_tcp</code>, el agente de instrumento, INDI. Antes hubo una Pi 5, retirada por ruidosa</td></tr>
+<tr><td><b>Python 3</b> con NumPy, SciPy, Astropy, Matplotlib y h5py</td><td>todo el procesamiento, de los bytes a los mapas</td></tr>
+<tr><td><b>VS Code</b></td><td>el editor donde se escribió todo el código</td></tr>
+<tr><td><b>Claude</b> (Claude Code, dentro de VS Code) y <b>ChatGPT</b></td><td>asistentes de inteligencia artificial para programar, revisar y explicar</td></tr>
+<tr><td><b>git</b> y <b>GitHub</b></td><td>cada cambio queda registrado y se puede volver atrás</td></tr>
+<tr><td><b>pytest</b></td><td>más de doscientos archivos de pruebas automáticas</td></tr>
+<tr><td><b>INDI</b>, <b>KStars/Ekos</b> y <b>OnStep</b></td><td>el control de la montura</td></tr>
+<tr><td><b>NanoVNA Saver</b> y un simulador <b>NEC</b></td><td>medir y simular la antena</td></tr>
+<tr><td><b>noVNC</b></td><td>el escritorio de la Raspberry dentro de la consola web</td></tr>
+<tr><td><b>Tailscale</b></td><td>una red privada por internet para usar la consola de la azotea desde la casa</td></tr>
+</table>
+
+<h2>21.4 Programar con inteligencia artificial, con los pies en la tierra</h2>
+<p>Buena parte del código de ALMITA se escribió conversando con asistentes de inteligencia artificial: se describe lo que se quiere en castellano, el asistente propone el código y las pruebas, y se revisa, se corre y se corrige. Eso permitió que una sola persona armara un sistema que antes habría pedido un equipo. Pero el reparto de tareas tiene que ser claro. El asistente escribe rápido, explica bien y no se cansa. Las decisiones, las mediciones y el fierro son humanos: qué se mide, qué cuenta como resultado, qué se publica.</p>
+<div class="box warn"><div class="box-title">Ojo · la IA escribe rápido; el cielo no se apura</div>
+<p>Un asistente puede escribir en minutos un análisis que «encuentra» la rotación de la galaxia en cualquier dato. Por eso en ALMITA las reglas valen igual para el código escrito por personas y por máquinas: pruebas automáticas antes de confiar, una variable a la vez, veredictos escritos antes de mirar, pruebas nulas para todo resultado y, sobre todo, ninguna conclusión del cielo que no haya pasado por el instrumento real. La auditoría del 25-11 (capítulo 14) es el ejemplo: los mismos asistentes que ayudaron a escribir el análisis ayudaron a desarmarlo.</p></div>
+
+<h2>21.5 Por dónde empezar</h2>
+<p><b>Sin hardware:</b> la demo de <code>almita-radio.space</code> corre la consola real con un telescopio y un receptor simulados, y un cielo sacado de HI4PI. Se puede apretar todo sin romper nada. <b>Con un SDR y nada más:</b> los pasos 1 y 2 del capítulo 20 ya enseñan la ecuación del radiómetro con datos propios. <b>Con ganas de leer código:</b> el README del repositorio, la bitácora y este libro están escritos para eso. Y si te embarcas, escribe: los errores que ya cometimos están bien documentados, y nos encantaría conocer los tuyos.</p>
+
+<div class="box datos"><div class="box-title">Datos notables</div><ul><li>Richard Stallman lanzó el proyecto GNU, de software libre, en 1983. Linus Torvalds publicó Linux en 1991, el mismo año en que apareció Python.</li><li>GNU Radio, el gran proyecto de radio por software libre, existe desde 2001. Astropy, la librería de astronomía en Python, desde 2013.</li><li>Desde 2017, los 500 supercomputadores más rápidos del mundo usan Linux. También lo usan ALMA y casi todos los observatorios.</li></ul></div>
+
+<h1><span class="num">Capítulo 22</span>El software por dentro: una guía para meterle mano</h1>
+<p class="lead">El capítulo anterior invitó a tomar el código y cambiarlo. Este es el mapa para hacerlo: qué hace cada pieza, por dónde pasa un punto de observación de principio a fin, y dónde conviene tocar según lo que quieras cambiar. No hace falta leer los más de cien módulos de Python: con una docena se entiende el sistema.</p>
+
+<h2>22.1 El mapa del repositorio</h2>
+<p>El repositorio parece grande porque guarda todo: el código, las pruebas, la documentación, los servicios y la demo. Pero el código que corre una noche de observación se agrupa en siete familias. Casi todos los archivos empiezan con un párrafo en inglés que explica qué hacen, por qué existen y qué <em>no</em> hacen: es lo primero que hay que leer.</p>
+<table class="long">
+<tr><th>Familia</th><th>Archivos principales</th><th>Qué hace</th></tr>
+<tr><td><b>Configuración</b></td><td><code>observer_config.json</code></td><td>el sitio (latitud, longitud, altura), la frecuencia, la tasa, la ganancia y los termómetros. Es la única fuente de esos números</td></tr>
+<tr><td><b>Planificar</b></td><td><code>grid_generator.py</code>, <code>observation_spec.py</code>, <code>observation_plan.py</code>, <code>observation_preflight.py</code></td><td>convierte «quiero observar esta zona» en una lista de puntos (<code>mosaic.csv</code>) y revisa antes de partir que todo esté en orden</td></tr>
+<tr><td><b>Observar</b></td><td><code>observation_orchestrator.py</code>, <code>capture.py</code>, <code>survey.py</code>, <code>experiment.py</code></td><td>lanza la captura, la sigue y la detiene; SURVEY y EXPERIMENT son pilotos automáticos que encadenan observaciones</td></tr>
+<tr><td><b>Montura</b></td><td><code>indi_telescope_control.py</code>, <code>mount_lock.py</code>, <code>mount_device.py</code>, <code>mount_stop.py</code></td><td>habla con la montura por INDI; garantiza que una sola cosa la mueva a la vez; elige montura real o simulada</td></tr>
+<tr><td><b>Receptor</b></td><td><code>sdr_capture.py</code>, <code>sdr_tuning.py</code>, <code>fswitch.py</code>, <code>fswitch_capture.py</code></td><td>se conecta a <code>rtl_tcp</code>, sintoniza con evidencia, graba los bytes y, si se pide, conmuta la frecuencia</td></tr>
+<tr><td><b>Mirar y procesar</b></td><td><code>quicklook_live.py</code>, <code>rfi_mask.py</code>, <code>reduce_engine/</code>, <code>science_engine/</code>, <code>alignment_engine/</code>, <code>calibration_engine/</code></td><td>espectros en vivo, máscaras de interferencia, REDUCE, SCIENCE, ALIGN y CALIBRATE</td></tr>
+<tr><td><b>Web</b></td><td><code>almita_orchestrator_server.py</code>, <code>almita_web_*.py</code>, <code>console/</code></td><td>el servidor de un solo puerto con contraseña, su API y las páginas de la consola</td></tr>
+</table>
+<p>Alrededor de eso hay cuatro carpetas de apoyo: <code>tests/</code>, con 219 archivos de pruebas automáticas; <code>systemd/</code>, con los servicios que arrancan solos en el notebook y en la Raspberry; <code>docs/</code>, con los modelos, los manuales de cada etapa y la bitácora; y <code>demo/</code>, con el sitio público y la demo simulada.</p>
+
+<div class="box idea"><div class="box-title">Para imaginarlo · la cocina de un restorán</div>
+<p>En la cocina de un restorán nadie hace todo: uno toma el pedido, otro prepara, otro cocina, otro emplata, y la comanda pasa de mano en mano. ALMITA está armado igual. El planificador escribe la comanda (<code>mosaic.csv</code>), el orquestador la cuelga, <code>capture.py</code> cocina punto por punto, QUICKLOOK prueba la salsa mientras tanto y REDUCE emplata al final. Si quieres cambiar el plato, primero averigua en qué puesto se hace.</p></div>
+
+<h2>22.2 Dos computadores, un solo sistema</h2>
+<p>El código corre en dos máquinas, pero se escribió para que eso casi no se note. La Raspberry Pi 4 junto al trípode hace lo mínimo: corre <code>rtl_tcp</code> (que sirve los bytes del SDR en el puerto 1234), el servidor INDI de la montura (puerto 7624) y <code>instrument_agent.py</code>, un pequeño servidor que lee los termómetros y responde un puñado fijo de preguntas, sin poder mover ni reiniciar nada. En el notebook, <code>instrument_forwarder.py</code> escucha en esos mismos puertos, en la propia máquina, y reenvía cada conexión a la Raspberry. El resultado: todo el resto del código se conecta a «localhost:1234» y «localhost:7624» como si el SDR y la montura estuvieran enchufados ahí mismo.</p>
+<div class="box"><div class="box-title">En ALMITA · por qué importa para quien lo modifica</div>
+<p>Si quieres correr todo en un solo computador, con el SDR y la montura enchufados en él, no hay que cambiar el código: se arrancan <code>rtl_tcp</code> e <code>indiserver</code> en esa máquina y se deja el reenviador apagado. Si quieres separar las cosas de otra forma, el único lugar donde vive la dirección de la Raspberry es <code>~/.config/almita/instrument.json</code>. Así ALMITA pasó de una sola Raspberry Pi 5 a dos computadores sin tocar la captura.</p></div>
+
+<h2>22.3 Un punto, de principio a fin</h2>
+<p>La mejor manera de entender el sistema es seguir un punto de observación desde que se aprieta un botón en la consola hasta que queda convertido en un espectro. La figura 22.1 es ese viaje.</p>
+
+<figure>
+<svg viewBox="0 0 640 470" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, DejaVu Sans, sans-serif" font-size="11">
+  <defs><marker id="a22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b1b1f"/></marker></defs>
+  <g stroke="#1b1b1f" stroke-width="1.5" marker-end="url(#a22)">
+    <line x1="320" y1="50" x2="320" y2="66"/><line x1="320" y1="112" x2="320" y2="128"/><line x1="320" y1="174" x2="320" y2="190"/>
+    <line x1="320" y1="300" x2="320" y2="316"/><line x1="320" y1="362" x2="320" y2="378"/>
+    <line x1="236" y1="245" x2="200" y2="245"/></g>
+  <g fill="#ebe9e2" stroke="#1b1b1f"><rect x="170" y="10" width="300" height="40" rx="6"/></g>
+  <text x="320" y="27" text-anchor="middle" font-weight="600">Consola web · página OBSERVE</text>
+  <text x="320" y="42" text-anchor="middle" font-size="10">el operador elige zona, tiempos y conmutación; aprieta PLAN y RUN</text>
+  <g fill="#e8eff7" stroke="#1f5a8c"><rect x="130" y="68" width="380" height="44" rx="6"/><rect x="130" y="130" width="380" height="44" rx="6"/></g>
+  <text x="320" y="86" text-anchor="middle" font-weight="600">observation_spec → observation_plan → grid_generator</text>
+  <text x="320" y="102" text-anchor="middle" font-size="10">valida, calcula los puntos y escribe mosaic.csv y observation_resolved.json · no mueve nada</text>
+  <text x="320" y="148" text-anchor="middle" font-weight="600">observation_orchestrator</text>
+  <text x="320" y="164" text-anchor="middle" font-size="10">lanza capture.py y quicklook_live.py como procesos aparte, y anota sus PID para poder detenerlos</text>
+  <rect x="238" y="192" width="390" height="108" rx="8" fill="#e5f0e6" stroke="#3d7a46"/>
+  <text x="433" y="209" text-anchor="middle" font-weight="600">capture.py · por cada punto, en orden de meridiano</text>
+  <text x="250" y="227">1 · ¿está sobre la altura mínima?  ¿OnStep dice que puede moverse?</text>
+  <text x="250" y="243">2 · GOTO por INDI · revisa OnStep otra vez</text>
+  <text x="250" y="259">3 · seguimiento ON, confirmado · espera de asentamiento</text>
+  <text x="250" y="275">4 · captura: simple, o conmutada en tramos ABBA</text>
+  <text x="250" y="291">5 · HDF5 escrito de forma atómica · mosaic.csv: «success»</text>
+  <rect x="12" y="200" width="186" height="90" rx="6" fill="#fff" stroke="#6b6b75" stroke-dasharray="4 3"/>
+  <text x="105" y="218" text-anchor="middle" font-weight="600">quicklook_live.py</text>
+  <text x="105" y="236" text-anchor="middle" font-size="10">mira la carpeta de la sesión</text>
+  <text x="105" y="251" text-anchor="middle" font-size="10">y dibuja cada punto nuevo</text>
+  <text x="105" y="266" text-anchor="middle" font-size="10">en la consola, en vivo</text>
+  <text x="105" y="281" text-anchor="middle" font-size="10">(nunca toca el crudo)</text>
+  <g fill="#f8e5d8" stroke="#b5532a"><rect x="130" y="318" width="380" height="44" rx="6"/><rect x="130" y="380" width="380" height="44" rx="6"/></g>
+  <text x="320" y="336" text-anchor="middle" font-weight="600">REDUCE (reduce_engine)</text>
+  <text x="320" y="352" text-anchor="middle" font-size="10">crudo → espectro limpio por punto, en velocidad LSRK, con incertidumbre y marcas</text>
+  <text x="320" y="398" text-anchor="middle" font-weight="600">SCIENCE (science_engine)</text>
+  <text x="320" y="414" text-anchor="middle" font-size="10">espectros → mapas, momentos, comparación con HI4PI pasado por el haz</text>
+  <text x="320" y="446" text-anchor="middle" font-size="10" fill="#4f4f58">En vivo: arriba de la línea REDUCE. Después, sin hardware: REDUCE y SCIENCE se pueden correr de nuevo cuantas veces se quiera.</text>
+</svg>
+<figcaption><b>Figura 22.1.</b> El viaje de un punto de observación por el software. Los bloques azules planifican y no tocan el hardware; el verde es lo único que mueve la montura y graba; los de abajo trabajan después, solo con archivos. Cada flecha deja un archivo en disco: si algo se corta, se puede retomar desde el último.</figcaption></figure>
+
+<p>Hay una idea que se repite en todo el dibujo: <b>cada etapa deja un archivo y la siguiente lo lee</b>. El plan queda en <code>mosaic.csv</code>; cada punto, en su propio HDF5; el estado de cada punto («planned», «capturing», «success», «failed»), escrito de vuelta en <code>mosaic.csv</code>. Por eso una sesión cortada a la mitad (un corte de luz, una nube, un Ctrl-C) se retoma con <code>--resume</code> sin repetir lo que ya estaba bien, y por eso REDUCE y SCIENCE se pueden rehacer semanas después con otras decisiones.</p>
+
+<h2>22.4 capture.py: el corazón</h2>
+<p><code>capture.py</code> es el archivo más largo del proyecto, casi 3000 líneas, y el que más cuidado pide. Toda la lógica vive en la clase <code>CaptureExecutor</code>, y su método central es <code>execute_observation_plan()</code>, que recorre los puntos. Se puede usar sin la web, desde la terminal:</p>
+<pre class="code">python capture.py --csv data/mosaic/MI-SESION/mosaic.csv \
+    --settle 5 --capture 40 --fswitch</pre>
+<table>
+<tr><th>Opción</th><th>Para qué</th></tr>
+<tr><td><code>--csv</code></td><td>el plan que escribió <code>grid_generator.py</code></td></tr>
+<tr><td><code>--settle</code>, <code>--capture</code></td><td>segundos de espera tras el GOTO y segundos de captura por punto</td></tr>
+<tr><td><code>--resume</code></td><td>retomar una sesión cortada, sin repetir los puntos buenos</td></tr>
+<tr><td><code>--preflight-only</code></td><td>revisar todo (montura, SDR, disco, cielo) sin mover nada</td></tr>
+<tr><td><code>--fswitch</code>, <code>--fswitch-offset-hz</code></td><td>conmutación de frecuencia y su salto (capítulo 10)</td></tr>
+<tr><td><code>--min-altitude</code></td><td>no apuntar más bajo que esto</td></tr>
+<tr><td><code>--host</code>, <code>--port</code> / <code>--sdr-host</code>, <code>--sdr-port</code></td><td>dónde están INDI y <code>rtl_tcp</code></td></tr>
+</table>
+<p>Tres cosas que conviene saber antes de tocarlo. Primera: <b>el orden de los puntos no es el de la lista</b>. <code>iter_meridian_partitioned_points()</code> los reordena según el ángulo horario, para que la montura cruce el meridiano una sola vez por sesión y no haga volteretas innecesarias. Segunda: <b>antes y después de cada movimiento se pregunta a OnStep cómo está</b>; si la respuesta no es clara, la sesión se pausa en vez de seguir a ciegas. Tercera: capture.py se detiene con <b>Ctrl-C</b> (la señal SIGINT), nunca matando el proceso: así alcanza a apagar el seguimiento, cerrar el archivo y dejar <code>mosaic.csv</code> en un estado del que se puede retomar.</p>
+
+<div class="box warn"><div class="box-title">Ojo · el archivo que se escribe de una vez</div>
+<p>Cada HDF5 se escribe primero con un nombre temporal y recién al final, completo y validado, se renombra al definitivo (<code>write_hdf5_atomic</code>). Un corte a la mitad deja un temporal que se descarta, nunca un archivo a medias que parezca bueno. Si escribes tu propio programa de captura, copia esa idea: un dato a medias que parece completo es peor que ningún dato.</p></div>
+
+<h2>22.5 El conector con INDI</h2>
+<p>INDI es el idioma estándar para manejar equipos de astronomía: monturas, cámaras, enfocadores. Un programa llamado <code>indiserver</code> carga el «driver» del equipo (en ALMITA, el de OnStep, que habla el protocolo LX200) y lo expone en el puerto 7624 como una lista de <em>propiedades</em>: las coordenadas, el seguimiento, el estado de la conexión. ALMITA no usa una biblioteca para hablar con él: <code>indi_telescope_control.py</code> abre una conexión TCP y conversa directamente en el XML del protocolo. Así se ve, por dentro, un GOTO:</p>
+<pre class="code">&lt;newSwitchVector device="LX200 OnStep" name="ON_COORD_SET"&gt;
+  &lt;oneSwitch name="SLEW"&gt;On&lt;/oneSwitch&gt;       ← modo «moverse a»
+&lt;/newSwitchVector&gt;
+&lt;newNumberVector device="LX200 OnStep" name="EQUATORIAL_EOD_COORD"&gt;
+  &lt;oneNumber name="RA"&gt;18.4589&lt;/oneNumber&gt;     ← horas
+  &lt;oneNumber name="DEC"&gt;-11.49&lt;/oneNumber&gt;     ← grados
+&lt;/newNumberVector&gt;</pre>
+<p>Después de llegar, el seguimiento se prende aparte, con la propiedad <code>TELESCOPE_TRACK_STATE</code>, y <code>capture.py</code> no sigue hasta leer de vuelta que quedó prendido.</p>
+<p>La clase <code>INDITelescopeControl</code> envuelve eso en métodos con nombres claros, todos asíncronos (se llaman con <code>await</code>, para que la espera de la montura no congele el resto del programa):</p>
+<table>
+<tr><th>Método</th><th>Qué hace</th></tr>
+<tr><td><code>connect()</code> / <code>disconnect()</code></td><td>abre la conexión y pide las propiedades del equipo</td></tr>
+<tr><td><code>goto(ra_horas, dec_grados)</code></td><td>mueve la montura y espera a que llegue</td></tr>
+<tr><td><code>get_coordinates()</code></td><td>dónde cree la montura que está apuntando</td></tr>
+<tr><td><code>set_tracking(True/False)</code>, <code>get_tracking_state()</code></td><td>prender, apagar y leer el seguimiento</td></tr>
+<tr><td><code>sync(ra, dec)</code></td><td>decirle a la montura «en realidad estás apuntando aquí» (ALIGN)</td></tr>
+<tr><td><code>get_onstep_status()</code></td><td>el estado interno de OnStep: si está estacionada, en error, moviéndose</td></tr>
+<tr><td><code>abort_motion()</code></td><td>frenar ya; es lo que usa el botón STOP MOUNT</td></tr>
+</table>
+<p>Alrededor hay dos guardianes. <code>mount_lock.py</code> asegura que un solo proceso mueva la montura a la vez: el primero que la mueve la «toma», y otro que lo intente recibe un error con el nombre de quien la tiene. Frenar, en cambio, siempre está permitido. Y <code>mount_device.py</code> decide si la consola maneja la montura real o el <b>simulador de telescopio de INDI</b>, con el que todo el sistema se puede probar dentro de la casa; lo que se captura con el simulador queda marcado como tal y nunca se confunde con cielo.</p>
+<div class="box"><div class="box-title">En ALMITA · si tu montura no es OnStep</div>
+<p>Las propiedades que usa ALMITA (<code>EQUATORIAL_EOD_COORD</code>, <code>ON_COORD_SET</code>, <code>TELESCOPE_TRACK_STATE</code>, <code>TELESCOPE_ABORT_MOTION</code>) son las estándar de cualquier montura en INDI. Con otra montura que tenga driver INDI, lo normal es que baste con cambiar el nombre del equipo. Lo único propio de OnStep es la lectura de su estado interno (<code>get_onstep_status</code>), que habría que adaptar o desactivar.</p></div>
+
+<h2>22.6 El SDR: sintonizar con evidencia y grabar</h2>
+<p>El receptor se maneja en tres capas. <code>sdr_capture.py</code> (la clase <code>SDRCapture</code>) habla el protocolo de <code>rtl_tcp</code>: manda órdenes de frecuencia, tasa y ganancia, y recibe el chorro de bytes I/Q en un hilo aparte que no puede atrasarse. <code>sdr_tuning.py</code> se asegura de que la sintonía sea la que creemos: <code>rtl_tcp</code> conserva la que dejó el cliente anterior, así que antes de cada captura <code>tune_explicitly()</code> manda las cuatro órdenes completas y espera a que <code>rtl_tcp</code> confirme en su registro que las recibió. Si la confirmación falta o no calza, la captura no parte. Y <code>fswitch_capture.py</code> parte cada punto en tramos A y B para la conmutación, con la pausa medida de 0,15 s después de cada salto.</p>
+<p>Lo que sale es un HDF5 con un solo arreglo, <code>iq_data</code>, y <b>139 atributos</b>: la frecuencia, la tasa y la ganancia pedidas y aplicadas, la hora, las coordenadas pedidas y las que reportó la montura, la altura y el azimut, el estado de OnStep antes y después de moverse, el ruido de los códigos del ADC, los tramos de la conmutación, y más. Parece exagerado hasta el día en que un resultado raro se explica leyendo un atributo.</p>
+<pre class="code">import h5py
+with h5py.File("ALMITA-..._0008.h5") as f:
+    iq = f["iq_data"][:]                       # bytes I,Q,I,Q... de 0 a 255
+    print(f.attrs["applied_center_frequency_hz"], f.attrs["altitude_deg_at_goto"])</pre>
+
+<h2>22.7 La consola web</h2>
+<p>Toda la web sale de un solo programa, <code>almita_orchestrator_server.py</code>, en un solo puerto y detrás de una contraseña. Tiene tres partes. Las <b>páginas</b> son archivos HTML y JavaScript simples en <code>console/</code>, una por módulo (<code>observe.html</code>, <code>align.html</code>, <code>status.html</code>…), sin compilación: se editan y se recarga el navegador. La <b>API</b> son direcciones <code>/api/…</code> que las páginas llaman para planificar, lanzar, detener y consultar. Y las <b>operaciones</b> viven en <code>almita_web_ops.py</code>, con una regla estricta: la web nunca reimplementa nada. Para hacer un ALIGN, una calibración o una captura, lanza el mismo programa de línea de comandos que usaría una persona en la terminal, como un proceso aparte, y muestra lo que ese programa realmente hizo.</p>
+<p>Las páginas se enteran de lo que pasa leyendo pequeños archivos JSON en <code>data/runtime/</code>, que los procesos van actualizando: en qué punto va la captura, la temperatura de los sensores, el último espectro. Ese archivo es el único puente entre la captura y la pantalla, y está hecho así a propósito: si la web se cae, la captura sigue; si la captura se cae, la web lo muestra.</p>
+<div class="box idea"><div class="box-title">Para imaginarlo · el tablero del aeropuerto</div>
+<p>El tablero de llegadas de un aeropuerto no maneja los aviones: solo muestra lo que la torre de control va anotando. Si el tablero se apaga, los aviones siguen aterrizando. La consola de ALMITA es ese tablero, y los archivos de <code>data/runtime/</code> son las anotaciones de la torre.</p></div>
+
+<h2>22.8 Dónde queda cada cosa</h2>
+<pre class="code">data/
+  mosaic/ALMITA-OBSERVE-20261105-23:19:34/     ← una sesión
+      mosaic.csv                  el plan y el estado de cada punto
+      observation_resolved.json   el plan completo, con su huella
+      grid_metadata.json          cómo se calculó la grilla
+      capture_timing_*.csv        cuánto tardó cada paso de cada punto
+      data/iq/…/…_0001.h5         el crudo, un archivo por punto
+      quicklook/                  lo que se vio en vivo
+  reduced/   science/             salidas de REDUCE y SCIENCE
+  calibration/   alignment/       perfiles de CALIBRATE y corridas de ALIGN
+  surveys/   experiments/         estado de los pilotos automáticos
+  runtime/                        lo que leen las páginas en vivo</pre>
+<p>La carpeta <code>data/</code> no se sube a GitHub: pesa demasiado (cada punto son ~192 MB). La regla de oro: <b>nada de lo que hay ahí se sobrescribe</b>. Un reprocesamiento crea una salida nueva, al lado de la anterior.</p>
+
+<h2>22.9 Recetas: quiero cambiar X, toco Y</h2>
+<table class="long">
+<tr><th>Quiero…</th><th>Dónde se toca</th></tr>
+<tr><td>observar desde otro lugar</td><td><code>observer_config.json</code> → <code>observer</code> (latitud, longitud, altura, zona horaria)</td></tr>
+<tr><td>otra frecuencia, tasa o ganancia</td><td><code>observer_config.json</code> → <code>observation_defaults</code>; <code>sdr_tuning.py</code> la lee de ahí y de ningún otro lado</td></tr>
+<tr><td>otra montura con INDI</td><td>el nombre del equipo en <code>indi_telescope_control.py</code> y <code>mount_device.py</code>; revisar o desactivar lo propio de OnStep</td></tr>
+<tr><td>otro receptor (no RTL-SDR)</td><td>escribir un capturador nuevo que deje el mismo HDF5 (<code>iq_data</code> y los atributos que pide <code>validate_hdf5_capture</code>): con eso, QUICKLOOK, REDUCE y SCIENCE funcionan sin cambios</td></tr>
+<tr><td>todo en un solo computador</td><td>arrancar <code>rtl_tcp</code> e <code>indiserver</code> localmente y no usar <code>instrument_forwarder.py</code></td></tr>
+<tr><td>otra forma de grilla</td><td><code>grid_generator.py</code>: mientras escriba un <code>mosaic.csv</code> con las mismas columnas, el resto no se entera</td></tr>
+<tr><td>un experimento nuevo</td><td><code>experiment.py</code>: cada receta tiene sus puntos, sus tiempos y su veredicto escrito antes</td></tr>
+<tr><td>otro análisis de los datos</td><td>leer los HDF5 crudos con <code>read_hdf5_iq_components</code>, o los espectros que deja REDUCE en <code>data/reduced/</code></td></tr>
+<tr><td>una página nueva en la consola</td><td>un HTML y un JS en <code>console/</code>, y su ruta en <code>almita_orchestrator_server.py</code></td></tr>
+<tr><td>sensores distintos</td><td><code>observer_config.json</code> → <code>temperature_sensors</code> (un rol por cada sensor 1-Wire)</td></tr>
+</table>
+
+<h2>22.10 Lo que corre solo: los servicios</h2>
+<p>Algunos programas no se lanzan a mano: arrancan con el computador y se quedan corriendo, administrados por <code>systemd</code>, el sistema de servicios de Linux. Sus archivos de configuración están en la carpeta <code>systemd/</code> del repositorio, separados por máquina, y se instalan a mano. Conviene conocerlos, porque si algo «se mueve solo» en la consola, casi siempre es uno de ellos.</p>
+<table class="long">
+<tr><th>Servicio</th><th>Dónde</th><th>Qué hace</th></tr>
+<tr><td><code>rtl_tcp</code></td><td>Raspberry</td><td>sirve los bytes del SDR en el puerto 1234</td></tr>
+<tr><td><code>almita-instrument-agent</code></td><td>Raspberry</td><td>termómetros y evidencia de <code>rtl_tcp</code>, solo lectura</td></tr>
+<tr><td><code>almita-cpu-governor</code></td><td>Raspberry</td><td>fija el reloj del procesador bajo: la caja queda más fresca y con menos cambios</td></tr>
+<tr><td><code>almita-instrument-forwarder</code></td><td>notebook</td><td>reenvía los puertos 1234 y 7624 a la Raspberry</td></tr>
+<tr><td><code>almita-observe-api</code></td><td>notebook</td><td>la web completa: consola, API y transmisiones, en un solo puerto</td></tr>
+<tr><td><code>almita-console-watcher</code></td><td>notebook</td><td>vigila y resume el estado para la consola, sin tocar nada</td></tr>
+<tr><td><code>almita-temperature-logger</code></td><td>notebook</td><td>anota los termómetros cada 20 s para STATUS</td></tr>
+<tr><td><code>almita-survey</code>, <code>almita-experiment</code></td><td>notebook</td><td>los pilotos automáticos: tanda tras tanda de OBSERVE y REDUCE</td></tr>
+<tr><td><code>almita-rfi-mask-live</code>, <code>almita-sdr-audio</code>, <code>almita-transit-logger</code></td><td>notebook</td><td>máscaras de interferencia en vivo, el botón AUDIO y el registro del paso del Sol</td></tr>
+<tr><td><code>almita-system-blackbox</code></td><td>notebook</td><td>una «caja negra» liviana: el pulso del computador, para entender un corte después</td></tr>
+</table>
+<div class="box warn"><div class="box-title">Ojo · antes de reiniciar algo, mirar qué está corriendo</div>
+<p>Reiniciar la web o <code>rtl_tcp</code> en medio de una captura puede cortarla o dejar el SDR mal sintonizado. La costumbre de ALMITA: antes de cada reinicio, revisar qué procesos de captura, QUICKLOOK o pilotos automáticos están vivos, en un paso aparte, y recién después reiniciar. Y después de reiniciar <code>rtl_tcp</code>, comprobar que el SDR vuelve a entregar ruido de verdad.</p></div>
+
+<h2>22.11 Cómo se prueba un cambio</h2>
+<p>Las pruebas automáticas son pequeños programas que usan el código y revisan que haga lo que debe. Viven en <code>tests/</code>, se escriben con <b>pytest</b> y se corren todas con <code>python -m pytest</code>, o una sola con <code>python -m pytest tests/test_mount_lock.py</code>. Una prueba buena se lee como una frase: su nombre dice qué promete el código. Por ejemplo, esta es una de las que cuidan la montura:</p>
+<pre class="code">def test_a_second_process_cannot_move_while_the_first_holds_the_mount(tmp_path):
+    p = _holder_process(tmp_path / "mount.lock")   # otro proceso «toma» la montura
+    try:
+        with pytest.raises(mount_lock.MountBusy, match=f"pid {p.pid}"):
+            mount_lock.claim("GOTO")                 # y este no puede moverla
+    finally:
+        p.kill()</pre>
+<p>Tres ideas que se repiten en las pruebas de ALMITA y que sirven para las tuyas. La primera: <b>probar sin hardware</b>. Casi todas usan archivos temporales, el simulador de INDI o datos de ejemplo guardados en <code>tests/fixtures/</code>, así que se pueden correr en cualquier computador, sin antena ni montura. La segunda: <b>probar lo que no debe pasar</b>, no solo lo que debe. Hay pruebas que verifican que el planificador nunca abre una conexión a la montura, o que un reprocesamiento de REDUCE nunca escribe encima de una salida anterior. La tercera: <b>cuando algo falla en terreno, primero una prueba que reproduzca el error</b>, y después el arreglo. Así el mismo error no vuelve, porque la prueba lo atrapa.</p>
+<div class="box idea"><div class="box-title">Para imaginarlo · el cinturón de seguridad</div>
+<p>Las pruebas son como el cinturón de seguridad: la mayoría de los días no hacen nada visible y parecen un trámite. Pero el día que cambias algo de <code>capture.py</code> a las once de la noche, antes de una salida al cielo, son las que te avisan que rompiste el <code>--resume</code> antes de descubrirlo con la montura en el aire.</p></div>
+
+<h2>22.12 Las reglas de la casa</h2>
+<p>El código tiene algunas convenciones que no son obligatorias para ti, pero que existen por algo, casi siempre por un error que costó caro. <b>El crudo es sagrado</b>: nadie lo modifica. <b>Marcar, nunca rellenar</b>: un dato malo se marca, no se inventa. <b>Una sola fuente para cada número</b>: la frecuencia vive en un solo archivo. <b>Una sola mano en la montura</b>: el candado de <code>mount_lock.py</code>. <b>Escribir de una vez</b>: archivos temporales y renombre atómico. <b>Detener con Ctrl-C</b>, nunca matando. Y <b>las pruebas primero</b> (sección 22.11). Algunas pruebas necesitan paquetes opcionales o datos de campañas reales, y sin ellos se saltan o fallan: eso es esperable.</p>
+
+<h2>22.13 Tus primeros pasos con el código</h2>
+<ol>
+<li><b>Bajar el repositorio</b> desde <code>github.com/almita-radio/almita</code> y crear un entorno de Python con <code>requirements.txt</code>.</li>
+<li><b>Correr las pruebas</b> con <code>python -m pytest</code>, para ver que el entorno quedó bien.</li>
+<li><b>Planificar sin hardware</b>: <code>grid_generator.py</code> escribe un <code>mosaic.csv</code> y sus dibujos sin conectarse a nada.</li>
+<li><b>Probar con el simulador</b>: <code>indiserver</code> con el simulador de telescopio de INDI, y <code>capture.py --preflight-only</code> para ver la revisión completa sin mover nada real.</li>
+<li><b>Leer un crudo</b> con <code>h5py</code> y hacer tu propia FFT: es la mejor manera de entender la Parte II de este libro.</li>
+<li><b>Recién entonces, el fierro</b>, en el orden del capítulo 20.</li>
+</ol>
+
+<div class="box datos"><div class="box-title">Datos notables</div><ul><li>A diciembre de 2026, el repositorio de ALMITA tiene unas 117 000 líneas de Python en 498 archivos, sin contar este libro. De esas, unas 44 000 líneas, en 227 archivos, son pruebas automáticas.</li><li>La consola web suma unas 13 000 líneas más, de páginas, estilos y JavaScript.</li><li>El repositorio actual, que parte en agosto de 2026, lleva 423 versiones guardadas (<i>commits</i>). Cada una se puede recuperar tal como estaba.</li></ul></div>
+
+<h1><span class="num">Anexo A</span>Glosario</h1>
 <table class="long">
 <tr><th>Término</th><th>Qué quiere decir</th></tr>
 <tr><td>ADC</td><td>convertidor analógico-digital; en el SDR, 8 bits (códigos 0–255)</td></tr>
@@ -104,7 +670,7 @@
 <tr><td>Wizard</td><td>asistente paso a paso de la consola (CALIBRATE): carga, cielo frío y plano, en orden, con sus chequeos</td></tr>
 </table>
 
-<h1><span class="num">Anexo C</span>Para seguir leyendo</h1>
+<h1><span class="num">Anexo B</span>Para seguir leyendo</h1>
 <p><b>Condon y Ransom, <i>Essential Radio Astronomy</i></b> (NRAO, gratuito en la web). El más didáctico para la física de los capítulos 1 a 5: temperatura de brillo, antenas, radiómetros y la línea de 21 cm.</p>
 <p><b>Marr, Snell y Kurtz, <i>Fundamentals of Radio Astronomy</i></b>. Nivel de pregrado, muy claro en observación y procesamiento.</p>
 <p><b>Wilson, Rohlfs y Hüttemeister, <i>Tools of Radio Astronomy</i></b>. La referencia profesional; más densa.</p>
@@ -113,4 +679,63 @@
 <p><b>Nita y Gary (2010)</b>, el artículo que define el estimador de curtosis espectral que usa <code>reduce_estimator_v2.py</code>.</p>
 <p><b>DSPIRA</b> (NRAO / Green Bank) y <b>SARA</b> (Society of Amateur Radio Astronomers): proyectos de radiotelescopios de hidrógeno con SDR, los parientes más cercanos de ALMITA.</p>
 <p><b>La bitácora</b>, <code>docs/BITACORA.md</code>: cada resultado de este libro tiene ahí su fecha, su contexto y, cuando hizo falta, su corrección.</p>
-<p class="small" style="margin-top:8mm">ALMITA · crónica técnica de un radiotelescopio casero · versión impresa del 27 de noviembre de 2026. Las cifras marcadas MEDIDO provienen de los archivos y de la bitácora del proyecto; las marcadas MODELO, de simulaciones y cálculos reproducibles en <code>docs/book/</code>; las SUPUESTO, de hojas de datos o valores asumidos.</p>
+
+<h1><span class="num">Huevo de Pascua</span>Escuchar el hidrógeno</h1>
+<p class="lead">Si llegaste hasta aquí, un premio. El hidrógeno de la Vía Láctea no se ve, pero con un poco de trampa se puede escuchar. No es ciencia: es un juguete. Pero es un juguete que obliga a entender casi todo el libro.</p>
+<p>La idea nació el 17 de noviembre de 2026, con una frase del operador: «una función no científica... poder escuchar la subida de volumen cuando estemos transitando por un área que tenga más hidrógeno». El resultado es el botón <b>AUDIO</b> en el encabezado de la consola. Se aprieta, se pone la montura a recorrer el cielo y, al cruzar el plano de la galaxia, el siseo crece y aparece una nota.</p>
+
+<h2>Bajar 21 octavas</h2>
+<p>El problema es de escala. La onda del hidrógeno oscila 1 420 405 752 veces por segundo; el oído humano escucha entre unas 20 y unas 20 000. Entre la nota La de un diapasón (440 Hz) y la línea de 21 cm hay un factor de más de tres millones: unas 21,6 octavas, como tres pianos puestos uno detrás del otro. La figura muestra cómo se baja esa escalera, en dos tramos.</p>
+<figure>
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, DejaVu Sans, sans-serif" font-size="11.5">
+  <defs><marker id="aegg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b1b1f"/></marker></defs>
+  <line x1="60" y1="20" x2="60" y2="280" stroke="#6b6b75" stroke-width="1.2"/>
+  <g font-size="10" fill="#6b6b75" text-anchor="end">
+    <text x="54" y="34">1 GHz</text><text x="54" y="104">1 MHz</text><text x="54" y="174">1 kHz</text><text x="54" y="244">1 Hz</text></g>
+  <g stroke="#d9d9de"><line x1="56" y1="30" x2="630" y2="30"/><line x1="56" y1="100" x2="630" y2="100"/><line x1="56" y1="170" x2="630" y2="170"/><line x1="56" y1="240" x2="630" y2="240"/></g>
+  <rect x="80" y="18" width="170" height="34" rx="6" fill="#f8e5d8" stroke="#b5532a"/>
+  <text x="165" y="33" text-anchor="middle" font-weight="600">la onda del hidrógeno</text><text x="165" y="47" text-anchor="middle" font-size="10.5">1 420 405 752 Hz</text>
+  <rect x="250" y="84" width="180" height="44" rx="6" fill="#e8eff7" stroke="#1f5a8c"/>
+  <text x="340" y="101" text-anchor="middle" font-weight="600">el SDR la baja a cero</text><text x="340" y="116" text-anchor="middle" font-size="10.5">una ventana de ±1,2 MHz · 2048 canales</text>
+  <rect x="430" y="150" width="196" height="58" rx="6" fill="#e5f0e6" stroke="#3d7a46"/>
+  <text x="528" y="167" text-anchor="middle" font-weight="600">el navegador la vuelve sonido</text><text x="528" y="182" text-anchor="middle" font-size="10.5">siseo entre 300 y 3000 Hz</text><text x="528" y="197" text-anchor="middle" font-size="10.5">y una nota cerca de 440 Hz</text>
+  <path d="M250,40 C300,40 300,70 300,82" fill="none" stroke="#1b1b1f" stroke-width="1.6" marker-end="url(#aegg)"/>
+  <path d="M430,108 C480,108 480,135 490,148" fill="none" stroke="#1b1b1f" stroke-width="1.6" marker-end="url(#aegg)"/>
+  <text x="310" y="64" font-size="10.5">mezclar (capítulo 6)</text>
+  <text x="488" y="128" font-size="10.5">traducir el espectro</text>
+  <rect x="80" y="140" width="20" height="70" fill="#f2d98a" opacity="0.7"/>
+  <text x="106" y="180" font-size="10" fill="#6b6b75">lo que oye una persona:</text><text x="106" y="194" font-size="10" fill="#6b6b75">~20 Hz a ~20 kHz</text>
+</svg>
+<figcaption><b>Figura E.1.</b> La escalera de frecuencias del botón AUDIO, en escala logarítmica: cada línea horizontal es mil veces menos que la de arriba. El SDR hace el primer tramo, el mismo de todas las observaciones. El segundo lo hace el navegador, y no es una bajada sino una traducción: toma el espectro y decide cómo debe sonar.</figcaption></figure>
+
+<p>El primer tramo es el de siempre: el SDR mezcla la onda con su oscilador local y la baja hasta cerca de cero (capítulo 6). Pero ahí todavía hay 2,4 millones de muestras por segundo de puro ruido, y el hidrógeno es apenas un 15 % más de ese ruido en un pedacito de la banda. Si uno escuchara esos números directamente, solo oiría un «shhh» parejo: el oído no distingue un 15 % de diferencia en un siseo. Por eso el segundo tramo no baja la onda: <b>traduce el espectro</b>, la cuenta de cuánta potencia hay en cada frecuencia, en un sonido diseñado para que el oído note lo que importa.</p>
+
+<h2>Cómo se traduce</h2>
+<p>Cada dos segundos llega un espectro de 2048 canales, y el navegador hace cinco cosas con él (en <code>console/sdr_audio.js</code>):</p>
+<ol>
+<li><b>Lo empareja.</b> Lo divide por el nivel de las orillas de la banda, donde no hay hidrógeno, para que los cambios de ganancia del receptor no suenen.</li>
+<li><b>Lo compara con lo mínimo.</b> Recuerda el espectro más bajo que ha visto desde que se prendió AUDIO, y lo que suena es cuánto está cada canal por encima de ese mínimo. Así, apuntando siempre al mismo lugar, el sonido se va apagando: lo que se escucha es <em>el cambio</em>, como cuando uno deja de notar el ruido del refrigerador.</li>
+<li><b>Busca el hidrógeno.</b> Una ventana de entre 200 kHz y 1 MHz se centra en el exceso y lo sigue, deslizándose.</li>
+<li><b>Siseo.</b> Esa ventana se corta en 16 franjas, y cada una suena como un ruido entre 300 y 3000 Hz, tan fuerte como su exceso. El gas que se aleja (frecuencia de radio más baja) suena más grave; el que se acerca, más agudo.</li>
+<li><b>Una nota.</b> Un tono suave a la velocidad media del exceso: 440 Hz para 0 km/s, una octava más grave por cada 150 km/s que se aleja.</li>
+</ol>
+<div class="box calc"><div class="box-title">Cuenta · qué nota tiene la galaxia</div>
+<p>La nota es 440 × 2<sup>−v/150</sup> Hz, con v en km/s. El gas local, cerca de 0 km/s, suena en La 440. El gas que se aleja a +150 km/s, una octava abajo: 220 Hz. El que se acerca a −150 km/s, una octava arriba: 880 Hz. Barriendo el plano de un lado al otro del centro galáctico, la nota baja de un lado y sube del otro: es la rotación de la galaxia del capítulo 4, pero con el oído. Para que nunca suene ni un zumbido ni un pito, la nota queda siempre entre 180 y 1000 Hz.</p></div>
+
+<div class="box warn"><div class="box-title">Ojo · el ruido también sabe cantar</div>
+<p>La primera versión tenía un problema: el 18-11, sin antena y sin LNA, el volumen subía y bajaba solo. El mínimo de un número ruidoso siempre queda por debajo de su promedio, así que el puro ruido aparecía como un «exceso» de 3 a 4 %. La corrección: restar el exceso que muestran las orillas de la banda, donde no hay hidrógeno, y hacer sonar solo lo que supera 4 veces el ruido en al menos ~30 kHz seguidos. Es la misma lección de todo el libro, ahora para el oído: antes de creerle a una señal, hay que saber cómo suena el ruido.</p></div>
+
+<h2>Sin estorbar a la ciencia</h2>
+<p>AUDIO tiene una regla: nunca le quita nada a una observación. Mientras <code>capture.py</code> o cualquier otro trabajo usa el SDR, AUDIO no lo toca y suena con los espectros que la propia captura ya publica para la consola. Cuando el SDR está libre, el servicio <code>almita-sdr-audio</code> toma medio segundo de datos cada dos segundos y lo suelta de inmediato. Y si ninguna página está escuchando, se apaga solo: una pestaña olvidada no puede dejar el SDR ocupado toda la noche. Nada de lo que suena se guarda.</p>
+<div class="box" style="display:flex;gap:5mm;align-items:center;break-inside:avoid"><div style="flex:none">{{fig:qr_escuchar}}</div>
+<div><div class="box-title">Escúchalo</div><p>Este código lleva a <code>almita-radio.space/escuchar</code>: el hidrógeno que ALMITA midió el 19-11 a lo largo del plano de la galaxia, traducido a sonido con la misma idea del botón. La página cuenta qué se exageró para que se escuche bien en un teléfono. No es en vivo: el botón vive en la consola, detrás del login del operador.</p></div></div>
+
+<div class="box idea"><div class="box-title">Para imaginarlo · el contador Geiger</div>
+<p>Un contador Geiger no «escucha» la radiactividad: la radiación no tiene sonido. Cuenta partículas y hace un clic por cada una, y el oído entiende al tiro que más clics es más peligro. AUDIO es lo mismo para el hidrógeno: no es el sonido de la galaxia, porque la galaxia no suena. Es una traducción hecha para que el oído entienda, al pasar la antena por el plano de la Vía Láctea, que ahí hay más gas.</p></div>
+
+<h1><span class="num">Índice</span>Índice alfabético</h1>
+<p class="small">Las páginas donde cada tema se explica; si aparece en muchas, solo las que más lo tratan.</p>
+<div class="idx">{{index}}</div>
+
+<p class="small" style="margin-top:8mm">ALMITA · crónica técnica de un radiotelescopio casero · versión impresa del 6 de diciembre de 2026. Las cifras marcadas MEDIDO provienen de los archivos y de la bitácora del proyecto; las marcadas MODELO, de simulaciones y cálculos reproducibles en <code>docs/book/</code>; las SUPUESTO, de hojas de datos o valores asumidos.</p>
+<div class="blank"></div>
