@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-11-22T20:26:03.809332</dc:date>
+    <dc:date>2026-12-08T19:24:36.256442</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -41,7 +41,7 @@ C 113.42053 48.581937 108.869806 65.095683 108.869806 82.312258
 C 108.869806 99.528833 113.42053 116.042579 121.519732 128.216535 
 C 129.618935 140.390492 140.605353 147.23071 152.059355 147.23071 
 z
-" clip-path="url(#p4084345448)" style="fill: #1f5a8c; opacity: 0.18; stroke: #1f5a8c; stroke-linejoin: miter"/>
+" clip-path="url(#p3f356be3be)" style="fill: #1f5a8c; opacity: 0.18; stroke: #1f5a8c; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 152.059355 147.23071 
@@ -55,7 +55,7 @@ C 108.869806 99.528833 113.42053 116.042579 121.519732 128.216535
 C 129.618935 140.390492 140.605353 147.23071 152.059355 147.23071 
 L 152.059355 147.23071 
 z
-" clip-path="url(#p4084345448)" style="fill: none; stroke: #1f5a8c; stroke-width: 1.5; stroke-linejoin: miter"/>
+" clip-path="url(#p3f356be3be)" style="fill: none; stroke: #1f5a8c; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 243.267097 83.653548 
@@ -68,7 +68,7 @@ C 242.067133 81.615351 241.925806 81.956544 241.925806 82.312258
 C 241.925806 82.667972 242.067133 83.009166 242.318661 83.260694 
 C 242.570189 83.512222 242.911382 83.653548 243.267097 83.653548 
 z
-" clip-path="url(#p4084345448)" style="fill: #1b1b1f; stroke: #1b1b1f; stroke-linejoin: miter"/>
+" clip-path="url(#p3f356be3be)" style="fill: #1b1b1f; stroke: #1b1b1f; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 270.092903 83.036555 
@@ -81,7 +81,7 @@ C 269.444923 81.935928 269.368606 82.120172 269.368606 82.312258
 C 269.368606 82.504344 269.444923 82.688588 269.580748 82.824413 
 C 269.716573 82.960238 269.900817 83.036555 270.092903 83.036555 
 z
-" clip-path="url(#p4084345448)" style="fill: #b5532a; stroke: #b5532a; stroke-linejoin: miter"/>
+" clip-path="url(#p3f356be3be)" style="fill: #b5532a; stroke: #b5532a; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 50.12129 106.723742 
@@ -95,7 +95,7 @@ C 21.954194 88.786259 24.922057 94.995974 30.204145 99.573784
 C 35.486234 104.151594 42.651289 106.723742 50.12129 106.723742 
 L 50.12129 106.723742 
 z
-" clip-path="url(#p4084345448)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #6b6b75; stroke-linejoin: miter"/>
+" clip-path="url(#p3f356be3be)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #6b6b75; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f5a8c" x="152.059355" y="158.497548" transform="rotate(-0 152.059355 158.497548)">haz de ALMITA ≈ 16° × 24°</text>
@@ -117,7 +117,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p4084345448">
+  <clipPath id="p3f356be3be">
    <rect x="7.2" y="7.2" width="284.353548" height="166.32"/>
   </clipPath>
  </defs>

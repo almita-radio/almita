@@ -24,6 +24,8 @@
 <h2>13.2 Una pregunta que pueda fallar</h2>
 <p>«¿Se ve algo hacia la Nube Chica?» no es una buena pregunta: casi siempre se ve <em>algo</em>. «¿Hay exceso entre +120 y +200 km/s sobre dos OFF a la misma altura, repetible en diez ciclos?» sí lo es: tiene una respuesta que puede ser no. Una buena pregunta nombra la cantidad que se va a medir, el rango y contra qué se compara.</p>
 
+<div class="box idea"><div class="box-title">Para imaginarlo · el remedio y la pastilla de azúcar</div>
+<p>Cuando se prueba un remedio nuevo, a la mitad de los voluntarios se le da el remedio y a la otra mitad una pastilla de azúcar idéntica, sin que nadie sepa cuál recibió. Si los dos grupos mejoran igual, el remedio no hizo nada: era el tiempo, o las ganas de mejorar. Las pruebas nulas de ALMITA (el eje espejado, otro punto del cielo, la carga sin antena) son la pastilla de azúcar: si dan casi lo mismo que la medición real, la medición no estaba probando lo que creíamos.</p></div>
 <h2>13.3 Controles</h2>
 <p>Un control es una medición donde se sabe la respuesta de antemano. Si el control falla, el experimento no vale, salga lo que salga. ALMITA ha usado varios, y conviene reconocerlos como familia:</p>
 <table>
@@ -39,6 +41,8 @@
 <h2>13.4 Una variable a la vez</h2>
 <p>Si entre dos mediciones cambian dos cosas, la diferencia no se puede atribuir a ninguna. Es la regla 3 de la bitácora y la que más esfuerzo cuesta cumplir, porque en una salida a la azotea todo cambia a la vez: la hora, la temperatura, la posición del Sol, quién está cerca. La caza de la peineta de 357 kHz (octubre) tardó días precisamente porque se fue descartando un sospechoso por vez: la fuente de poder, las ranuras de la caja, el cable de red, el arnés de termómetros, y al final la distancia a la Raspberry (3 m contra 1 m).</p>
 
+<div class="box idea"><div class="box-title">Para imaginarlo · el mecánico que cambia todo</div>
+<p>Un mecánico que cambia la batería, las bujías y el alternador de una vez puede dejar el auto andando, pero nunca va a saber cuál era la falla. Y la próxima vez va a volver a cambiar las tres. Cambiar una cosa a la vez parece más lento, pero es la única manera de aprender algo de cada prueba.</p></div>
 <h2>13.5 El veredicto escrito antes</h2>
 <p>Con los datos en la mano, siempre hay una manera de leerlos que da el resultado que uno quería: cambiar la ventana, sacar un punto «raro», comparar máximos en vez de áreas. Cada decisión parece razonable por separado. La defensa es decidir todo eso <b>antes</b> de ver los datos: qué se va a calcular, en qué rango, y qué resultado significa qué. Después solo se aplica la regla.</p>
 
@@ -53,9 +57,12 @@
 <tr><td>ROTATION</td><td>¿Qué tan rápido gira la galaxia a 1–7 kpc del centro?</td><td>bordes terminales en ambos lados del centro; corre después de VEL-AB</td></tr>
 </table></div>
 
+<div class="box idea"><div class="box-title">Para imaginarlo · el pronóstico antes del partido</div>
+<p>Cualquiera «acierta» el resultado de un partido después de verlo. Lo que tiene mérito es escribir el pronóstico antes del pitazo inicial. Un veredicto escrito antes de mirar los datos funciona igual: obliga a decir qué resultado contaría como éxito y cuál como fracaso, y después no hay forma de acomodar la conclusión a lo que salió.</p></div>
 <h2>13.6 Bajo techo, instrumento; bajo cielo, cielo</h2>
 <p>La regla 4 de la bitácora: en interiores no se sacan conclusiones del cielo. Bajo techo, el «cielo» es el cielo raso a 290 K, las paredes reflejan, la electrónica está a centímetros. Una medición bajo techo sirve para probar el instrumento (¿se sintoniza bien?, ¿el plegado es plano?, ¿hay espurias propias?), nunca para afirmar algo del hidrógeno. Por eso cada sesión lleva anotado si fue adentro o afuera, y la página EXPERIMENT no deja empezar sin confirmarlo.</p>
 
+<div class="box datos"><div class="box-title">Datos notables</div><ul><li>En 2011, el experimento OPERA midió neutrinos que parecían viajar más rápido que la luz. Los mismos autores pidieron ayuda para encontrar el error, y en 2012 apareció: un cable de fibra óptica mal conectado.</li><li>En 2014, el telescopio BICEP2, en el Polo Sur, anunció haber visto ondas gravitacionales del Big Bang. Un año después, comparando con los datos del satélite Planck, se vio que la señal era polvo de nuestra propia galaxia. Un control que faltaba.</li><li>En 1887, el experimento de Michelson y Morley buscó el movimiento de la Tierra a través del «éter» y no encontró nada. Ese resultado negativo, bien medido, fue una de las bases de la relatividad de Einstein.</li></ul></div>
 <div class="box sum"><div class="box-title">Capítulo 13 en tres líneas</div><ul><li>Una pregunta que pueda fallar, controles y una variable a la vez.</li><li>El veredicto se escribe antes de mirar los datos.</li><li>Bajo techo se prueba el instrumento; bajo cielo abierto, el cielo.</li></ul></div>
 
 <!-- ================================================================ -->
@@ -159,7 +166,7 @@
 
 <h2>14.5 21-11: retirar un resultado</h2>
 <p>Desde el 05-11 se repetía que nuestro hidrógeno salía «3 a 10 km/s por encima de HI4PI». Se había anotado como algo «por explicar», y empezaba a parecer un hallazgo. La auditoría del 21-11, preparando la charla en ALMA, lo retiró.</p>
-<p><b>De dónde venía el error.</b> El número salía de comparar el <em>máximo</em> de nuestro perfil con el máximo de HI4PI. Pero en esa zona el perfil del hidrógeno tiene techo plano y dos jorobas: en <i>l</i> = 5°, el techo de HI4PI va de +1 a +11 km/s. Dónde cae exactamente el máximo dentro de un techo plano depende del ruido, de una ondulación chica, de casi cualquier cosa. Comparar máximos de perfiles así es como medir la posición de una mesa por su punto más alto.</p>
+<p><b>De dónde venía el error.</b> El número salía de comparar el <em>máximo</em> de nuestro perfil con el máximo de HI4PI. Pero en esa zona el perfil del hidrógeno tiene techo plano y dos jorobas: en <i>l</i> = 5°, el techo de HI4PI va de +1 a +11 km/s. Dónde cae exactamente el máximo dentro de un techo plano depende del ruido, de una ondulación chica, de casi cualquier cosa. Comparar máximos de perfiles así es como ubicar una cordillera por su cumbre más alta: basta un poco más de nieve en un cerro vecino para que la «cumbre» salte de lugar, aunque la cordillera no se haya movido ni un metro.</p>
 <p><b>Cómo se midió bien.</b> En vez de mirar un punto se ajustó el perfil completo: se tomó HI4PI y se le permitió cambiar de escala, sumarle una base recta y correrse en velocidad, hasta calzar lo mejor posible con nuestro espectro. El corrimiento que da el mejor calce es la diferencia real. Sobre el REDUCE oficial del 12-11 (9 puntos dentro del cubo), el corrimiento fue <b>+0,06 km/s</b>, con dispersión 1,1 <span class="tag med">MEDIDO</span>. Con los mismos datos, comparar máximos vuelve a dar +2…+8. El artefacto era del método, no del cielo.</p>
 <p><b>La cadena, verificada entera.</b> Para estar seguros de que no había otro error escondido, se revisó cada eslabón:</p>
 <ul>
@@ -245,3 +252,5 @@
 <div class="box warn"><div class="box-title">10 · Usar una referencia sin verificar</div><p>GASS sirvió para estimar el brillo de las Nubes, pero su cero de velocidad, tal como lo armamos, no está verificado. Toda referencia externa pasa su propio control antes de usarse como vara.</p></div>
 <div class="box warn"><div class="box-title">11 · Una correlación sin prueba nula</div><p>r = 0,98 suena a calce perfecto, hasta que el espectro de otro punto da 0,97. Toda comparación lleva al lado lo que daría con la respuesta equivocada: otra posición, el eje espejado, una carga sin cielo.</p></div>
 <div class="box warn"><div class="box-title">12 · Una ventana o un umbral elegidos a la medida</div><p>Una ventana de velocidad corrida hacia un lado empuja el promedio hacia ese lado; un borde medido a un solo umbral esconde cuánto se mueve con otro. Se usan ventanas simétricas y se informa el barrido de umbrales.</p></div>
+<div class="box datos"><div class="box-title">Datos notables</div><ul><li>En 1967, Jocelyn Bell, estudiante de doctorado en Cambridge, notó en el registro de su radiotelescopio una «mugre» que se repetía cada 1,3 segundos. Pudo haberla descartado como interferencia. Era el primer púlsar, CP 1919: el mismo cuyos pulsos apilados son la portada del disco <i>Unknown Pleasures</i> y la de este libro.</li><li>En 1990, el telescopio espacial Hubble salió al espacio con su espejo mal pulido. La causa: el instrumento que se usó para probar el espejo estaba mal armado por 1,3 mm. La lección: hay que probar también lo que prueba.</li></ul></div>
+
