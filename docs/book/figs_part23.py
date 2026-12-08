@@ -31,7 +31,7 @@ plt.rcParams.update({
 
 def save(fig, name):
     restyle(fig)
-    fig.savefig(OUT / f"{name}.svg", bbox_inches="tight", transparent=True)
+    fig.savefig(OUT / f"{name}.svg", bbox_inches="tight", pad_inches=0.15, transparent=True)
     plt.close(fig)
 
 

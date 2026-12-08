@@ -170,7 +170,7 @@
 
 <h2>12.2 Las etapas</h2>
 <figure>
-<svg viewBox="0 0 660 250" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, DejaVu Sans, sans-serif" font-size="10.5">
+<svg viewBox="0 0 660 270" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, DejaVu Sans, sans-serif" font-size="10.5">
   <defs><marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b6b75"/></marker></defs>
   <g font-weight="600" text-anchor="middle">
     <rect x="8" y="12" width="96" height="40" rx="5" fill="#f3f6fa" stroke="#1f5a8c"/><text x="56" y="30">INGEST</text><text x="56" y="44" font-weight="400" font-size="9">lee el crudo, sha256</text>
@@ -192,11 +192,13 @@
     <line x1="558" y1="112" x2="546" y2="112"/><line x1="448" y1="112" x2="436" y2="112"/><line x1="338" y1="112" x2="326" y2="112"/>
     <line x1="228" y1="112" x2="216" y2="112"/><line x1="118" y1="112" x2="106" y2="112"/>
   </g>
-  <rect x="8" y="160" width="646" height="80" rx="6" fill="#fbf1ea"/>
+  <rect x="8" y="160" width="646" height="104" rx="6" fill="#fbf1ea"/>
   <text x="20" y="180" font-weight="600" fill="#b5532a" font-size="11">Opciones que envuelven al motor congelado sin cambiarlo</text>
-  <text x="20" y="200" font-size="10.5">RFI MASK: PULSE, COMB, LINE y líneas conocidas entran en ESTIMATE y MASK.   ESTIMATOR v2: reemplaza ESTIMATE (solape + promedio + curtosis).</text>
-  <text x="20" y="218" font-size="10.5">Capturas conmutadas: ESTIMATE se hace por sintonía y se pliega antes de BASELINE.   Sin las opciones, REDUCE da exactamente el resultado de antes.</text>
-  <text x="20" y="234" font-size="10.5" fill="#6b6b75">Varios núcleos, mismos resultados bit a bit; con una captura en curso usa la mitad de los núcleos y prioridad baja.</text>
+  <text x="20" y="198" font-size="10.5">RFI MASK: PULSE, COMB, LINE y líneas conocidas entran en ESTIMATE y MASK.</text>
+  <text x="20" y="212" font-size="10.5">ESTIMATOR v2: reemplaza ESTIMATE (solape + promedio + curtosis).</text>
+  <text x="20" y="226" font-size="10.5">Capturas conmutadas: ESTIMATE se hace por sintonía y se pliega antes de BASELINE.</text>
+  <text x="20" y="240" font-size="10.5">Sin las opciones, REDUCE da exactamente el resultado de antes.</text>
+  <text x="20" y="256" font-size="10.5" fill="#6b6b75">Varios núcleos, mismos resultados bit a bit; con una captura en curso usa la mitad de los núcleos y prioridad baja.</text>
 </svg>
 <figcaption><b>Figura 12.1.</b> Las etapas de REDUCE, en el orden canónico de <code>reduce_engine/pipeline.py</code>. Si un punto falla en una etapa, el fallo queda registrado con su razón y la campaña sigue.</figcaption></figure>
 
