@@ -161,8 +161,9 @@ def main() -> None:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    for f in ("sw.js", "about-demo.html", "console-tour.html", "demo.html"):
+    for f in ("sw.js", "about-demo.html", "console-tour.html", "demo.html", "escuchar.html"):
         shutil.copy2(st / f, out / f)
+    shutil.copytree(st / "audio", out / "audio")          # /escuchar: made by demo/make_listen_audio.py
     shutil.copytree(st / "project", out / "project")
     sim = (DEMO / "site" / "index.html").read_text().replace('<script src="app.js"></script>', '<script src="sim.js"></script>')
     (out / "simulator.html").write_text(sim)
