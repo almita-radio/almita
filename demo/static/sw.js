@@ -74,14 +74,15 @@ async function respond(e, extraHtml) {
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "X-Almita-Demo": "SIMULATED" } });
 
-const STATIC_PAGES = /^\/(home|console-tour|demo|about-demo|simulator|404|en\/?|en\/index)(\.html)?$/;
+const STATIC_PAGES = /^\/(home|console-tour|demo|about-demo|simulator|escuchar|404|en\/?|en\/index)(\.html)?$/;
 
 async function handle(req) {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return fetch(req);
   // real files (hosts that drop ".html", e.g. Cloudflare Pages, serve /home.html as /home: accept both)
   if (url.pathname.startsWith("/rec/") || url.pathname === "/sw.js" || STATIC_PAGES.test(url.pathname)
-      || url.pathname === "/sim.js" || url.pathname === "/sky.json" || url.pathname === "/favicon.ico" || url.pathname.startsWith("/project/")) return fetch(req);
+      || url.pathname === "/sim.js" || url.pathname === "/sky.json" || url.pathname === "/favicon.ico" || url.pathname.startsWith("/project/")
+      || url.pathname.startsWith("/audio/")) return fetch(req);
   // the Space root is the project page; "/" means MONITOR only when it is followed from a console page
   if (url.pathname === "/" && !url.search && req.mode === "navigate" && !(req.referrer && new URL(req.referrer).origin === self.location.origin
       && !STATIC_PAGES.test(new URL(req.referrer).pathname))) return fetch(req);

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Escuchar el hidrógeno · ALMITA</title>
+<meta name="description" content="El hidrógeno de la Vía Láctea, medido por ALMITA el 19-11-2026, traducido a sonido con las reglas del botón AUDIO de su consola.">
+<link rel="canonical" href="https://almita-radio.space/escuchar"><link rel="icon" href="/project/favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#0a0c10;--panel:#12161e;--line:#232a36;--fg:#e6e8ee;--muted:#9aa3b2;--accent:#4cc9f0;--warm:#ff8c5a;--cool:#5ab0ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:44rem;margin:0 auto;padding-block:2rem 3rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tag{display:inline-block;border:1px solid var(--accent);color:var(--accent);font:600 .72rem ui-monospace,monospace;letter-spacing:.16em;padding:2px 8px;border-radius:3px}
+h1{font-size:clamp(1.8rem,6vw,2.5rem);line-height:1.15;margin:.7rem 0 .4rem;text-wrap:balance}
+h2{font-size:1.05rem;margin:2rem 0 .4rem}
+p,li{color:#c3c9d4}a{color:var(--accent)}b{color:var(--fg)}
+.lead{font-size:1.08rem;color:#d5dae3}
+.player{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1.1rem 1.1rem 1rem;margin:1.6rem 0}
+button.play{display:flex;align-items:center;gap:.7rem;width:100%;justify-content:center;background:var(--accent);color:#04121a;border:0;border-radius:8px;
+  font:700 1.05rem system-ui,sans-serif;padding:.85rem 1rem;cursor:pointer}
+button.play:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.track{margin:1.2rem 0 .3rem}
+.bar{position:relative;height:12px;border-radius:6px;background:#1b2230}
+.plane{position:absolute;left:25%;width:50%;top:0;bottom:0;border-radius:6px;background:#24456a}
+.dot{position:absolute;top:50%;left:6.7%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--accent);transition:left .25s linear}
+.ticks{position:relative;height:2.4rem;margin-top:.35rem}
+.ticks span{position:absolute;transform:translateX(-50%);color:var(--muted);font-size:.72rem;line-height:1.15;text-align:center;white-space:nowrap}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-top:.6rem}
+.readout div{background:#0d1118;border:1px solid var(--line);border-radius:6px;padding:.45rem .55rem;min-width:0}
+.readout small{display:block;color:var(--muted);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+.readout span{font:600 .95rem ui-monospace,monospace;color:var(--fg);overflow-wrap:anywhere}
+.time{color:var(--muted);font:500 .8rem ui-monospace,monospace;text-align:right;margin-top:.4rem}
+.note{border-left:3px solid var(--warm);background:#1a1410;padding:.7rem .9rem;border-radius:0 6px 6px 0;margin:1.2rem 0}
+.note p{margin:.2rem 0}
+footer{margin-top:2.5rem;color:var(--muted);font-size:.9rem}
+</style></head>
+<body><main>
+<span class="tag">ESCUCHAR</span>
+<h1>Escuchar el hidrógeno</h1>
+<p class="lead">El hidrógeno de la Vía Láctea no se ve, pero con un poco de trampa se puede escuchar. Esto es lo que midió ALMITA,
+un radiotelescopio hecho en una azotea de Santiago, al recorrer el plano de la galaxia la tarde del 19 de noviembre de 2026.</p>
+
+<div class="player">
+  <button class="play" id="play" type="button" aria-controls="snd"><span id="icon">▶</span><span id="label">Escuchar (50 s, con audífonos mejor)</span></button>
+  <audio id="snd" preload="metadata" src="/audio/hidrogeno_20261119.mp3"></audio>
+  <div class="track" aria-hidden="true">
+    <div class="bar"><div class="plane"></div><div class="dot" id="dot"></div></div>
+    <div class="ticks"><span style="left:6.7%">cielo<br>vacío</span><span style="left:25%">l = −30°</span><span style="left:50%">centro</span><span style="left:75%">l = +30°</span><span style="left:93.3%">cielo<br>vacío</span></div>
+  </div>
+  <div class="readout" aria-live="off">
+    <div><small>Apuntando</small><span id="r-l">—</span></div>
+    <div><small>El gas</small><span id="r-v">—</span></div>
+    <div><small>La nota</small><span id="r-hz">—</span></div>
+  </div>
+  <div class="time" id="time">0:00 / 0:50</div>
+</div>
+
+<h2>Qué estás escuchando</h2>
+<ul>
+<li><b>Datos reales.</b> Siete direcciones a lo largo del plano de la galaxia, de longitud galáctica −30° a +30°, medidas por
+ALMITA el 19-11-2026 (corrida NÚCLEO, con conmutación de frecuencia) y procesadas con su programa REDUCE.</li>
+<li><b>El siseo</b> crece cuando hay más hidrógeno. Se reparte en 16 franjas entre 300 y 3000 Hz: el gas que se aleja suena en
+las franjas graves, el que se acerca en las agudas.</li>
+<li><b>La nota</b> sigue la velocidad media del gas. Al empezar, a l = −30°, el gas se acerca y la nota es aguda; al cruzar el
+centro de la galaxia pasa por el La de 440 Hz; al final, a l = +30°, el gas se aleja y la nota baja. Eso es la galaxia
+girando: un lado viene hacia nosotros, el otro se va.</li>
+<li>Al principio y al final, <b>cielo vacío</b>: solo el siseo de fondo, sin hidrógeno.</li>
+</ul>
+
+<div class="note">
+<p><b>Lo que no es real.</b> La antena no recorrió el plano en un barrido continuo: midió siete puntos, y el paso de uno a otro
+está interpolado. La subida y bajada de la nota está exagerada cuatro veces respecto del botón AUDIO de la consola (una
+octava cada 40 km/s en vez de cada 150), para que se note en un teléfono. Y la galaxia no suena: esto es una traducción,
+como el clic de un contador Geiger, que tampoco es el sonido de la radiación.</p>
+</div>
+
+<h2>Cómo se hace</h2>
+<p>La onda del hidrógeno oscila 1 420 405 752 veces por segundo, unas 21 octavas por encima del La de un diapasón. El receptor
+la baja hasta cerca de cero, como en cualquier observación; después, en vez de bajarla más, se traduce el espectro (cuánto
+hidrógeno hay a cada velocidad) en un sonido hecho para que el oído note lo que importa. El libro de ALMITA lo cuenta en su
+huevo de Pascua, «Escuchar el hidrógeno». El código que genera este audio está en el repositorio:
+<code>demo/make_listen_audio.py</code>.</p>
+
+<footer><a href="/">ALMITA</a> · <a href="https://github.com/almita-radio/almita" rel="noopener">Código</a></footer>
+</main>
+<script>
+(() => {
+  const snd = document.getElementById("snd"), btn = document.getElementById("play"), icon = document.getElementById("icon"),
+        label = document.getElementById("label"), dot = document.getElementById("dot"), rl = document.getElementById("r-l"),
+        rv = document.getElementById("r-v"), rhz = document.getElementById("r-hz"), tm = document.getElementById("time");
+  let tl = null, dur = 50;
+  fetch("/audio/hidrogeno_20261119.json").then((r) => r.json()).then((j) => { tl = j.timeline; dur = j.duration_s; }).catch(() => {});
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const fmt = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(0);
+  function show() {
+    const t = snd.currentTime;
+    tm.textContent = `${mmss(t)} / ${mmss(snd.duration || dur)}`;
+    if (!tl) return;
+    let e = tl[0];
+    for (const x of tl) { if (x.t <= t) e = x; else break; }
+    const pct = e.l === null ? (t < dur / 2 ? 6.7 : 93.3) : 50 + e.l * 25 / 30;
+    dot.style.left = pct + "%";
+    dot.style.background = e.v === null ? "#4cc9f0" : e.v < -1 ? "#5ab0ff" : e.v > 1 ? "#ff8c5a" : "#e6e8ee";
+    rl.textContent = e.l === null ? "cielo vacío" : `l = ${fmt(e.l)}°`;
+    rv.textContent = e.v === null ? "—" : e.v < -1 ? `se acerca ${Math.abs(e.v).toFixed(0)} km/s` : e.v > 1 ? `se aleja ${e.v.toFixed(0)} km/s` : "casi quieto";
+    rhz.textContent = e.hz === null ? "—" : `${e.hz} Hz`;
+  }
+  btn.addEventListener("click", () => {
+    if (snd.paused) { snd.play().catch(() => {}); } else { snd.pause(); }
+  });
+  snd.addEventListener("play", () => { icon.textContent = "❚❚"; label.textContent = "Pausa"; });
+  snd.addEventListener("pause", () => { icon.textContent = "▶"; label.textContent = snd.ended ? "Escuchar de nuevo" : "Seguir escuchando"; });
+  snd.addEventListener("ended", () => { icon.textContent = "▶"; label.textContent = "Escuchar de nuevo"; });
+  snd.addEventListener("timeupdate", show);
+  snd.addEventListener("seeked", show);
+})();
+</script>
+</body></html>
