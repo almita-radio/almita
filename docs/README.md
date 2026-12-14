@@ -1,5 +1,10 @@
 # ALMITA documentation index
 
+**Current state (November 2026):** see [What is new](../README.md#what-is-new-up-to-november-2026) in the root README —
+notebook + Raspberry Pi 4 capture box, the full web console (STATUS … TRANSIT … SESSIONS), live RFI masks and the DIY feed v1.
+**Builder's notes** (PDF, in Spanish): [Apuntes del constructor](https://almita-radio.space/apuntes-del-constructor.pdf), a guide to what goes on
+inside the telescope, not a radio astronomy book. Sources in [book/](book/). Project log, in Spanish: [BITACORA](BITACORA.md).
+
 ## Pipeline documents (current)
 | System | Documents |
 |---|---|
@@ -7,7 +12,7 @@
 | CALIBRATE | [CALIBRATION_SCOPE](CALIBRATION_SCOPE.md), [CALIBRATION_MODEL](CALIBRATION_MODEL.md), [CALIBRATION_FIRST_TEST_RUNBOOK](CALIBRATION_FIRST_TEST_RUNBOOK.md) |
 | REDUCE V1 (frozen) | [SCOPE](REDUCE_SCOPE.md), [MODEL](REDUCE_MODEL.md), [PIPELINE](REDUCE_PIPELINE.md), [RFI_REF interface](REDUCE_RFI_REF_INTERFACE.md), [ACCEPTANCE](REDUCE_ACCEPTANCE.md), [FREEZE](REDUCE_V1_FREEZE.md), [RUNBOOK](REDUCE_FIRST_RUNBOOK.md) |
 | SCIENCE V1 (frozen) | [SCOPE](SCIENCE_SCOPE.md), [MODEL](SCIENCE_MODEL.md), [PIPELINE](SCIENCE_PIPELINE.md), [ACCEPTANCE](SCIENCE_ACCEPTANCE.md), [FREEZE](SCIENCE_V1_FREEZE.md), [RUNBOOK](SCIENCE_FIRST_RUNBOOK.md) |
-| Web console | [WEB_ALIGNMENT_CALIBRATION](WEB_ALIGNMENT_CALIBRATION.md) |
+| Web console | [WEB_CONSOLE_SCREENSHOTS](WEB_CONSOLE_SCREENSHOTS.md) (one screen per page), [WEB_ALIGNMENT_CALIBRATION](WEB_ALIGNMENT_CALIBRATION.md) |
 | SCIENCE feature forensics (additive diagnostics) | [SCOPE](SCIENCE_FORENSICS_SCOPE.md), [MODEL](SCIENCE_FORENSICS_MODEL.md), [RUNBOOK](SCIENCE_FORENSICS_RUNBOOK.md) |
 | SCIENCE forensics experiment design (field plan that breaks time/sky confounding) | [EXPERIMENT RUNBOOK](SCIENCE_FORENSICS_EXPERIMENT_RUNBOOK.md), plan `examples/science_forensics_experiment.yaml` |
 | SCIENCE forensics field execution pack (operator commands: status/precheck/preflight/run/postcheck/analyze) | [FIELD RUNBOOK](SCIENCE_FORENSICS_FIELD_RUNBOOK.md), `scripts/science_forensics_field.py` |
@@ -24,6 +29,8 @@ antenna and gain characterisation, RFI reference receiver). It was the repositor
 [GRID_DISTRIBUTION_CHANGES](observe/GRID_DISTRIBUTION_CHANGES.md), [README_GRID_GENERATOR](observe/README_GRID_GENERATOR.md)
 
 ## Hardware - `hardware/`
+[README](hardware/README.md) (current architecture), [BUILD](hardware/BUILD.md), [BOM](hardware/BOM.md),
+[RF_AND_WIRING](hardware/RF_AND_WIRING.md) (including the computers as RF sources), [MECHANICAL](hardware/MECHANICAL.md) (DIY feed v1),
 [MOUNT_SLEW_MODEL](hardware/MOUNT_SLEW_MODEL.md), [RTL_TCP_SYSTEMD](hardware/RTL_TCP_SYSTEMD.md)
 
 ## History - `history/`
