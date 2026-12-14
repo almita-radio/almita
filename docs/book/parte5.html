@@ -147,7 +147,7 @@
 <div class="box datos"><div class="box-title">Datos notables</div><ul><li>La Raspberry Pi nació en 2012, como un computador barato para enseñar a programar en los colegios. Se han vendido más de 60 millones.</li><li>El RTL-SDR Blog V3 cuesta del orden de 30 a 40 dólares. Un receptor de radioastronomía profesional puede costar cientos de miles.</li></ul></div>
 
 <h1><span class="num">Capítulo 18</span>La antena: plato, dipolo y balún</h1>
-<p class="lead">La parte más artesanal del instrumento, y la que más subió el factor Y: de 1,53 dB a 4,71 dB, la sensibilidad casi se duplicó cambiando unos pocos centímetros de cobre y de cable.</p>
+<p class="lead">La parte más artesanal del instrumento, donde unos pocos centímetros de cobre y de cable deciden cuánta señal se pierde. Entre el feed viejo (5 de noviembre) y el nuevo (12 de noviembre), el factor Y pasó de 1,53 dB a 4,71 dB. No todo ese salto es del feed: también cambiaron la altura y la dirección a la que se apuntó, y la temperatura de la carga del 5 se supuso, no se midió.</p>
 
 <h2>18.1 Una grilla que elige polarización</h2>
 <p>Un plato de grilla no es un espejo completo: es un peine de barras paralelas. Refleja bien las ondas cuyo campo eléctrico va <em>a lo largo</em> de las barras, y deja pasar casi sin tocar las que lo tienen cruzado. Por eso el dipolo tiene que ir <b>paralelo a las barras</b>. Montado cruzado, el plato sería casi transparente para lo que el dipolo puede recibir, y la antena entera quedaría reducida a un dipolo solo, mirando el cielo y el suelo por igual.</p>
@@ -342,7 +342,7 @@
 <p>Antes de despegar, un piloto recorre una lista de chequeo en voz alta, aunque haya volado mil veces: frenos, combustible, flaps, instrumentos. No porque no sepa, sino porque el día que falte una cosa, la lista la encuentra en el suelo y no en el aire. Los pasos 1 a 5 son el chequeo en tierra. Saltárselos ahorra una tarde y puede costar un mes.</p></div>
 
 <h2>20.1 La bitácora: el instrumento que más rinde</h2>
-<p>Anotar todo parece burocracia hasta la primera vez que salva una semana. En ALMITA, la mitad de los misterios se resolvieron leyendo notas viejas: quién estaba cerca de la antena, si la medición fue adentro o afuera, qué se había cambiado ese día. Una línea por medición basta: fecha y hora, dónde, qué se cambió, qué salió. El proyecto entero vive en un archivo así, <code>docs/BITACORA.md</code>, y este libro salió de ahí.</p>
+<p>Anotar todo parece burocracia hasta la primera vez que salva una semana. En ALMITA, la mitad de los misterios se resolvieron leyendo notas viejas: quién estaba cerca de la antena, si la medición fue adentro o afuera, qué se había cambiado ese día. Una línea por medición basta: fecha y hora, dónde, qué se cambió, qué salió. El proyecto entero vive en un archivo así, <code>docs/BITACORA.md</code>, y esta guía salió de ahí.</p>
 
 <div class="box datos"><div class="box-title">Datos notables</div><ul><li>En 1999, la sonda Mars Climate Orbiter se perdió al llegar a Marte porque un equipo calculó en libras y otro en newtons. Nadie había probado que las dos partes hablaran las mismas unidades.</li><li>La NASA tiene una regla para eso: «prueba como vuelas», es decir, prueba el sistema completo, conectado como va a funcionar, no solo cada pieza por separado.</li></ul></div>
 
@@ -412,7 +412,7 @@
 <p>Un asistente puede escribir en minutos un análisis que «encuentra» la rotación de la galaxia en cualquier dato. Por eso en ALMITA las reglas valen igual para el código escrito por personas y por máquinas: pruebas automáticas antes de confiar, una variable a la vez, veredictos escritos antes de mirar, pruebas nulas para todo resultado y, sobre todo, ninguna conclusión del cielo que no haya pasado por el instrumento real. La auditoría del 25-11 (capítulo 14) es el ejemplo: los mismos asistentes que ayudaron a escribir el análisis ayudaron a desarmarlo.</p></div>
 
 <h2>21.5 Por dónde empezar</h2>
-<p><b>Sin hardware:</b> la demo de <code>almita-radio.space</code> corre la consola real con un telescopio y un receptor simulados, y un cielo sacado de HI4PI. Se puede apretar todo sin romper nada. <b>Con un SDR y nada más:</b> los pasos 1 y 2 del capítulo 20 ya enseñan la ecuación del radiómetro con datos propios. <b>Con ganas de leer código:</b> el README del repositorio, la bitácora y este libro están escritos para eso. Y si te embarcas, escribe: los errores que ya cometimos están bien documentados, y nos encantaría conocer los tuyos.</p>
+<p><b>Sin hardware:</b> la demo de <code>almita-radio.space</code> corre la consola real con un telescopio y un receptor simulados, y un cielo sacado de HI4PI. Se puede apretar todo sin romper nada. <b>Con un SDR y nada más:</b> los pasos 1 y 2 del capítulo 20 ya enseñan la ecuación del radiómetro con datos propios. <b>Con ganas de leer código:</b> el README del repositorio, la bitácora y esta guía están escritos para eso. Y si te embarcas, escribe: los errores que ya cometimos están bien documentados, y nos encantaría conocer los tuyos.</p>
 
 <div class="box datos"><div class="box-title">Datos notables</div><ul><li>Richard Stallman lanzó el proyecto GNU, de software libre, en 1983. Linus Torvalds publicó Linux en 1991, el mismo año en que apareció Python.</li><li>GNU Radio, el gran proyecto de radio por software libre, existe desde 2001. Astropy, la librería de astronomía en Python, desde 2013.</li><li>Desde 2017, los 500 supercomputadores más rápidos del mundo usan Linux. También lo usan ALMA y casi todos los observatorios.</li></ul></div>
 
@@ -610,12 +610,12 @@ with h5py.File("ALMITA-..._0008.h5") as f:
 <li><b>Bajar el repositorio</b> desde <code>github.com/almita-radio/almita</code> y crear un entorno de Python con <code>requirements.txt</code>.</li>
 <li><b>Correr las pruebas</b> con <code>python -m pytest</code>, para ver que el entorno quedó bien.</li>
 <li><b>Planificar sin hardware</b>: <code>grid_generator.py</code> escribe un <code>mosaic.csv</code> y sus dibujos sin conectarse a nada.</li>
-<li><b>Probar con el simulador</b>: <code>indiserver</code> con el simulador de telescopio de INDI, y <code>capture.py --preflight-only</code> para ver la revisión completa sin mover nada real.</li>
-<li><b>Leer un crudo</b> con <code>h5py</code> y hacer tu propia FFT: es la mejor manera de entender la Parte II de este libro.</li>
+<li><b>Probar con el simulador</b>: <code>indiserver</code> con el simulador de telescopio de INDI, y <code style="white-space:nowrap">capture.py --preflight-only</code> para ver la revisión completa sin mover nada real.</li>
+<li><b>Leer un crudo</b> con <code>h5py</code> y hacer tu propia FFT: es la mejor manera de entender la Parte II de esta guía.</li>
 <li><b>Recién entonces, el fierro</b>, en el orden del capítulo 20.</li>
 </ol>
 
-<div class="box datos"><div class="box-title">Datos notables</div><ul><li>A diciembre de 2026, el repositorio de ALMITA tiene unas 117 000 líneas de Python en 498 archivos, sin contar este libro. De esas, unas 44 000 líneas, en 227 archivos, son pruebas automáticas.</li><li>La consola web suma unas 13 000 líneas más, de páginas, estilos y JavaScript.</li><li>El repositorio actual, que parte en agosto de 2026, lleva 423 versiones guardadas (<i>commits</i>). Cada una se puede recuperar tal como estaba.</li></ul></div>
+<div class="box datos"><div class="box-title">Datos notables</div><ul><li>A diciembre de 2026, el repositorio de ALMITA tiene unas 117 000 líneas de Python en unos 500 archivos, sin contar esta guía. De esas, unas 44 000 líneas, en la carpeta <code>tests/</code>, son pruebas automáticas.</li><li>La consola web suma unas 13 000 líneas más, de páginas, estilos y JavaScript.</li><li>El repositorio actual, que parte en agosto de 2026, lleva más de 420 versiones guardadas (<i>commits</i>). Cada una se puede recuperar tal como estaba.</li></ul></div>
 
 <h1><span class="num">Anexo A</span>Glosario</h1>
 <table class="long">
@@ -664,7 +664,7 @@ with h5py.File("ALMITA-..._0008.h5") as f:
 <tr><td>σ (sigma)</td><td>el tamaño típico del ruido; un resultado a 5–6σ difícilmente es casualidad</td></tr>
 <tr><td>Temperatura de antena / de brillo</td><td>potencia o brillo expresados como la temperatura de un cuerpo que los produciría</td></tr>
 <tr><td>T<sub>sys</sub></td><td>temperatura de sistema: todo el ruido de la cadena, referido a la antena</td></tr>
-<tr><td>Unknown Pleasures</td><td>disco de Joy Division (1979), cuya portada apila los pulsos del púlsar CP 1919; ALMITA apila espectros de la misma manera (la portada de este libro)</td></tr>
+<tr><td>Unknown Pleasures</td><td>disco de Joy Division (1979), cuya portada apila los pulsos del púlsar CP 1919; ALMITA apila espectros de la misma manera (la portada de esta guía)</td></tr>
 <tr><td>Varianza de Allan</td><td>cómo cambia el ruido de un promedio según cuánto se promedia; muestra desde cuándo la deriva le gana al ruido (~8 s en ALMITA)</td></tr>
 <tr><td>Ventana (FFT)</td><td>función que suaviza los bordes de cada cuadro para reducir la fuga; Hann en ALMITA</td></tr>
 <tr><td>Wizard</td><td>asistente paso a paso de la consola (CALIBRATE): carga, cielo frío y plano, en orden, con sus chequeos</td></tr>
@@ -678,7 +678,7 @@ with h5py.File("ALMITA-..._0008.h5") as f:
 <p><b>Richard Lyons, <i>Understanding Digital Signal Processing</i></b>. Para entender la FFT y las ventanas a fondo.</p>
 <p><b>Nita y Gary (2010)</b>, el artículo que define el estimador de curtosis espectral que usa <code>reduce_estimator_v2.py</code>.</p>
 <p><b>DSPIRA</b> (NRAO / Green Bank) y <b>SARA</b> (Society of Amateur Radio Astronomers): proyectos de radiotelescopios de hidrógeno con SDR, los parientes más cercanos de ALMITA.</p>
-<p><b>La bitácora</b>, <code>docs/BITACORA.md</code>: cada resultado de este libro tiene ahí su fecha, su contexto y, cuando hizo falta, su corrección.</p>
+<p><b>La bitácora</b>, <code>docs/BITACORA.md</code>: cada resultado de esta guía tiene ahí su fecha, su contexto y, cuando hizo falta, su corrección.</p>
 
 <h1><span class="num">Huevo de Pascua</span>Escuchar el hidrógeno</h1>
 <p class="lead">Si llegaste hasta aquí, un premio. El hidrógeno de la Vía Láctea no se ve, pero con un poco de trampa se puede escuchar. No es ciencia: es un juguete. Pero es un juguete que obliga a entender casi todo el libro.</p>
@@ -723,7 +723,7 @@ with h5py.File("ALMITA-..._0008.h5") as f:
 <p>La nota es 440 × 2<sup>−v/150</sup> Hz, con v en km/s. El gas local, cerca de 0 km/s, suena en La 440. El gas que se aleja a +150 km/s, una octava abajo: 220 Hz. El que se acerca a −150 km/s, una octava arriba: 880 Hz. Barriendo el plano de un lado al otro del centro galáctico, la nota baja de un lado y sube del otro: es la rotación de la galaxia del capítulo 4, pero con el oído. Para que nunca suene ni un zumbido ni un pito, la nota queda siempre entre 180 y 1000 Hz.</p></div>
 
 <div class="box warn"><div class="box-title">Ojo · el ruido también sabe cantar</div>
-<p>La primera versión tenía un problema: el 18-11, sin antena y sin LNA, el volumen subía y bajaba solo. El mínimo de un número ruidoso siempre queda por debajo de su promedio, así que el puro ruido aparecía como un «exceso» de 3 a 4 %. La corrección: restar el exceso que muestran las orillas de la banda, donde no hay hidrógeno, y hacer sonar solo lo que supera 4 veces el ruido en al menos ~30 kHz seguidos. Es la misma lección de todo el libro, ahora para el oído: antes de creerle a una señal, hay que saber cómo suena el ruido.</p></div>
+<p>La primera versión tenía un problema: el 18-11, sin antena y sin LNA, el volumen subía y bajaba solo. El mínimo de un número ruidoso siempre queda por debajo de su promedio, así que el puro ruido aparecía como un «exceso» de 3 a 4 %. La corrección: restar el exceso que muestran las orillas de la banda, donde no hay hidrógeno, y hacer sonar solo lo que supera 4 veces el ruido en al menos ~30 kHz seguidos. Es la misma lección de toda la guía, ahora para el oído: antes de creerle a una señal, hay que saber cómo suena el ruido.</p></div>
 
 <h2>Sin estorbar a la ciencia</h2>
 <p>AUDIO tiene una regla: nunca le quita nada a una observación. Mientras <code>capture.py</code> o cualquier otro trabajo usa el SDR, AUDIO no lo toca y suena con los espectros que la propia captura ya publica para la consola. Cuando el SDR está libre, el servicio <code>almita-sdr-audio</code> toma medio segundo de datos cada dos segundos y lo suelta de inmediato. Y si ninguna página está escuchando, se apaga solo: una pestaña olvidada no puede dejar el SDR ocupado toda la noche. Nada de lo que suena se guarda.</p>
@@ -737,5 +737,5 @@ with h5py.File("ALMITA-..._0008.h5") as f:
 <p class="small">Las páginas donde cada tema se explica; si aparece en muchas, solo las que más lo tratan.</p>
 <div class="idx">{{index}}</div>
 
-<p class="small" style="margin-top:8mm">ALMITA · crónica técnica de un radiotelescopio casero · versión impresa del 6 de diciembre de 2026. Las cifras marcadas MEDIDO provienen de los archivos y de la bitácora del proyecto; las marcadas MODELO, de simulaciones y cálculos reproducibles en <code>docs/book/</code>; las SUPUESTO, de hojas de datos o valores asumidos.</p>
+<p class="small" style="margin-top:8mm">ALMITA · Apuntes del constructor · guía para entender un radiotelescopio casero, no un libro de radioastronomía · versión del 14 de diciembre de 2026. Las cifras marcadas MEDIDO provienen de los archivos y de la bitácora del proyecto; las marcadas MODELO, de simulaciones y cálculos reproducibles en <code>docs/book/</code>; las SUPUESTO, de hojas de datos o valores asumidos.</p>
 <div class="blank"></div>

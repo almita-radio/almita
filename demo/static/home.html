@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ALMITA · radiotelescopio de hidrógeno</title><link rel="icon" href="/project/favicon.svg" type="image/svg+xml"><link rel="icon" href="/project/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/project/apple-touch-icon.png">
 <link rel="canonical" href="https://almita-radio.space/">
-<meta name="description" content="ALMITA: un radiotelescopio hecho en casa, en Chile, que escucha el hidrógeno de la Vía Láctea. Qué es, cómo funciona, qué ha visto y cómo probarlo. / A home-built radio telescope from Chile that listens to the Milky Way's hydrogen.">
+<meta name="description" content="ALMITA: un radiotelescopio hecho en casa, en Chile, que observa el hidrógeno de la Vía Láctea. Qué es, cómo funciona, qué ha visto y cómo probarlo. / A home-built radio telescope from Chile that observes the Milky Way's hydrogen.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
@@ -152,7 +152,7 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
 <header class="hero" id="top"><div class="wrap">
   <img class="heroLogo" src="/project/almita-logo.jpg" width="1400" height="467" alt="ALMITA logo: 21 cm Hydrogen Line Radio Telescope, github.com/almita-radio">
   <span class="kicker"><span lang="es">Radioastronomía amateur · hecho en Chile</span><span lang="en">Amateur radio astronomy · made in Chile</span></span>
-  <h1><span lang="es">Un radiotelescopio hecho en casa que escucha el <em>hidrógeno</em> de la Vía Láctea</span><span lang="en">A home-built radio telescope that listens to the Milky Way's <em>hydrogen</em></span></h1>
+  <h1><span lang="es">Un radiotelescopio hecho en casa que observa el <em>hidrógeno</em> de la Vía Láctea</span><span lang="en">A home-built radio telescope that observes the Milky Way's <em>hydrogen</em></span></h1>
   <p class="lede"><span lang="es">ALMITA, creado por Felipe Fridman G., es un plato de rejilla, una antena casera, un receptor de radio por USB y mucho software libre, escrito desde cero para este proyecto. Con eso
   capta una señal que el hidrógeno de nuestra galaxia emite desde hace miles de millones de años, y con ella dibuja cómo se mueve el gas
   de la Vía Láctea.</span><span lang="en">ALMITA, created by Felipe Fridman G., is a grid dish, a home-made antenna, a USB radio receiver and a lot of free software, written from scratch for this project. With them it
@@ -161,6 +161,7 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
   <div class="cta">
     <a class="btn primary" href="/demo.html" target="_blank" rel="noopener">▶ <span lang="es">Pruébalo (demo)</span><span lang="en">Try it (demo)</span></a>
     <a class="btn" href="#contacto"><span lang="es">Escríbenos</span><span lang="en">Get in touch</span></a>
+    <a class="btn" href="https://almita-radio.space/apuntes-del-constructor.pdf" target="_blank" rel="noopener">📓 <span lang="es">Apuntes del constructor (PDF)</span><span lang="en">Builder's notes (PDF, in Spanish)</span></a>
     <a class="btn" href="https://github.com/almita-radio/almita" rel="noopener">GitHub</a>
   </div>
   <canvas id="spec" aria-label="ALMITA’s real 21 cm data of 12 November 2026 (l = 5°, b = 0°): the raw capture averaged from 0.04 to 40 seconds, the hydrogen line rising out of the real noise"></canvas>
@@ -168,7 +169,7 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
 </div></header>
 
 <section id="que"><div class="wrap">
-  <span class="kicker"><span lang="es">¿Qué escucha?</span><span lang="en">What does it hear?</span></span>
+  <span class="kicker"><span lang="es">¿Qué observa?</span><span lang="en">What does it observe?</span></span>
   <h2><span lang="es">La línea de 21 cm: la radio del hidrógeno</span><span lang="en">The 21 cm line: hydrogen's radio station</span></h2>
   <p class="lede"><span lang="es">El hidrógeno es lo más abundante del universo. Entre las estrellas flota en nubes frías y oscuras que ningún
   telescopio común ve. Pero emiten en radio, siempre en la misma frecuencia.</span><span lang="en">Hydrogen is the most common thing in the universe.
@@ -283,6 +284,11 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
     <div class="lesson"><div class="em" aria-hidden="true">🔌</div><h3><span lang="es">Un conector flojo parece astronomía</span><span lang="en">A loose connector looks like astronomy</span></h3><p><span lang="es">Saltos de señal que parecían del cielo eran un contacto que iba y venía. Desde entonces: una variable a la vez, y el veredicto se escribe antes de mirar los datos.</span><span lang="en">Jumps that looked like the sky were a contact coming and going. Since then: one variable at a time, and the verdict is written before looking at the data.</span></p></div>
     <div class="lesson"><div class="em" aria-hidden="true">🪢</div><h3><span lang="es">Amarras plásticas</span><span lang="en">Cable ties</span></h3><p><span lang="es">Partes del proyecto están muy bien diseñadas. Otras, muy bien amarradas. Es temporal. Hace bastante tiempo que es temporal.</span><span lang="en">Some parts are carefully engineered. Others are carefully tied. It is temporary. It has been temporary for quite a while.</span></p></div>
   </div>
+  <div class="card" id="apuntes" style="margin-top:2rem">
+    <h3><span lang="es">Apuntes del constructor</span><span lang="en">Builder's notes</span></h3>
+    <p><span lang="es">Una guía de 159 páginas para que quien arma un radiotelescopio casero entienda qué está pasando adentro: la señal, el ruido, la antena, el software y los errores. No es un libro de radioastronomía, ni pretende serlo: son los apuntes de alguien sin formación científica que entendió las cosas armándolas.</span><span lang="en">A 159-page guide, in Spanish, so that whoever builds a home radio telescope understands what is going on inside it: the signal, the noise, the antenna, the software and the mistakes. It is not a radio astronomy book and does not try to be one: these are the notes of someone with no scientific training who understood things by building them.</span></p>
+    <p><a class="btn" href="https://almita-radio.space/apuntes-del-constructor.pdf" target="_blank" rel="noopener"><span lang="es">Abrir el PDF (5 MB)</span><span lang="en">Open the PDF (5 MB, in Spanish)</span></a></p>
+  </div>
 </div></section>
 
 <section id="preguntas"><div class="wrap" style="max-width:52rem">
@@ -295,7 +301,7 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
   <details><summary><span lang="es">¿Por qué no se ve a simple vista?</span><span lang="en">Why can't you see it with your eyes?</span></summary>
     <p><span lang="es">Porque es radio, no luz: una onda de 21 cm, como la de un celular o un microondas, pero muchísimo más débil. Hay que juntarla con una antena y promediar minutos para que asome entre el ruido.</span><span lang="en">Because it is radio, not light: a 21 cm wave, like a phone's or a microwave oven's, but far fainter. It has to be gathered with an antenna and averaged for minutes to rise above the noise.</span></p></details>
   <details><summary><span lang="es">¿Interfiere con algo, o es peligroso?</span><span lang="en">Does it interfere with anything, or is it dangerous?</span></summary>
-    <p><span lang="es">No. ALMITA solo escucha, no transmite nada. La banda de 1420 MHz está protegida para la radioastronomía justamente por eso.</span><span lang="en">No. ALMITA only listens; it transmits nothing. The 1420 MHz band is protected for radio astronomy for exactly that reason.</span></p></details>
+    <p><span lang="es">No. ALMITA solo recibe, no transmite nada. La banda de 1420 MHz está protegida para la radioastronomía justamente por eso.</span><span lang="en">No. ALMITA only receives; it transmits nothing. The 1420 MHz band is protected for radio astronomy for exactly that reason.</span></p></details>
   <details><summary><span lang="es">¿Qué viene ahora?</span><span lang="en">What comes next?</span></summary>
     <p><span lang="es">Observar desde cielos con menos interferencia, repetir las mediciones muchas veces, medir ON y OFF a la misma altura y, algún día, calibrar en unidades físicas (Kelvin).</span><span lang="en">Observing from skies with less interference, repeating the measurements many times, measuring ON and OFF at the same altitude and, one day, calibrating in physical units (Kelvin).</span></p></details>
   <details><summary><span lang="es">¿Quién está detrás?</span><span lang="en">Who is behind it?</span></summary>
@@ -329,6 +335,7 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
     <a href="/console-tour.html"><span lang="es">Tour de la consola</span><span lang="en">Console tour</span></a>
     <a href="/simulator.html" target="_blank" rel="noopener"><span lang="es">Simulador de cielo</span><span lang="en">Sky simulator</span></a>
     <a href="https://github.com/almita-radio/almita" rel="noopener">GitHub</a>
+    <a href="https://almita-radio.space/apuntes-del-constructor.pdf" target="_blank" rel="noopener"><span lang="es">Apuntes del constructor</span><span lang="en">Builder's notes</span></a>
     <a href="https://almita-radio.github.io/almita/" rel="noopener"><span lang="es">Notas técnicas</span><span lang="en">Technical notes</span></a>
   </div>
   <p><span lang="es">ALMITA es un proyecto personal e independiente de radioastronomía amateur, Chile. Software MIT, hardware CERN-OHL-S-2.0. Cielo de la demo y espectros de referencia: HI4PI Collaboration 2016, A&amp;A 594, A116. Resultados de un instrumento amateur experimental, no de un observatorio profesional.</span><span lang="en">ALMITA is a personal, independent amateur radio astronomy project, Chile. Software MIT, hardware CERN-OHL-S-2.0. Demo sky and reference spectra: HI4PI Collaboration 2016, A&amp;A 594, A116. Results of an experimental amateur instrument, not of a professional observatory.</span></p>

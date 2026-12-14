@@ -1,4 +1,4 @@
-"""Build the ALMITA book: parte1.html (full document) + parte2..5 fragments, figures inlined, PDF via headless Chrome.
+"""Build "ALMITA · Apuntes del constructor" (the builder's guide, Spanish): parte1.html (full document) + parte2..5 fragments, figures inlined, PDF via headless Chrome.
 Usage: python3 docs/book/build.py          -> ALMITA_libro.pdf (colour)
        python3 docs/book/build.py --bn     -> ALMITA_libro_BN.pdf (black and white: figures from fig_bn/, made with
                                               ALMITA_BN=1 figs_part1.py / figs_part23.py; captions that name colours reworded)
@@ -12,7 +12,7 @@ FIG_DIR = "fig_bn" if BN else "fig"
 # black-and-white edition: every sentence that names a colour, said with line styles and shades instead
 BN_TEXT = [
     ("Borrador para leer con lápiz · diciembre de 2026", "Borrador para leer con lápiz · diciembre de 2026 · edición en blanco y negro"),
-    ("versión impresa del 6 de diciembre de 2026.", "versión impresa del 6 de diciembre de 2026, edición en blanco y negro."),
+    ("versión del 14 de diciembre de 2026.", "versión del 14 de diciembre de 2026, edición en blanco y negro."),
     ("en un recuadro azul <b>En ALMITA</b>", "en un recuadro <b>En ALMITA</b>"),
     ("La barra azul, el hidrógeno del punto tangente,", "La barra negra, el hidrógeno del punto tangente,"),
     ("cada punto está coloreado con la velocidad", "cada punto está sombreado con la velocidad"),

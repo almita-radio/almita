@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>ALMITA — Crónica técnica</title>
+<title>ALMITA · Apuntes del constructor</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
 <style>
 @page { size: Letter; margin: 21mm 16mm 20mm 26mm; }
@@ -77,14 +77,18 @@ td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
   {{img:cover}}
   <div class="t">
     <div class="t1">ALMITA</div>
-    <div class="t2">Crónica técnica de un radiotelescopio casero</div>
+    <div class="t2" style="font-size:19pt;font-weight:600">Apuntes del constructor</div>
+    <div class="t2">Una guía para entender qué pasa dentro de un radiotelescopio casero</div>
     <div class="t3" style="margin-top:3mm;color:#c9c5bb">Un proyecto creado y dirigido por Felipe Fridman</div>
-    <div class="t3">Portada: los 80 espectros de la noche del 5 de noviembre de 2026, línea 1 abajo.<br>Borrador para leer con lápiz · diciembre de 2026</div>
+    <div class="t3" style="margin-top:3mm;color:#c9c5bb">No es un libro de radioastronomía, ni pretende serlo.</div>
+    <div class="t3" style="margin-top:4mm">Portada: los 80 espectros de la noche del 5 de noviembre de 2026, línea 1 abajo.<br>Borrador para leer con lápiz · diciembre de 2026</div>
   </div>
 </section>
 
-<h1 style="break-before: right"><span class="num">Antes de empezar</span>Cómo leer este libro</h1>
-<p class="lead">Este libro intenta llenar un vacío concreto: entender la física y el procesamiento que hay detrás de cada número que muestra la consola de ALMITA. No es un manual de uso ni un libro de radioastronomía general: es la radioastronomía justa para entender <em>este</em> telescopio, contada con sus propios datos y sus propios tropiezos. Está escrito para quien terminó cuarto medio con ganas de entender: alcanza con la física y la matemática del colegio, y lo que falta se explica en el camino.</p>
+<h1 style="break-before: right"><span class="num">Antes de empezar</span>Cómo leer estos apuntes</h1>
+<p class="lead">Esta es una guía del constructor. Existe para que quien arma un radiotelescopio casero, o quiere armar uno, entienda qué está pasando adentro: la física y el procesamiento que hay detrás de cada número que muestra la consola de ALMITA.</p>
+<p><b>No es un libro de radioastronomía, ni pretende serlo.</b> Quien la firma no es astrónomo ni tiene formación científica: son los apuntes de alguien que entendió las cosas armándolas. Aquí está solo la radioastronomía justa para entender <em>este</em> telescopio, contada con sus propios datos y sus propios tropiezos. Para aprender la disciplina de verdad hay textos escritos por profesionales; si algo de aquí los contradice, hazles caso a ellos, y avísanos para corregirlo.</p>
+<p>Está escrita para quien terminó cuarto medio con ganas de entender: alcanza con la física y la matemática del colegio, y lo que falta se explica en el camino.</p>
 <p>Cada idea aparece dos veces. Primero como física, con la menor cantidad de fórmulas posible. Después, en un recuadro azul <b>En ALMITA</b>, se responde <em>dónde</em> está esa idea en el sistema, <em>por qué</em> la necesitamos y <em>qué número</em> le pusimos. Si una fórmula se ve árida, salta al recuadro: casi siempre la explica mejor que el párrafo.</p>
 <p><p>Cada capítulo empieza con una sección «Primero», que da el contexto con palabras de todos los días antes de entrar en la física, y termina con un resumen. Entremedio hay cinco clases de recuadros:</p></p>
 <div class="box"><div class="box-title">En ALMITA</div><p>Dónde vive la idea en el telescopio, en el software o en una noche concreta de observación.</p></div>
@@ -124,10 +128,10 @@ td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
 
 <h2>1.1 Primero: la luz y la radio son lo mismo</h2>
 <p>Tira una piedra a una laguna y mira las olas. Tienen dos números que las describen. Uno es la distancia entre una cresta y la siguiente: el <b>largo de onda</b>. El otro es cuántas crestas pasan por un mismo punto en un segundo: la <b>frecuencia</b>, que se mide en hertz (Hz). Una frecuencia de 1 Hz es una cresta por segundo; 1 MHz (megahertz) es un millón por segundo.</p>
-<p>La luz también es una onda, pero no de agua: es una vibración eléctrica y magnética que viaja sola, incluso por el vacío del espacio, a 300 000 km por segundo. Y aquí viene la idea que ordena todo el libro: <b>la radio es exactamente lo mismo que la luz</b>, solo que con ondas mucho más largas. La luz que ven nuestros ojos tiene ondas de medio milésimo de milímetro. Las ondas de una radio FM miden unos 3 metros; las del WiFi y del horno de microondas, 12 centímetros. Todas son la misma cosa, la <b>radiación electromagnética</b>, ordenada en una sola escalera según el largo de su onda (figura 1.1).</p>
+<p>La luz también es una onda, pero no de agua: es una vibración eléctrica y magnética que viaja sola, incluso por el vacío del espacio, a 300 000 km por segundo. Y aquí viene la idea que ordena toda la guía: <b>la radio es exactamente lo mismo que la luz</b>, solo que con ondas mucho más largas. La luz que ven nuestros ojos tiene ondas de medio milésimo de milímetro. Las ondas de una radio FM miden unos 3 metros; las del WiFi y del horno de microondas, 12 centímetros. Todas son la misma cosa, la <b>radiación electromagnética</b>, ordenada en una sola escalera según el largo de su onda (figura 1.1).</p>
 <figure>{{fig:fc_em_spectrum}}
 <figcaption><b>Figura 1.1.</b> La escalera de la radiación electromagnética. Los ojos ven solo el escalón angosto de la luz visible; la piel siente el infrarrojo como calor; la radio no la siente nada de nuestro cuerpo, pero una antena sí. El hidrógeno que busca ALMITA emite en ondas de 21 cm, el largo de una regla del colegio.</figcaption></figure>
-<p>Largo de onda y frecuencia son dos caras de lo mismo: mientras más corta la onda, más crestas caben por segundo. Si se multiplican, siempre dan la velocidad de la luz. Para el hidrógeno: 0,211 m × 1 420 405 752 crestas por segundo ≈ 300 000 km/s. Por eso este libro habla a veces de «21 cm» y a veces de «1420 MHz»: es la misma onda dicha de dos maneras.</p>
+<p>Largo de onda y frecuencia son dos caras de lo mismo: mientras más corta la onda, más crestas caben por segundo. Si se multiplican, siempre dan la velocidad de la luz. Para el hidrógeno: 0,211 m × 1 420 405 752 crestas por segundo ≈ 300 000 km/s. Por eso esta guía habla a veces de «21 cm» y a veces de «1420 MHz»: es la misma onda dicha de dos maneras.</p>
 <p>Nuestros ojos no ven la radio, pero eso no la hace rara: el universo está lleno de ella, y casi todo lo que tiene temperatura emite un poco. Ese es el tema de este capítulo.</p>
 
 <h2>1.2 Todo lo que está tibio brilla</h2>
@@ -145,7 +149,7 @@ td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
 <p>Una plancha que se acaba de apagar no se ve brillar, pero si acercas la mano sientes su calor a varios centímetros: está emitiendo luz infrarroja que tus ojos no ven. Todo lo que tiene temperatura emite así, y lo único que cambia es en qué «colores» lo hace. Una cámara térmica ve a una persona en la oscuridad total por la misma razón. ALMITA es, en el fondo, una cámara térmica de un solo pixel que mira en radio en vez de en infrarrojo.</p></div>
 <h2>1.3 Temperatura de brillo: una unidad, no un termómetro</h2>
 <p>Como el brillo y la temperatura son proporcionales, se puede <em>definir</em> la temperatura de brillo <i>T</i><sub>B</sub> de cualquier fuente como la temperatura que tendría que tener un cuerpo negro para brillar igual a esa frecuencia. La fuente no tiene por qué ser un cuerpo negro, ni estar realmente a esa temperatura. El Sol, a 1420 MHz, tiene una temperatura de brillo del orden de cien mil kelvin, mucho más que su superficie visible, porque a esa frecuencia lo que vemos es su <b>corona</b>, la atmósfera exterior del Sol, que está a más de un millón de grados. Una <b>portadora</b> de interferencia (una señal artificial de una sola frecuencia, como el tono fijo de un transmisor) puede tener una temperatura de brillo de millones de kelvin sin que nada esté a esa temperatura.</p>
-<p>Así que «temperatura» en este libro casi siempre quiere decir «brillo expresado en kelvin». Cuando el gas de hidrógeno del plano galáctico aparece con 20 K en nuestro espectro, no dice que el gas esté a 20 K (está a unos 100 K o más): dice cuánto brilla, visto con nuestro haz.</p>
+<p>Así que «temperatura» en esta guía casi siempre quiere decir «brillo expresado en kelvin». Cuando el gas de hidrógeno del plano galáctico aparece con 20 K en nuestro espectro, no dice que el gas esté a 20 K (está a unos 100 K o más): dice cuánto brilla, visto con nuestro haz.</p>
 
 <h2>1.4 La resistencia que hace ruido</h2>
 <p>En 1928 Johnson y Nyquist mostraron que una resistencia a temperatura <i>T</i> produce un voltaje de ruido: sus electrones se agitan térmicamente. Dos palabras antes de la fórmula. La <b>potencia</b> es cuánta energía por segundo entrega algo; se mide en watts, como una ampolleta. El <b>ancho de banda</b> <i>B</i> es el rango de frecuencias que se escucha a la vez: una estación de radio FM, por ejemplo, ocupa unos 200 kHz. La potencia del ruido que se puede sacar de la resistencia, en un ancho de banda <i>B</i>, es</p>
@@ -286,7 +290,7 @@ td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
 <h2>3.2 La regla de oro: 1 km/s = 4,74 kHz</h2>
 <p>Ahora, en números. Una fuente que se aleja de nosotros a velocidad <i>v</i> llega con su frecuencia un poco más baja; una que se acerca, más alta. Para velocidades mucho menores que la de la luz:</p>
 <p class="eq">v = c · (ν₀ − ν) / ν₀<span class="n">(3.1)</span></p>
-<p>Con ν₀ = 1420,405752 MHz, cada km/s corresponde a <b>4,738 kHz</b>. Es la regla de conversión más útil de este libro, y con ella se traducen todas las escalas del instrumento:</p>
+<p>Con ν₀ = 1420,405752 MHz, cada km/s corresponde a <b>4,738 kHz</b>. Es la regla de conversión más útil de esta guía, y con ella se traducen todas las escalas del instrumento:</p>
 <table>
 <tr><th>Escala del instrumento</th><th class="r">en frecuencia</th><th class="r">en velocidad</th></tr>
 <tr><td>Media banda del SDR (2,4 MS/s)</td><td class="r">±1,2 MHz</td><td class="r">±253 km/s</td></tr>
@@ -501,7 +505,7 @@ td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
 <div class="box idea"><div class="box-title">Para imaginarlo · el juego del teléfono</div>
 <p>En el juego del teléfono, si el primero de la fila escucha mal, todos los demás repiten el error con total seguridad. En la cadena de recepción pasa lo mismo: el LNA es el primero de la fila. Lo que se pierde antes de él (un conector malo, un cable largo) ya no se recupera, porque desde ahí en adelante todo amplifica la versión equivocada. Lo que viene después del LNA casi no importa: el mensaje ya va fuerte.</p></div>
 <h2>5.5 La ecuación del radiómetro</h2>
-<p>Esta es la fórmula más importante del libro. El ruido térmico es aleatorio: si se mide su potencia durante un instante, el resultado fluctúa. Pero promediando, la fluctuación baja. ¿Cuánto? Una señal de ruido de ancho de banda <i>B</i> tiene <i>B</i> valores independientes por segundo; en un tiempo τ, hay <i>B</i>·τ valores independientes, y el promedio de <i>N</i> valores independientes tiene una incertidumbre √<i>N</i> veces menor. El resultado:</p>
+<p>Esta es la fórmula más importante de la guía. El ruido térmico es aleatorio: si se mide su potencia durante un instante, el resultado fluctúa. Pero promediando, la fluctuación baja. ¿Cuánto? Una señal de ruido de ancho de banda <i>B</i> tiene <i>B</i> valores independientes por segundo; en un tiempo τ, hay <i>B</i>·τ valores independientes, y el promedio de <i>N</i> valores independientes tiene una incertidumbre √<i>N</i> veces menor. El resultado:</p>
 <p class="eq">σ<sub>T</sub> = T<sub>sys</sub> / √( B · τ )<span class="n">(5.3)</span></p>
 <p>Es la misma lógica de tirar dados (recuadro): para que el promedio sea diez veces más exacto hay que juntar cien veces más muestras. Tres lecturas de la misma fórmula: el ruido es <b>proporcional a la <i>T</i><sub>sys</sub></b> (de ahí la obsesión por bajarla); baja con la <b>raíz del tiempo</b> (cuatro veces más tiempo para la mitad de ruido); y baja con la <b>raíz del ancho de banda</b> (canales más anchos son menos ruidosos, pero ven menos detalle).</p>
 <div class="box idea"><div class="box-title">Para imaginarlo · los dados</div>
@@ -520,7 +524,7 @@ td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
 <div class="box warn"><div class="box-title">Ojo · el ruido baja con √τ; los sistemáticos, no</div>
 <p>La ecuación 5.3 trata del ruido aleatorio. No dice nada de los errores <em>sistemáticos</em>: la forma de banda del receptor, ondulaciones de la conmutación que dependen de hacia dónde apunta el plato, interferencias estables. La Nube Chica del 19-11 no se detectó: la señal esperada era 0,6–0,9 %, pero la estructura repetible de la línea de base era de ±5 % <span class="tag med">MEDIDO</span>, de seis a ocho veces mayor. Integrar más no la habría bajado: se repite, no se promedia. Contra un sistemático no sirve esperar: hay que diseñar el experimento para que se cancele, por ejemplo alternando la Nube con OFFs a su misma altura muchas veces (la receta SMC-ONOFF). Esa diferencia entre ruido y sistemático es, probablemente, la lección más cara de todo ALMITA.</p></div>
 
-<div class="box datos"><div class="box-title">Datos notables</div><ul><li>El plato único más grande del mundo es FAST, en China (2016): 500 m de diámetro, en una hondonada natural de las montañas. El de Arecibo, en Puerto Rico, de 305 m, se derrumbó en diciembre de 2020.</li><li>El radiotelescopio de Parkes, en Australia (64 m, 1961), transmitió al mundo buena parte de las imágenes de televisión de la llegada a la Luna en 1969, e hizo GASS, el relevamiento de hidrógeno del cielo austral que usa este libro.</li><li>A 21 cm, el haz de Parkes mide unos 14 minutos de arco: unas 80 veces más angosto que el de ALMITA.</li><li>ALMA, en el llano de Chajnantor, a 5000 m de altura en el norte de Chile, tiene 66 antenas de 12 y 7 m que se combinan como si fueran un solo telescopio de hasta 16 km de ancho.</li><li>Combinando radiotelescopios de todo el planeta, ALMA incluido, el Event Horizon Telescope funciona como una antena del tamaño de la Tierra: así fotografió en 2019 el primer agujero negro, en la galaxia M87.</li></ul></div>
+<div class="box datos"><div class="box-title">Datos notables</div><ul><li>El plato único más grande del mundo es FAST, en China (2016): 500 m de diámetro, en una hondonada natural de las montañas. El de Arecibo, en Puerto Rico, de 305 m, se derrumbó en diciembre de 2020.</li><li>El radiotelescopio de Parkes, en Australia (64 m, 1961), transmitió al mundo buena parte de las imágenes de televisión de la llegada a la Luna en 1969, e hizo GASS, el relevamiento de hidrógeno del cielo austral que usa esta guía.</li><li>A 21 cm, el haz de Parkes mide unos 14 minutos de arco: unas 80 veces más angosto que el de ALMITA.</li><li>ALMA, en el llano de Chajnantor, a 5000 m de altura en el norte de Chile, tiene 66 antenas de 12 y 7 m que se combinan como si fueran un solo telescopio de hasta 16 km de ancho.</li><li>Combinando radiotelescopios de todo el planeta, ALMA incluido, el Event Horizon Telescope funciona como una antena del tamaño de la Tierra: así fotografió en 2019 el primer agujero negro, en la galaxia M87.</li></ul></div>
 <div class="box sum"><div class="box-title">Capítulo 5 en tres líneas</div><ul><li>El haz mide ~20° (una mano abierta): lo pequeño se diluye.</li><li>Tsys ≈ 122 K, la mitad del propio receptor; una pérdida antes del LNA es lo más caro.</li><li>El ruido baja con √(<i>B</i>τ); los sistemáticos no.</li></ul></div>
 
 
