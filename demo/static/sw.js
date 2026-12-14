@@ -121,7 +121,12 @@ async function handle(req) {
 
 self.addEventListener("install", (ev) => { ev.waitUntil(self.skipWaiting()); });
 self.addEventListener("activate", (ev) => { ev.waitUntil(self.clients.claim()); });
-self.addEventListener("fetch", (ev) => { ev.respondWith(handle(ev.request).catch((err) => json(500, { ok: false, error: String(err) }))); });
+// /planetario is a separate, password-protected gallery: leave it to the browser (the login prompt must reach the user)
+self.addEventListener("fetch", (ev) => {
+  const u = new URL(ev.request.url);
+  if (u.origin === self.location.origin && (u.pathname === "/planetario" || u.pathname.startsWith("/planetario/"))) return;
+  if (u.origin === self.location.origin && u.pathname.endsWith(".pdf")) return;   // the builder's guide is a plain file
+  ev.respondWith(handle(ev.request).catch((err) => json(500, { ok: false, error: String(err) }))); });
 self.addEventListener("message", async (ev) => {
   if (ev.data === "reset") { await manifest(); await setClock(MAN.start_t, MAN.start_t); clock.speed = 0; }
 });

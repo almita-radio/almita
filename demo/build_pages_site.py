@@ -25,7 +25,7 @@ REPO = "https://github.com/almita-radio/almita"
 META = {
     "es": {
         "path": "/",
-        "title": "ALMITA · radiotelescopio casero que escucha el hidrógeno de la Vía Láctea",
+        "title": "ALMITA · radiotelescopio casero que observa el hidrógeno de la Vía Láctea",
         "description": "ALMITA es un radiotelescopio amateur hecho en Chile que capta la línea de 21 cm del hidrógeno neutro "
                        "(1420 MHz) y la usa para ver cómo se mueve el gas de la Vía Láctea. Software libre escrito desde "
                        "cero, datos reales y una demo simulada de la consola.",
@@ -34,7 +34,7 @@ META = {
     },
     "en": {
         "path": "/en/",
-        "title": "ALMITA · a home-built radio telescope that listens to the Milky Way's hydrogen",
+        "title": "ALMITA · a home-built radio telescope that observes the Milky Way's hydrogen",
         "description": "ALMITA is an amateur radio telescope built in Chile that picks up the 21 cm line of neutral hydrogen "
                        "(1420 MHz) and uses it to see how the Milky Way's gas moves. Free software written from scratch, "
                        "real data and a simulated demo of the console.",
@@ -165,6 +165,8 @@ def main() -> None:
         shutil.copy2(st / f, out / f)
     shutil.copytree(st / "audio", out / "audio")          # /escuchar: made by demo/make_listen_audio.py
     shutil.copytree(st / "project", out / "project")
+    # "Apuntes del constructor", the builder's guide: built (not versioned) by docs/book/build.py
+    shutil.copy2(DEMO.parent / "docs" / "book" / "ALMITA_libro.pdf", out / "apuntes-del-constructor.pdf")
     sim = (DEMO / "site" / "index.html").read_text().replace('<script src="app.js"></script>', '<script src="sim.js"></script>')
     (out / "simulator.html").write_text(sim)
     shutil.copy2(DEMO / "site" / "app.js", out / "sim.js")
