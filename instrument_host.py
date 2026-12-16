@@ -85,10 +85,20 @@ def describe() -> Dict[str, Any]:
 
 
 # ------------------------------------------------------------------ commands on the instrument machine
-def _agent_call(host: str, path: str, body: Optional[dict], timeout: float) -> dict:
+def _agent_target() -> Optional[tuple]:
+    """(host, port) of the agent that answers for the instrument, or None when the services run on this machine.
+    With the web's SDR switch on SIM (sdr_device) it is the simulator's agent on this machine, whatever Pi is set."""
+    import sdr_device
+    if sdr_device.is_sim():
+        return sdr_device.SIM_HOST, sdr_device.SIM_AGENT_PORT
+    host = remote_host()
+    return None if host is None else (host, AGENT_PORT)
+
+
+def _agent_call(host: str, path: str, body: Optional[dict], timeout: float, port: int = AGENT_PORT) -> dict:
     data = json.dumps(body).encode() if body is not None else None
     for attempt in (1, 2):           # every agent command is read-only: one retry after a dropped connection is safe
-        req = urllib.request.Request(f"http://{host}:{AGENT_PORT}{path}", data=data, method="POST" if data else "GET",
+        req = urllib.request.Request(f"http://{host}:{port}{path}", data=data, method="POST" if data else "GET",
                                      headers={"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -104,16 +114,17 @@ def run(argv: Sequence[str], *, capture_output: bool = True, text: bool = False,
     """subprocess.run() for the instrument services: local when they run here, through the capture Pi's agent
     otherwise. Same result shape; an unreachable agent or a refused command raises OSError/SubprocessError like a
     missing binary would, so the callers' existing error paths apply."""
-    host = remote_host()
-    if host is None:
+    dest = _agent_target()
+    if dest is None:
         return subprocess.run(list(argv), capture_output=capture_output, text=text, timeout=timeout)
+    host, port = dest
     try:
-        out = _agent_call(host, "/run", {"argv": list(argv), "timeout": timeout}, timeout + 5)
+        out = _agent_call(host, "/run", {"argv": list(argv), "timeout": timeout}, timeout + 5, port)
     except urllib.error.HTTPError as exc:
         raise subprocess.SubprocessError(f"instrument agent on {host} refused {argv[0]}: "
                                          f"{exc.read().decode(errors='replace')[:200]}") from exc
     except (urllib.error.URLError, TimeoutError, ValueError, ConnectionError, http.client.HTTPException) as exc:
-        raise OSError(f"instrument agent on {host}:{AGENT_PORT} unreachable: {exc}") from exc
+        raise OSError(f"instrument agent on {host}:{port} unreachable: {exc}") from exc
     stdout = base64.b64decode(out.get("stdout_b64", ""))
     stderr = base64.b64decode(out.get("stderr_b64", ""))
     if text:
@@ -123,7 +134,7 @@ def run(argv: Sequence[str], *, capture_output: bool = True, text: bool = False,
 
 def read_bytes(path: Path, timeout: float = 10.0) -> bytes:
     """A file of the instrument machine (e.g. /proc/<pid>/cmdline of rtl_tcp)."""
-    if remote_host() is None:
+    if _agent_target() is None:
         return Path(path).read_bytes()
     out = run(["cat", str(path)], timeout=timeout)
     if out.returncode != 0:
@@ -132,10 +143,11 @@ def read_bytes(path: Path, timeout: float = 10.0) -> bytes:
 
 
 def agent_health(host: Optional[str] = None, timeout: float = 3.0) -> Dict[str, Any]:
-    host = host or remote_host()
-    if host is None:
+    dest = (host, AGENT_PORT) if host else _agent_target()
+    if dest is None:
         return {"ok": True, "detail": "instrument services on this machine - no agent needed"}
+    host, port = dest
     try:
-        return {"ok": True, **_agent_call(host, "/health", None, timeout)}
+        return {"ok": True, **_agent_call(host, "/health", None, timeout, port)}
     except Exception as exc:  # noqa: BLE001 - a health probe reports, never raises
-        return {"ok": False, "detail": f"agent {host}:{AGENT_PORT} unreachable: {type(exc).__name__}: {exc}"}
+        return {"ok": False, "detail": f"agent {host}:{port} unreachable: {type(exc).__name__}: {exc}"}
