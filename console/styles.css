@@ -246,7 +246,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .mount-device-btn{padding:3px 8px;border:0;background:transparent;color:var(--muted);cursor:pointer;font:700 11px/1.6 monospace;letter-spacing:.1em}
 .mount-device-btn.active{background:var(--accent);color:var(--on-accent)}
 .mount-device-btn:disabled{cursor:wait;opacity:.6}
-body.mount-simulated .mount-device-btn.active{background:var(--warn);color:var(--on-warn)}
+body.mount-simulated #mount-device .mount-device-btn.active{background:var(--warn);color:var(--on-warn)}
+body.sdr-simulated #sdr-device .mount-device-btn.active{background:var(--warn);color:var(--on-warn)}   /* SDR SIM, same warning colour */
 .mount-sim-banner{background:var(--warn);color:var(--on-warn);font:700 12px/1.5 monospace;letter-spacing:.06em;padding:6px 16px;text-align:center}
 .theme-toggle{display:inline-flex;margin-left:6px;align-self:center;border:1px solid var(--line)}   /* DAY | NIGHT, in every page header */
 .theme-btn{padding:3px 8px;border:0;background:transparent;color:var(--muted);cursor:pointer;font:700 11px/1.6 monospace;letter-spacing:.1em}
