@@ -46,6 +46,9 @@ UNIT = "rtl_tcp.service"
 STARTED = datetime.now(timezone.utc)
 EXECSTART = "{ path=/usr/bin/stdbuf ; argv[]=/usr/bin/stdbuf -oL /usr/bin/rtl_tcp -a 0.0.0.0 -p 1234 -T ; }"
 DS18 = {"28-082471f4e41b": 31.0, "28-2c5acd1e64ff": 27.5, "28-0000006fad9d": 22.0, "28-0000006f80a5": 21.0}
+# (amplitude C, period min, phase rad) of each sensor's simulated swing: sdr, lna, cable, load
+DS18_SWING = {"28-082471f4e41b": (3.0, 120.0, 0.0), "28-2c5acd1e64ff": (3.0, 150.0, 1.9),
+              "28-0000006fad9d": (7.0, 240.0, 3.7), "28-0000006f80a5": (5.0, 200.0, 5.1)}
 
 
 # ------------------------------------------------------------------ journal of the fake rtl_tcp.service
@@ -371,8 +374,12 @@ def run_command(argv: List[str]) -> dict:
             return ok("PATH=/usr/bin\0")
         m = re.search(r"(28-[0-9a-f]{12})", p)
         if m and m.group(1) in DS18:
-            base = DS18[m.group(1)] + 0.6 * math.sin(time.time() / 900.0 + len(m.group(1)))
-            t = int(round(base * 1000))
+            # Visible but always STABLE for STATUS (operator 2026-12-17, ALMA demo): a slow swing per sensor, its own
+            # phase, quantised to the DS18B20's 0.0625 C step. Largest change in any 10 min = 2 A sin(pi 10 / P), at
+            # most ~1.8 C here, inside temperature_logger's rule (<= 3 C over 10 min).
+            amp_c, period_min, phase = DS18_SWING[m.group(1)]
+            base = DS18[m.group(1)] + amp_c * math.sin(2 * math.pi * time.time() / (60.0 * period_min) + phase)
+            t = int(round(base / 0.0625) * 62.5)
             return ok(f"72 01 4b 46 7f ff 0e 10 57 : crc=57 YES\n72 01 4b 46 7f ff 0e 10 57 t={t}\n")
         return ok("", 1)
     return ok("", 1)
