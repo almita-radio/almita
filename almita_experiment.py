@@ -105,8 +105,106 @@ def reduce_step(run: Dict[str, Any], step: Dict[str, Any]) -> int:
     return sum(1 for p in step["points"] if p.get("accepted"))
 
 
+def transient_command(run: Dict[str, Any], step: Dict[str, Any], target: Dict[str, Any], out_dir: Path, device: str) -> list:
+    """transient_watch.py for one TRANSIENT batch (the recipe's numbers, this batch's resolved target)."""
+    tr = run["recipe"]["transient"]
+    cmd = [sys.executable, str(ROOT / "transient_watch.py"), "--output-dir", str(out_dir), "--device", device,
+           "--minutes", f"{tr['batch_minutes']:g}", "--chunk-seconds", f"{tr['chunk_seconds']:g}",
+           "--threshold", f"{tr['threshold']:g}", "--dm-max", f"{tr['dm_max']:g}", "--dm-window", f"{tr['dm_window']:g}",
+           "--injection-every", str(tr["injection_every"]), "--target-id", str(target["id"])]
+    if target.get("sun"):
+        cmd.append("--sun")
+    else:
+        cmd += ["--ra-hours", f"{target['ra_hours']:.6f}", "--dec-deg", f"{target['dec_deg']:.6f}"]
+    if tr.get("target_dm") is not None:
+        cmd += ["--target-dm", f"{tr['target_dm']:g}"]
+    return cmd
+
+
+def _run_child(cmd: list, log_path: Path, timeout_s: float) -> int:
+    """Run transient_watch.py and wait. The unit's SIGINT reaches it directly (same cgroup); if only the runner was
+    told to stop (or the batch overruns), it gets SIGINT here - never SIGTERM - and is waited for (it stops the mount
+    and saves)."""
+    import subprocess
+    with open(log_path, "a") as fh:
+        proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=fh, stderr=subprocess.STDOUT)
+        deadline = time.monotonic() + timeout_s
+        sent = False
+        while proc.poll() is None:
+            if (_stop or time.monotonic() > deadline) and not sent:
+                proc.send_signal(signal.SIGINT)
+                sent = True
+                deadline = time.monotonic() + STOP_WAIT_S
+            elif sent and time.monotonic() > deadline:
+                log(f"transient_watch did not stop {STOP_WAIT_S:.0f} s after SIGINT - left running, look at it")
+                return 1
+            time.sleep(1.0)
+        return proc.returncode
+
+
+def _transient_summary(step: Dict[str, Any]) -> Dict[str, Any]:
+    try:
+        return json.loads((Path(step["transient_dir"]) / "summary.json").read_text())
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def _transient_accepted(summ: Dict[str, Any]) -> int:
+    """1 = the batch recorded data AND every injection self-test was recovered (a dead pipeline counts as an empty
+    batch: two in a row HALT the run, as for spectra)."""
+    n, ok = int(summ.get("injection_tests") or 0), int(summ.get("injection_ok") or 0)
+    return 1 if int(summ.get("chunks") or 0) > 0 and n > 0 and ok == n else 0
+
+
+def run_transient_step(run: Dict[str, Any], step: Dict[str, Any], location) -> str:
+    """One TRANSIENT batch: resolve the target (altitude, Sun), stare + search with transient_watch.py."""
+    import mount_device
+    rc = run["recipe"]
+    res = X.resolve_step(rc, step, location)
+    step["dropped"] = res["dropped"]
+    if not res["targets"]:
+        step["status"] = "SKIPPED"
+        step["skipped_reason"] = "; ".join(f"{d['id']}: {d['reason']}" for d in res["dropped"])[:600]
+        return "SKIPPED"
+    target = res["targets"][0]
+    out_dir = Path(X.RUNS_BASE) / run["run_id"] / f"transient_{step['index']:02d}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    device = mount_device.current()
+    cmd = transient_command(run, step, target, out_dir, device)
+    step.update({"targets": [target], "transient_dir": str(out_dir), "mount": device, "planned_utc": X.utcnow(),
+                 "status": "PLANNED", "command": cmd[1:]})
+    X.set_pilot(run, "CAPTURING", f"batch {step['index'] + 1}/{len(run['steps'])}: listening to {target['id']} "
+                                  f"for {rc['transient']['batch_minutes']:g} min", step=step["index"])
+    X.save_run(run)
+    log(f"{run['run_id']} batch {step['index'] + 1} TRANSIENT {target['id']} -> {out_dir}")
+    step["started_utc"] = X.utcnow()
+    code = _run_child(cmd, out_dir / "watch.log", rc["transient"]["batch_minutes"] * 60.0 + 600.0)
+    step["ended_utc"] = X.utcnow()
+    summ = _transient_summary(step)
+    step["returncode"] = code
+    step["watch_status"] = summ.get("status")
+    recorded = int(summ.get("chunks") or 0) > 0
+    if code == 0:
+        step["status"] = "DONE"
+    elif recorded:
+        step["status"] = "DONE"                 # what was recorded counts; the verdict says it is partial
+        step["partial"] = True
+        step["error"] = str(summ.get("status") or f"exit {code}")[:600]
+    else:
+        step["status"] = "PENDING"              # nothing recorded: the batch is tried again
+        step["error"] = str(summ.get("status") or f"exit {code}")[:600]
+        step["start_failures"] = step.get("start_failures", 0) + 1
+        X.save_run(run)
+        return "STOPPED" if _stop else "RUN_FAILED"
+    step["accepted"] = _transient_accepted(summ)
+    X.save_run(run)
+    return "STOPPED" if _stop else "DONE"
+
+
 def run_step(run: Dict[str, Any], step: Dict[str, Any], location) -> str:
     """Resolve + plan + run + reduce one batch. Returns SKIPPED | PLAN_BLOCKED | RUN_FAILED | STOPPED | DONE."""
+    if run["recipe"]["kind"] == "TRANSIENT":
+        return run_transient_step(run, step, location)
     import mount_device
     import observation_orchestrator
     import observation_plan
@@ -157,6 +255,10 @@ def finish(run: Dict[str, Any], status: str, note: str) -> None:
     run["status"] = status
     if any(s.get("status") == "DONE" for s in run["steps"]):
         try:
+            X.refresh_external(run)           # SUN-BURST: the SWPC/RSTN list for the window (network, best effort)
+        except Exception as exc:  # noqa: BLE001
+            log(f"external list: {type(exc).__name__}: {exc}")
+        try:
             run["analysis"] = X.analyse(run)
             run["analysis"]["partial"] = any(s.get("status") not in ("DONE", "SKIPPED") for s in run["steps"])
         except Exception as exc:  # noqa: BLE001 - the data stay; the verdict can be recomputed with `analyse`
@@ -198,6 +300,14 @@ def _runner(rid: Optional[str]) -> int:
     log(f"experiment start: {rid} ({len(run['steps'])} batches)")
     # recovery: a batch the last stop left captured (or half-done) is reduced first
     for s in run["steps"]:
+        if s.get("status") == "PLANNED" and s.get("transient_dir"):
+            summ = _transient_summary(s)         # a TRANSIENT batch cut by a crash: keep what it recorded
+            if int(summ.get("chunks") or 0) > 0:
+                s.update(status="DONE", partial=True, accepted=_transient_accepted(summ))
+            else:
+                s["status"] = "PENDING"
+            X.save_run(run)
+            continue
         if s.get("status") == "PLANNED":
             if _observation_active():
                 log(f"recovery: batch {s['index'] + 1} is still capturing - waiting")
@@ -302,6 +412,8 @@ def main(argv=None) -> int:
         return 0
     if args.cmd == "analyse":
         run = X.load_run(args.run_id)
+        if X.refresh_external(run) is not None:
+            print(f"external list: {len(run['external'].get('events') or [])} burst(s), complete={run['external'].get('complete')}")
         run["analysis"] = X.analyse(run)
         X.save_run(run)
         print(json.dumps(run["analysis"]["verdict"], indent=2, ensure_ascii=False))

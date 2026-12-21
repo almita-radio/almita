@@ -29,7 +29,9 @@
   const mins = (s) => `${Math.round((s || 0) / 60)} min`;
   const badge = (text, cls) => el("span", { class: "badge " + (cls || U.stateClass(text)), text });
   const READY_CLASS = { READY: "status-ok", LATER: "status-unknown", NOT_TODAY: "status-bad", ERROR: "status-bad" };
-  const VERDICT_CLASS = { DETECTED: "status-ok", HI_OK: "status-ok", MEASURED: "status-ok", MODES_AGREE: "status-ok", MODE_SHIFT: "status-unknown",
+  const VERDICT_CLASS = { VALIDATED: "status-ok", CANDIDATE: "status-ok", NOTHING_TO_VALIDATE: "status-unknown", NOTHING_ABOVE_LIMIT: "status-unknown",
+    PENDING_EXTERNAL: "status-unknown", UNCONFIRMED: "status-unknown", MISSED: "status-bad", PIPELINE_DEAD: "status-bad",
+    DETECTED: "status-ok", HI_OK: "status-ok", MEASURED: "status-ok", MODES_AGREE: "status-ok", MODE_SHIFT: "status-unknown",
     NOT_DETECTED: "status-bad", BASELINE: "status-bad", NO_LINE: "status-bad", NO_DATA: "status-bad", HI_WEAK: "status-unknown", INCONCLUSIVE: "status-unknown" };
   const RUN_CLASS = { RUNNING: "status-ok", CAPTURING: "status-ok", REDUCING: "status-ok", DONE: "status-ok", REPLAY: "status-unknown",
     WAITING: "status-unknown", STOPPED: "status-unknown", PENDING: "status-unknown", IDLE: "status-unknown", HALTED: "status-bad", CRASHED: "status-bad" };
@@ -40,6 +42,12 @@
     if (r.kind === "ONOFF") return `DETECTED only if ON − OFF in ${a.window_km_s[0]}…${a.window_km_s[1]} km/s is ≥ 3σ, ≥ half the expected ${a.expected_pct[0]}–${a.expected_pct[1]} %, positive in ≥ 75 % of ≥ ${a.min_pairs} pairs, with the OFFs within ±${a.max_off_abs_pct} %. ON below its OFFs at ≥ 3σ = BASELINE (not gas).`;
     if (r.kind === "AB_VELOCITY") return `Whole-profile fit (scale + linear baseline + shift) of each mode against ${a.reference_mode}: SHIFTED if |shift| > ${a.tolerance_km_s} km/s and > 3σ, SAME if within ±${a.tolerance_km_s} km/s with 2σ ≤ ${a.tolerance_km_s}; ≥ ${a.min_passes} passes per mode. Never the position of the maximum.`;
     if (r.kind === "TANGENT") return `Terminal edge per longitude (${a.edge_fraction} of the spectrum's own peak, ≥ ${a.nsigma}σ); MEASURED with ≥ ${a.min_points} tangent points. V = |v_t| + 220·|sin l|, R = 8.2·|sin l| kpc.`;
+    if (r.kind === "TRANSIENT") {
+      const t = r.transient || {};
+      const alive = `Every ${t.injection_every} chunks a fake dispersed pulse goes into a copy of the live data; if any is missed the run is PIPELINE_DEAD (no sky conclusion).`;
+      if (t.goal === "solar") return `${alive} VALIDATED only if an ALMITA burst falls inside a burst that SWPC/RSTN lists at 1415 MHz (±${t.coincidence_slack_s} s). RSTN burst while recording and nothing in ALMITA = MISSED. ALMITA bursts nobody lists = UNCONFIRMED (local RFI until proven otherwise). No list yet = PENDING_EXTERNAL (analyse again tomorrow). Quiet = NOTHING_TO_VALIDATE.`;
+      return `${alive} A DISPERSED pulse (S/N ≥ ${t.threshold}, ≥ ${t.threshold + 1} for 0.2–0.4 ms; better than at DM 0 by ≥ 1.5σ) within DM ${t.target_dm} ± ${t.dm_window} = CANDIDATE, never a detection (one station, 2.4 MHz band). Otherwise NOTHING_ABOVE_LIMIT.`;
+    }
     if (r.kind === "LINE_CHECK") return `HI_OK if the line's S/N ≥ ${a.snr_ok}; weak ${a.snr_weak}–${a.snr_ok}; below that NO_LINE (stop: SDR mute, LNA off or feed).`;
     return "";
   }
@@ -106,9 +114,14 @@
       const card = el("article", { class: "exp-card" },
         el("div", { class: "exp-card-head" }, el("h3", { text: r.name }), badge(rd.state || "—", READY_CLASS[rd.state])),
         el("p", { class: "exp-q", text: r.question }),
-        el("p", { class: "exp-when", text: `${when} · ~${mins(rd.duration_s)} · ${r.steps} batch(es) of ${r.capture_seconds} s per point${cov}` }),
+        el("p", { class: "exp-when", text: r.kind === "TRANSIENT"
+          ? `${when} · ~${mins(rd.duration_s)} · ${r.steps} batch(es) of ${mins(r.capture_seconds)} listening (live pulse search)`
+          : `${when} · ~${mins(rd.duration_s)} · ${r.steps} batch(es) of ${r.capture_seconds} s per point${cov}` }),
         el("div", { class: "exp-chips" }, el("span", { class: "muted", text: "altitude now:" }), ...alts),
-        el("p", { class: "exp-modes muted", text: "modes: " + Object.entries(r.modes).map(([k, v]) => `${k} = ${v}`).join(" · ") }),
+        r.kind === "TRANSIENT" ? el("p", { class: "exp-modes muted", text: (r.transient && r.transient.goal === "solar")
+          ? "tracks the Sun (solar rate) · checked against SWPC/RSTN 1415 MHz bursts"
+          : `tracks the target (sidereal) · DM ${r.transient.target_dm} ± ${r.transient.dm_window} flagged` })
+          : el("p", { class: "exp-modes muted", text: "modes: " + Object.entries(r.modes).map(([k, v]) => `${k} = ${v}`).join(" · ") }),
         r.pending_after && r.pending_after.length ? el("p", { class: "exp-after status-unknown", text: `Run ${r.pending_after.join(", ")} first: its verdict decides how to read this one.` }) : null,
         el("details", {}, el("summary", { text: "why this design · what counts as a result" }), el("p", { text: r.why }), el("p", { class: "exp-rule", text: ruleText(r) })),
         lastRun ? el("p", { class: "exp-last" }, el("span", { class: "muted", text: `last run ${chile(lastRun.created_utc)} · ${lastRun.status} · ` }),
@@ -200,7 +213,10 @@
       for (const w of v.warnings || []) vb.append(el("p", { class: "status-unknown", text: "⚠ " + w }));
       if (a.partial) vb.append(el("p", { class: "status-unknown", text: "⚠ Partial: not every batch was done." }));
       if (a.caveat) vb.append(el("p", { class: "status-unknown", text: "⚠ " + a.caveat }));
-      vb.append(el("p", { class: "muted", text: `${a.spectra_used} reduced spectra · analysed ${chile(a.analysed_utc)}` }));
+      vb.append(el("p", { class: "muted", text: a.kind === "TRANSIENT"
+        ? `${f(a.recorded_min, 1)} min recorded (duty ${a.duty_cycle !== undefined && a.duty_cycle !== null ? Math.round(a.duty_cycle * 100) + " %" : "—"}) · test pulses ${a.injection_ok}/${a.injection_tests} · analysed ${chile(a.analysed_utc)}`
+        : `${a.spectra_used} reduced spectra · analysed ${chile(a.analysed_utc)}` }));
+      if (a.kind === "TRANSIENT" && a.fluence_note) vb.append(el("p", { class: "muted", text: a.fluence_note }));
       box.append(vb);
       for (const p of a.plots || []) box.append(plotBlock(p));
       if (a.kind === "ONOFF" && a.pairs) box.append(table(["pair", "ON %", "OFF %", "ON − OFF %", "OFFs"], a.pairs.map((p, i) => [i + 1, f(p.on_pct), f(p.off_pct), f(p.diff_pct, 2, true), (p.off_ids || []).join(", ")])));
@@ -214,6 +230,18 @@
       }
       if (a.kind === "TANGENT") box.append(table(["target", "l", "b", "passes", "v_t (km/s)", "R (kpc)", "V (km/s)", "note"],
         (a.points || []).map((p) => [p.target_id, p.l_deg, p.b_deg, p.passes, f(p.terminal_km_s, 0, true), f(p.R_kpc), f(p.V_km_s, 0), p.used ? "" : p.reason])));
+      if (a.kind === "TRANSIENT") {
+        if (a.batches && a.batches.length) box.append(table(["batch", "target", "started (Chile)", "recorded s", "duty", "test pulses", "candidates", "slow events", "status"],
+          a.batches.map((b) => [b.step + 1, b.target, chile(b.started_utc), f(b.recorded_s, 0), b.duty_cycle !== null && b.duty_cycle !== undefined ? Math.round(b.duty_cycle * 100) + " %" : "—", b.injection, b.candidates, b.slow_events, b.status])));
+        if (a.counts) box.append(el("p", { class: "muted", text: "events by class: " + Object.entries(a.counts).map(([k, v]) => `${k} ${v}`).join(" · ") }));
+        if (a.candidates && a.candidates.length) box.append(table(["UTC (Chile)", "S/N", "S/N at DM 0", "DM", "width ms", "class", "in DM window"],
+          a.candidates.map((c) => [chile(c.utc), f(c.snr, 1), f(c.snr_dm0, 1), f(c.dm, 0), f(c.width_ms, 2), c.class, c.in_dm_window ? "yes" : ""])));
+        if (a.slow_events && a.slow_events.length) box.append(table(["slow event (Chile)", "S/N", "width s", "excess"],
+          a.slow_events.map((e) => [chile(e.utc), f(e.snr, 1), f(e.width_s, 2), f(e.peak_excess * 100, 1) + " %"])));
+        if (a.goal === "solar") box.append(a.external_events && a.external_events.length
+          ? table(["RSTN station", "begin (Chile)", "end (Chile)", "flux sfu"], a.external_events.map((e) => [e.observatory, chile(e.begin_utc), chile(e.end_utc), e.flux_sfu]))
+          : el("p", { class: "muted", text: `SWPC/RSTN: no 1415 MHz burst listed in the window${a.external_complete ? "" : " (list not final yet)"}.` }));
+      }
       if (a.kind === "LINE_CHECK") box.append(table(["peak %", "at km/s", "noise %", "S/N"], [[f(a.peak_pct), f(a.peak_km_s, 0, true), f(a.noise_pct, 3), f(a.snr, 0)]]));
     }
     const steps = run.steps || [];

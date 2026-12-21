@@ -1,0 +1,25 @@
+{
+  "id": "SUN-BURST",
+  "order": 50,
+  "name": "Sun bursts (validates the transient search, 1 h)",
+  "kind": "TRANSIENT",
+  "question": "Does ALMITA's live pulse search see the Sun's radio bursts that the RSTN stations report at 1415 MHz?",
+  "why": "Before listening for a magnetar, the transient search must prove itself on something that really bursts: the Sun, millions of times brighter than any FRB. The dish tracks the Sun for three 20-minute batches; transient_watch.py searches the raw IQ live (0.2 ms resolution, DM 0-1000) and keeps a 10 ms light curve for bursts that last seconds. Every few minutes a fake dispersed pulse is put into a copy of the live data and must be recovered, or the run says PIPELINE_DEAD. The check is external: NOAA SWPC lists the bursts the RSTN stations see at 1415 MHz (Sagamore Hill and Palehua cover Chile's daytime). Those lists are edited a day later, and 1415 MHz bursts are rare (~10 a month in 2025-26, none 11-21..12-19): a quiet result is expected and is not a failure.",
+  "targets": [
+    {"id": "sun", "sun": true}
+  ],
+  "cycles": 3,
+  "min_altitude_deg": 25,
+  "sun_avoid_deg": 0,
+  "transient": {
+    "goal": "solar",
+    "batch_minutes": 20,
+    "chunk_seconds": 4,
+    "threshold": 8,
+    "dm_max": 1000,
+    "injection_every": 75,
+    "external": "swpc",
+    "coincidence_slack_s": 90
+  },
+  "analysis": {}
+}
