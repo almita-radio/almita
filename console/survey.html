@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ALMITA Survey</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2316245a%22/%3E%3Cpath d=%22M10 22 A26 26 0 0 0 42 54 Z%22 fill=%22%23e9f1fe%22/%3E%3Cpath d=%22M26 38 L38 26%22 stroke=%22%23e9f1fe%22 stroke-width=%223.5%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2239%22 cy=%2225%22 r=%223.6%22 fill=%22%230099df%22/%3E%3Cpath d=%22M24 46 L18 58 M24 46 L32 58 M15 58 H35%22 stroke=%22%23e9f1fe%22 stroke-width=%223.5%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M43 15 A10 10 0 0 1 49 21%22 stroke=%22%230099df%22 stroke-width=%223.5%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M43 7 A17 17 0 0 1 57 21%22 stroke=%22%230099df%22 stroke-width=%223.5%22 stroke-linecap=%22round%22 fill=%22none%22 opacity=%22.6%22/%3E%3C/svg%3E"><link rel="stylesheet" href="styles.css"><script>/* DAY/NIGHT before first paint (common.js U.setTheme); default NIGHT */try{document.documentElement.setAttribute("data-theme",localStorage.getItem("almita-theme")==="day"?"day":"night")}catch(e){document.documentElement.setAttribute("data-theme","night")}</script></head>
+<body>
+  <header id="almita-header"><h1>SURVEY</h1></header>
+  <div id="error-banner" class="banner connection" hidden></div>
+  <main id="app">
+    <p class="exp-intro">A survey is <b>its own thing</b>: one region, one set of settings for every tile, batch after batch until every tile has its passes. The map below shows <b>only this survey's tiles and readings</b> — never a session's data.</p>
+
+    <section class="panel" aria-labelledby="h-pick">
+      <header><h2 id="h-pick">SURVEY</h2><span id="sv-badge" class="badge">—</span></header>
+      <div class="sv-row">
+        <label class="sv-field">Survey <select id="sv-select" aria-label="Choose a survey"></select></label>
+        <button type="button" id="sv-go">START</button>
+        <button type="button" id="sv-stop">STOP</button>
+        <button type="button" id="sv-new">CREATE SURVEY</button>
+        <span id="sv-note" class="muted"></span>
+      </div>
+      <div class="survey-bar" role="progressbar" aria-label="Passes done" aria-valuemin="0" aria-valuemax="100"><div id="sv-fill"></div></div>
+      <p id="sv-progress" class="survey-line"></p>
+      <p id="sv-settings" class="survey-line muted"></p>
+      <p id="sv-pilot" class="survey-line"></p>
+      <p id="sv-confirm" class="sv-confirm" hidden></p>
+    </section>
+
+    <section class="panel" id="sv-create" aria-labelledby="h-create" hidden>
+      <header><h2 id="h-create">CREATE SURVEY</h2></header>
+      <form id="sv-form" class="sv-form" novalidate>
+        <label class="sv-field">ID <input name="survey_id" required pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,47}" placeholder="SURVEY_SIM2"></label>
+        <label class="sv-field sv-wide">Name <input name="name" maxlength="120" placeholder="what it is about"></label>
+        <label class="sv-field">Centre RA (h) <input name="centre_ra_hours" type="number" step="0.01" min="0" max="24" value="0"></label>
+        <label class="sv-field">Centre Dec (°) <input name="centre_dec_deg" type="number" step="0.1" min="-90" max="90" value="-90"></label>
+        <label class="sv-field">Radius (°) <input name="radius_deg" type="number" step="0.5" min="0" max="90" value="22.5"></label>
+        <label class="sv-field">Tile spacing (°) <input name="spacing_deg" type="number" step="0.5" min="1" max="30" value="7.5"></label>
+        <label class="sv-field">Passes per tile <input name="passes" type="number" step="1" min="1" max="50" value="2"></label>
+        <label class="sv-field">Tiles per batch <input name="batch_points" type="number" step="1" min="1" max="30" value="6"></label>
+        <label class="sv-field">Capture per point (s) <input name="capture_seconds" type="number" step="1" min="4" max="1800" value="120"></label>
+        <label class="sv-field">Lowest altitude (°) <input name="min_altitude_deg" type="number" step="1" min="5" max="80" value="25"></label>
+        <label class="sv-field">Tuning per tile <select name="frequency_switching_center">
+          <option value="hi4pi" selected>HI4PI / GASS suggestion (per tile)</option>
+          <option value="0">fixed at 0 km/s (same for all)</option>
+          <option value="auto">rotation model (per tile)</option></select></label>
+        <label class="sv-field">Switch offset <select name="frequency_switching_offset_hz">
+          <option value="600000" selected>600 kHz (±84 km/s)</option>
+          <option value="300000">300 kHz (±148 km/s)</option></select></label>
+        <label class="sv-check"><input type="checkbox" name="allow_simulator"> Simulator survey (runs only with the header on SIM)</label>
+        <label class="sv-check"><input type="checkbox" name="keep_iq"> Keep the raw IQ (default: only the spectra stay)</label>
+        <div class="sv-row"><button type="submit">CREATE</button><button type="button" id="sv-cancel">CANCEL</button><span id="sv-form-note" class="muted"></span></div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="h-map">
+      <header><h2 id="h-map">THIS SURVEY'S SKY <span class="muted">(galactic · HI4PI faint behind as reference only)</span></h2><span id="map-badge" class="badge">—</span></header>
+      <div class="sky-wrap"><canvas id="sv-canvas" width="1600" height="800" role="img" aria-label="Survey tiles on the sky"></canvas></div>
+      <p id="sv-hover" class="survey-line muted">Hover a tile.</p>
+      <p class="survey-line muted"><span class="sv-key sv-key-owed"></span> owed · <span class="sv-key sv-key-part"></span> some passes · <span class="sv-key sv-key-done"></span> complete (brightness = this survey's line area) · <span class="sv-key sv-key-sun"></span> behind the Sun now</p>
+    </section>
+  </main>
+  <script src="common.js"></script>
+  <script src="survey.js"></script>
+</body></html>

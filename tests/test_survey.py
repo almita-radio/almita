@@ -157,3 +157,28 @@ def test_target_survey_puts_the_first_target_as_the_check_tile():
         survey.new_survey("T", "t", targets=[{"l": 0, "b": 0}, {"id": "C", "l": 5, "b": 0}])
     with pytest.raises(survey.SurveyError):
         survey.new_survey("T", "t", targets=[{"l": 0, "b": 95}])
+
+
+def test_web_create_and_select_never_overwrite(tmp_path, monkeypatch):
+    """SURVEY page (operator 2026-12-22): CREATE makes a new survey with hi4pi tuning and 120 s, never overwrites;
+    SELECT activates it; the snapshot of a chosen survey carries only its own tiles."""
+    monkeypatch.setattr(survey, "service_state", lambda: {"active": False, "state": "inactive"})
+    body = {"survey_id": "WEB1", "name": "web", "params": {"centre_dec_deg": -90.0, "radius_deg": 10.0, "spacing_deg": 7.5,
+                                                          "passes": 1, "allow_simulator": True}}
+    d = survey.web_create(body, base=tmp_path)
+    assert d["survey_id"] == "WEB1" and d["tiles"] > 0
+    st = survey.load("WEB1", tmp_path)
+    assert st["definition"]["capture_seconds"] == 120.0 and st["definition"]["frequency_switching_center"] == "hi4pi"
+    with pytest.raises(survey.SurveyError):
+        survey.web_create(body, base=tmp_path)
+    with pytest.raises(survey.SurveyError):
+        survey.web_create({"survey_id": "WEB2", "params": {"nope": 1}}, base=tmp_path)
+    with pytest.raises(ValueError):
+        survey.web_create({"survey_id": "WEB3", "params": {"frequency_switching_center": "maybe"}}, base=tmp_path)
+    assert survey.web_select("WEB1", base=tmp_path) == {"active_id": "WEB1"}
+    snap = survey.status_snapshot(base=tmp_path, survey_id="WEB1")
+    assert snap["is_active"] and len(snap["tiles"]) == d["tiles"] and snap["definition"]["frequency_switching_center"] == "hi4pi"
+    monkeypatch.setattr(survey, "service_state", lambda: {"active": True, "state": "active"})
+    survey.web_create({**body, "survey_id": "WEB4"}, base=tmp_path)
+    with pytest.raises(RuntimeError):
+        survey.web_select("WEB4", base=tmp_path)

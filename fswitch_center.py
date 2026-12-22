@@ -156,9 +156,12 @@ def parse_centre(value: Any) -> Optional[Any]:
         return None
     if isinstance(value, str) and value.strip().lower() == "auto":
         return "auto"
+    if isinstance(value, str) and value.strip().lower() == "hi4pi":
+        return "hi4pi"      # operator 2026-12-22 (SURVEY): per point, the window OBSERVE's suggestion picks (fswitch_suggest)
     v = float(value)
     if not math.isfinite(v) or abs(v) > 600.0:
-        raise ValueError(f"frequency-switching centre velocity {value!r}: must be 'auto' or a number within +/-600 km/s")
+        raise ValueError(f"frequency-switching centre velocity {value!r}: must be 'auto', 'hi4pi' or a number within "
+                         "+/-600 km/s")
     return v
 
 
@@ -198,6 +201,23 @@ def plan_point(centre: Any, ra_hours: float, dec_deg: float, when_utc, observer:
         window = model_line_window_lsrk(l, b, beam_fwhm_deg)
         c_lsrk = choose_centre_lsrk(window, l, half_km_s=half)
         line_source = "flat-rotation-curve model through the beam (fswitch_center.model_line_window_lsrk)"
+    elif mode == "hi4pi":
+        # The same choice as OBSERVE's window suggestion for this direction, at THIS switch offset (a survey keeps one
+        # offset for every tile): GASS - the southern half of HI4PI - where it covers the beam, the rotation model
+        # elsewhere. The expected line extent becomes the line window, kept inside the folded window.
+        import fswitch_suggest
+        s = fswitch_suggest.suggest(ra_hours, dec_deg, beam_fwhm_deg)
+        alt = min(s["alternatives"], key=lambda a: abs(float(a["offset_hz"]) - offset))
+        c_lsrk = float(alt["centre_km_s"])
+        w = half - 4.0
+        ext = s.get("target_extent_lsrk_km_s")
+        if ext and all(math.isfinite(float(x)) for x in ext):
+            window = (max(float(ext[0]), c_lsrk - w), min(float(ext[1]), c_lsrk + w))
+            if window[0] >= window[1]:
+                window = (c_lsrk - w, c_lsrk + w)
+        else:
+            window = (c_lsrk - w, c_lsrk + w)
+        line_source = f"{s['source_label']} through the beam (fswitch_suggest, {s['source']})"
     else:
         c_lsrk = float(mode)
         # BL-100's own assumption (+/-80 km/s), never wider than the folded window minus 4 km/s
@@ -216,7 +236,7 @@ def plan_point(centre: Any, ra_hours: float, dec_deg: float, when_utc, observer:
     return {
         "centre_frequency_hz": f_c,
         "attrs": {
-            "fswitch_centre_mode": "auto" if mode == "auto" else "fixed",
+            "fswitch_centre_mode": mode if mode in ("auto", "hi4pi") else "fixed",
             "fswitch_centre_lsrk_km_s": round(c_lsrk, 3),
             "fswitch_centre_topo_km_s": round(v_topo_centre, 3),
             "fswitch_lsrk_shift_km_s": round(shift, 3),

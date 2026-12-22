@@ -49,7 +49,7 @@
       : "no batch yet";
     $("survey-start").disabled = busy || !!running || stopping || p.complete;
     $("survey-stop").disabled = busy || !running || stopping;
-    window.AlmitaSurvey = { tiles: d.tiles, passes: def.passes, spacing: def.spacing_deg, name: d.name };
+    window.AlmitaSurvey = { tiles: d.tiles, passes: def.passes, spacing: def.spacing_deg, name: d.name, sim: !!def.allow_simulator };
     window.dispatchEvent(new Event("almita-survey"));
   }
 

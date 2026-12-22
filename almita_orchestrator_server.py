@@ -112,6 +112,8 @@ STATIC_FILES = {
     "/survey_panel.js": "survey_panel.js",               # STATUS SURVEY panel + its rings on the sky map (2026-11-19)
     "/experiment.html": "experiment.html",               # EXPERIMENT: ready-made recipes + verdicts (operator 2026-11-21)
     "/experiment.js": "experiment.js",
+    "/survey.html": "survey.html",                       # SURVEY: create / choose / start a survey, its own map (2026-12-22)
+    "/survey.js": "survey.js",
 }
 # BL-094 presentation mode: /present/<page>.html (and /present/ for MONITOR) is the SAME page, marked <html data-present>
 # so styles.css zooms it for a projector; a <base href="/"> keeps its relative assets and API calls where they are.
@@ -448,7 +450,12 @@ class ObserveHandler(almita_console_server.ConsoleHandler):
             if path == "/api/survey/state":
                 # SURVEY (operator 2026-11-19): the active survey, its tiles and passes, the pilot and its unit
                 import survey
-                return _json_response(self, 200, {"ok": True, "data": survey.status_snapshot()})
+                # SURVEY page (2026-12-22): ?id=<survey> shows that survey; without it, the active one
+                sid = (parse_qs(urlsplit(self.path).query).get("id") or [None])[0]
+                try:
+                    return _json_response(self, 200, {"ok": True, "data": survey.status_snapshot(survey_id=sid or None)})
+                except survey.SurveyError as exc:
+                    return _error_response(self, 400, str(exc))
             if path == "/api/experiment/state":
                 # EXPERIMENT (operator 2026-11-21): the recipes and when each can run, the runner, the runs and verdicts
                 import experiment
@@ -718,6 +725,18 @@ class ObserveHandler(almita_console_server.ConsoleHandler):
                         data = experiment.stop_runner()
                     return _json_response(self, 200, {"ok": True, "data": data})
                 except (RuntimeError, experiment.RecipeError, OSError) as exc:
+                    return _error_response(self, 409, str(exc))
+            if path in ("/api/survey/create", "/api/survey/select"):
+                # SURVEY page (operator 2026-12-22): CREATE never overwrites; SELECT = make it the active survey
+                body = _read_json_body(self)
+                import survey
+                _log("WARNING", f"req={self._request_id} SURVEY {path.rsplit('/', 1)[-1].upper()} {body.get('survey_id')!r}")
+                try:
+                    data = survey.web_create(body) if path.endswith("create") else survey.web_select(str(body.get("survey_id") or ""))
+                    return _json_response(self, 200, {"ok": True, "data": data})
+                except (survey.SurveyError, ValueError, TypeError) as exc:
+                    return _error_response(self, 400, str(exc))
+                except RuntimeError as exc:
                     return _error_response(self, 409, str(exc))
             if path in ("/api/survey/start", "/api/survey/stop"):
                 if _read_json_body(self).get("confirm") is not True:
