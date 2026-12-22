@@ -137,7 +137,7 @@ def new_survey(survey_id: str, name: str, **params: Any) -> Dict[str, Any]:
     unknown = set(params) - set(DEFAULTS)
     if unknown:
         raise SurveyError(f"unknown survey parameter(s): {sorted(unknown)}")
-    checks = [("radius_deg", 0.0, 90.0), ("spacing_deg", 1.0, 30.0), ("passes", 1, 50), ("min_altitude_deg", 5.0, 80.0),
+    checks = [("radius_deg", 0.0, 180.0), ("spacing_deg", 1.0, 30.0), ("passes", 1, 50), ("min_altitude_deg", 5.0, 80.0),
               ("sun_avoid_deg", 0.0, 120.0), ("batch_points", 1, 30), ("capture_seconds", 4.0, 1800.0),
               ("settle_seconds", 0.0, 60.0), ("centre_ra_hours", 0.0, 24.0), ("centre_dec_deg", -90.0, 90.0)]
     for key in ("check_centre_every_batch", "allow_simulator", "frequency_switching", "keep_iq"):
@@ -498,13 +498,44 @@ WEB_CREATE_KEYS = ("centre_ra_hours", "centre_dec_deg", "radius_deg", "spacing_d
                    "frequency_switching_center", "frequency_switching_offset_hz")
 
 
+# operator 2026-12-22: "el survey es para todo el cielo po, pa' qué tanto parámetro, pa' eso hago una sesión". A survey
+# made from the SURVEY page is ALWAYS this recipe - the whole sky the site can reach - so every survey is uniform and
+# comparable; only its id, name, simulator flag and IQ choice are the operator's.
+WHOLE_SKY = {"centre_ra_hours": 0.0, "centre_dec_deg": -90.0, "spacing_deg": 7.5, "passes": 1, "min_altitude_deg": 25.0,
+             "sun_avoid_deg": 35.0, "batch_points": 6, "capture_seconds": 120.0, "settle_seconds": 2.0,
+             "frequency_switching": True, "frequency_switching_center": "hi4pi", "frequency_switching_offset_hz": None}
+
+
+def whole_sky_radius_deg(site_lat_deg: float, min_altitude_deg: float) -> float:
+    """Rings around the south celestial pole out to the highest Dec that culminates above min_altitude at the site."""
+    return round(min(180.0, site_lat_deg + 180.0 - min_altitude_deg), 3)
+
+
+def whole_sky_recipe(min_altitude_deg: Optional[float] = None, observer_config_path: str = "observer_config.json") -> Dict[str, Any]:
+    """The one recipe; only the lowest altitude is the operator's (operator 2026-12-22: "eso sí es importante") - it
+    sets how far north the survey reaches."""
+    cfg = json.loads((Path(__file__).resolve().parent / observer_config_path).read_text(encoding="utf-8"))["observer"]
+    lat = float(cfg["latitude_deg"])
+    alt = WHOLE_SKY["min_altitude_deg"] if min_altitude_deg is None else float(min_altitude_deg)
+    if not (math.isfinite(alt) and 5.0 <= alt <= 80.0):
+        raise SurveyError("min_altitude_deg: must be a number in [5, 80]")
+    radius = whole_sky_radius_deg(lat, alt)
+    return {**WHOLE_SKY, "min_altitude_deg": alt, "radius_deg": radius, "site": cfg.get("name"), "site_lat_deg": lat,
+            "dec_max_deg": round(-90.0 + radius, 2)}
+
+
 def web_create(body: Dict[str, Any], base: Path = SURVEYS_DIR) -> Dict[str, Any]:
     sid = str(body.get("survey_id") or "").strip()
     name = str(body.get("name") or "").strip()[:120] or sid
-    unknown = set(body.get("params") or {}) - set(WEB_CREATE_KEYS)
+    params = body.get("params") or {}
+    unknown = set(params) - set(WEB_CREATE_KEYS)
     if unknown:
         raise SurveyError(f"unknown survey parameter(s): {sorted(unknown)}")
-    st = new_survey(sid, name, **(body.get("params") or {}))
+    if body.get("whole_sky"):
+        r = whole_sky_recipe(params.get("min_altitude_deg"))
+        params = {**{k: v for k, v in r.items() if k in DEFAULTS},
+                  "allow_simulator": bool(params.get("allow_simulator", False)), "keep_iq": bool(params.get("keep_iq", False))}
+    st = new_survey(sid, name, **params)
     if (survey_dir(sid, base) / "survey.json").exists():
         raise SurveyError(f"survey {sid} already exists - choose another id (nothing was overwritten)")
     if not st["tiles"]:

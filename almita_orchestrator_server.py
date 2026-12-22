@@ -447,6 +447,9 @@ class ObserveHandler(almita_console_server.ConsoleHandler):
             if path == "/api/transit/state":
                 import transit_logger
                 return _json_response(self, 200, {"ok": True, "data": transit_logger.service_state()})
+            if path == "/api/survey/recipe":
+                import survey
+                return _json_response(self, 200, {"ok": True, "data": survey.whole_sky_recipe()})
             if path == "/api/survey/state":
                 # SURVEY (operator 2026-11-19): the active survey, its tiles and passes, the pilot and its unit
                 import survey

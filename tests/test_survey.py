@@ -182,3 +182,22 @@ def test_web_create_and_select_never_overwrite(tmp_path, monkeypatch):
     survey.web_create({**body, "survey_id": "WEB4"}, base=tmp_path)
     with pytest.raises(RuntimeError):
         survey.web_select("WEB4", base=tmp_path)
+
+
+def test_web_create_whole_sky_is_one_fixed_recipe(tmp_path, monkeypatch):
+    """Operator 2026-12-22: a survey is the whole sky the site reaches, one recipe - the page only names it."""
+    body = {"survey_id": "ALL", "name": "all", "whole_sky": True,
+            "params": {"allow_simulator": True, "radius_deg": 5.0}}
+    d = survey.web_create(body, base=tmp_path)
+    st = survey.load("ALL", tmp_path)["definition"]
+    assert st["radius_deg"] == survey.whole_sky_radius_deg(-33.4489, 25.0) and st["radius_deg"] > 120
+    assert st["capture_seconds"] == 120.0 and st["frequency_switching_center"] == "hi4pi" and st["allow_simulator"] is True
+    assert d["tiles"] > 500
+
+
+def test_whole_sky_min_altitude_is_the_operators_and_sets_the_north_limit(tmp_path):
+    survey.web_create({"survey_id": "LOW", "whole_sky": True, "params": {"min_altitude_deg": 20}}, base=tmp_path)
+    d = survey.load("LOW", tmp_path)["definition"]
+    assert d["min_altitude_deg"] == 20.0 and d["radius_deg"] == survey.whole_sky_radius_deg(-33.4489, 20.0)
+    with pytest.raises(survey.SurveyError):
+        survey.web_create({"survey_id": "BAD", "whole_sky": True, "params": {"min_altitude_deg": 2}}, base=tmp_path)

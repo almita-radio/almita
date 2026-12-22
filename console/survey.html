@@ -27,25 +27,11 @@
     <section class="panel" id="sv-create" aria-labelledby="h-create" hidden>
       <header><h2 id="h-create">CREATE SURVEY</h2></header>
       <form id="sv-form" class="sv-form" novalidate>
-        <label class="sv-field">ID <input name="survey_id" required pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,47}" placeholder="SURVEY_SIM2"></label>
+        <p id="sv-recipe" class="survey-line sv-check">Every survey is the same recipe: the whole sky this site can reach.</p>
+        <label class="sv-field">ID <input name="survey_id" required pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,47}" placeholder="SURVEY_SIM"></label>
         <label class="sv-field sv-wide">Name <input name="name" maxlength="120" placeholder="what it is about"></label>
-        <label class="sv-field">Centre RA (h) <input name="centre_ra_hours" type="number" step="0.01" min="0" max="24" value="0"></label>
-        <label class="sv-field">Centre Dec (°) <input name="centre_dec_deg" type="number" step="0.1" min="-90" max="90" value="-90"></label>
-        <label class="sv-field">Radius (°) <input name="radius_deg" type="number" step="0.5" min="0" max="90" value="22.5"></label>
-        <label class="sv-field">Tile spacing (°) <input name="spacing_deg" type="number" step="0.5" min="1" max="30" value="7.5"></label>
-        <label class="sv-field">Passes per tile <input name="passes" type="number" step="1" min="1" max="50" value="2"></label>
-        <label class="sv-field">Tiles per batch <input name="batch_points" type="number" step="1" min="1" max="30" value="6"></label>
-        <label class="sv-field">Capture per point (s) <input name="capture_seconds" type="number" step="1" min="4" max="1800" value="120"></label>
         <label class="sv-field">Lowest altitude (°) <input name="min_altitude_deg" type="number" step="1" min="5" max="80" value="25"></label>
-        <label class="sv-field">Tuning per tile <select name="frequency_switching_center">
-          <option value="hi4pi" selected>HI4PI / GASS suggestion (per tile)</option>
-          <option value="0">fixed at 0 km/s (same for all)</option>
-          <option value="auto">rotation model (per tile)</option></select></label>
-        <label class="sv-field">Switch offset <select name="frequency_switching_offset_hz">
-          <option value="600000" selected>600 kHz (±84 km/s)</option>
-          <option value="300000">300 kHz (±148 km/s)</option></select></label>
         <label class="sv-check"><input type="checkbox" name="allow_simulator"> Simulator survey (runs only with the header on SIM)</label>
-        <label class="sv-check"><input type="checkbox" name="keep_iq"> Keep the raw IQ (default: only the spectra stay)</label>
         <div class="sv-row"><button type="submit">CREATE</button><button type="button" id="sv-cancel">CANCEL</button><span id="sv-form-note" class="muted"></span></div>
       </form>
     </section>
@@ -53,8 +39,9 @@
     <section class="panel" aria-labelledby="h-map">
       <header><h2 id="h-map">THIS SURVEY'S SKY <span class="muted">(galactic · HI4PI faint behind as reference only)</span></h2><span id="map-badge" class="badge">—</span></header>
       <div class="sky-wrap"><canvas id="sv-canvas" width="1600" height="800" role="img" aria-label="Survey tiles on the sky"></canvas></div>
+      <p id="sv-work" class="survey-line"></p>
       <p id="sv-hover" class="survey-line muted">Hover a tile.</p>
-      <p class="survey-line muted"><span class="sv-key sv-key-owed"></span> owed · <span class="sv-key sv-key-part"></span> some passes · <span class="sv-key sv-key-done"></span> complete (brightness = this survey's line area) · <span class="sv-key sv-key-sun"></span> behind the Sun now</p>
+      <p class="survey-line muted"><span class="sv-key sv-key-owed"></span> owed · <span class="sv-key sv-key-part"></span> some passes · <span class="sv-key sv-key-done"></span> complete (brightness = this survey's line area) · <span class="sv-key sv-key-sun"></span> behind the Sun now · <span class="sv-key sv-key-now"></span> being captured · <span class="sv-key sv-key-batch"></span> in this batch</p>
     </section>
   </main>
   <script src="common.js"></script>

@@ -14,6 +14,9 @@
   const canvas = $("sv-canvas"), ctx = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height, R2 = Math.SQRT2, RAD = Math.PI / 180;
   let S = null, chosen = null, busy = false, ghost = null, hovered = null, polys = [];
+  // the batch in progress (operator 2026-12-22: "me muestra la baldosa que está trabajando?"): its points come from the
+  // batch's own capture plan (/api/sessions/points of last_batch.campaign_id), matched to this survey's tiles
+  let work = { ids: new Set(), now: null, done: new Set(), label: "" };
   try { chosen = localStorage.getItem("almita-survey-chosen"); } catch (e) { /* private window */ }
 
   // ------------------------------------------------------------------ projection (galactic Mollweide, l to the LEFT)
@@ -87,6 +90,12 @@
       } else if (t.behind_sun) { ctx.strokeStyle = "rgba(255,120,100,.55)"; ctx.setLineDash([4, 4]); }
       else { ctx.strokeStyle = "rgba(255,200,120,.75)"; ctx.setLineDash([]); }
       ctx.lineWidth = hovered === t ? 3.5 : 1.6; ctx.stroke(); ctx.setLineDash([]);
+      if (work.ids.has(t.id)) {
+        ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+        if (work.now === t.id) { ctx.fillStyle = "rgba(127,216,255,.35)"; ctx.fill(); ctx.strokeStyle = "#7fd8ff"; ctx.lineWidth = 4; }
+        else { ctx.strokeStyle = work.done.has(t.id) ? "rgba(127,216,255,.9)" : "rgba(127,216,255,.6)"; ctx.lineWidth = 2.2; ctx.setLineDash(work.done.has(t.id) ? [] : [6, 4]); }
+        ctx.stroke(); ctx.setLineDash([]);
+      }
     }
   }
 
@@ -155,10 +164,42 @@
     draw();
   }
 
+  const DONE = new Set(["success", "failed"]);
+  async function loadWork(d) {
+    const lb = d && d.last_batch, pil = (d && d.pilot) || {};
+    const live = d && d.is_active && d.service && d.service.active && lb && lb.campaign_id && /CAPTURING|REDUCING|PLANNING/.test(pil.state || "");
+    if (!live) { if (work.ids.size) { work = { ids: new Set(), now: null, done: new Set(), label: "" }; draw(); } $("sv-work").textContent = ""; return; }
+    const r = await U.api(`/api/sessions/points?id=${encodeURIComponent(lb.campaign_id)}`, { timeoutMs: 20000 });
+    if (!r || !r.ok || !r.data || !r.data.ok) return;
+    const pts = (r.data.data.points || []).slice().sort((a, b) => Number(a.scan_order) - Number(b.scan_order));
+    const near = (ra, dec) => {                       // the survey tile this planned point belongs to
+      let best = null, bd = 1e9;
+      for (const t of S.tiles) {
+        const dra = ((ra - t.ra_hours) * 15 + 540) % 360 - 180, ddec = dec - t.dec_deg;
+        const dd = Math.pow(dra * Math.cos(dec * RAD), 2) + ddec * ddec;
+        if (dd < bd) { bd = dd; best = t; }
+      }
+      return best && bd < Math.pow(S.definition.spacing_deg * 0.75, 2) ? best.id : null;
+    };
+    const ids = new Set(), done = new Set();
+    let now = null, nDone = 0;
+    for (const p of pts) {
+      const id = near(Number(p.ra), Number(p.dec));
+      if (!id) continue;
+      ids.add(id);
+      if (DONE.has(p.capture_status)) { done.add(id); nDone++; }
+      else if (!now && pil.state === "CAPTURING") now = id;
+    }
+    work = { ids, now, done };
+    $("sv-work").textContent = `batch ${lb.batch_id} · ${pil.state} · ${nDone}/${pts.length} points captured`
+      + (now ? ` · now: ${now}` : pil.state === "REDUCING" ? " · reducing the batch" : "");
+    draw();
+  }
+
   async function load() {
     const q = chosen ? `?id=${encodeURIComponent(chosen)}` : "";
     const r = await U.api("/api/survey/state" + q, { timeoutMs: 20000 });
-    if (r && r.ok && r.data && r.data.ok) { $("error-banner").hidden = true; render(r.data.data); }
+    if (r && r.ok && r.data && r.data.ok) { $("error-banner").hidden = true; render(r.data.data); loadWork(r.data.data); }
     else if (chosen) { chosen = null; try { localStorage.removeItem("almita-survey-chosen"); } catch (e) { /* */ } load(); }
   }
   $("sv-select").addEventListener("change", () => {
@@ -202,18 +243,11 @@
   $("sv-cancel").addEventListener("click", () => { $("sv-create").hidden = true; });
   $("sv-form").addEventListener("submit", async (ev) => {
     ev.preventDefault();
-    const f = ev.target.elements, num = (n) => Number(f[n].value);
-    const centre = f.frequency_switching_center.value;
-    const params = {
-      centre_ra_hours: num("centre_ra_hours"), centre_dec_deg: num("centre_dec_deg"), radius_deg: num("radius_deg"),
-      spacing_deg: num("spacing_deg"), passes: num("passes"), batch_points: num("batch_points"),
-      capture_seconds: num("capture_seconds"), min_altitude_deg: num("min_altitude_deg"),
-      frequency_switching_center: centre === "hi4pi" || centre === "auto" ? centre : Number(centre),
-      frequency_switching_offset_hz: num("frequency_switching_offset_hz"),
-      allow_simulator: f.allow_simulator.checked, keep_iq: f.keep_iq.checked,
-    };
+    const f = ev.target.elements;
     $("sv-form-note").textContent = "creating…";
-    const r = await U.api("/api/survey/create", { method: "POST", body: { survey_id: f.survey_id.value.trim(), name: f.name.value.trim(), params }, timeoutMs: 60000 });
+    const r = await U.api("/api/survey/create", { method: "POST", timeoutMs: 60000, body: {
+      survey_id: f.survey_id.value.trim(), name: f.name.value.trim(), whole_sky: true,
+      params: { allow_simulator: f.allow_simulator.checked, min_altitude_deg: Number(f.min_altitude_deg.value) } } });
     if (!r.ok) { $("sv-form-note").textContent = `not created: ${U.errorText(r.error)}`; return; }
     const d = r.data.data;
     $("sv-form-note").textContent = `created ${d.survey_id}: ${d.tiles} tiles, ${d.passes_total} passes`;
@@ -222,10 +256,27 @@
     $("sv-create").hidden = true;
     load();
   });
+  // the one recipe, spelled out under the form (whole_sky_recipe on the server); the lowest altitude is the operator's
+  let recipe = null;
+  function recipeText() {
+    if (!recipe) return;
+    const alt = Number($("sv-form").elements.min_altitude_deg.value);
+    const ok = isFinite(alt) && alt >= 5 && alt <= 80;
+    const decMax = ok ? Math.min(90, recipe.site_lat_deg + 90 - alt) : NaN;
+    $("sv-recipe").textContent = !ok ? "Lowest altitude: a number between 5° and 80°."
+      : `Every survey is the same recipe: the whole sky ${recipe.site || "this site"} can reach above ${alt}° (Dec −90° to ${decMax > 0 ? "+" : ""}${decMax.toFixed(1)}°) · `
+      + `tiles every ${recipe.spacing_deg}° · ${recipe.passes} pass · ${recipe.capture_seconds} s per point · frequency switching tuned per tile from HI4PI/GASS · `
+      + `${recipe.batch_points} tiles per batch · away from the Sun (${recipe.sun_avoid_deg}°) · spectra only.`
+      + (ok && alt < 20 ? " Below 20° the beam takes in ground and city." : "");
+  }
+  $("sv-form").elements.min_altitude_deg.addEventListener("input", recipeText);
+  U.api("/api/survey/recipe", { timeoutMs: 20000 }).then((r) => {
+    if (r && r.ok && r.data && r.data.ok) { recipe = r.data.data; recipeText(); }
+  });
 
   const im = new Image();
   im.onload = () => { ghost = im; draw(); };
   im.src = "/api/status/sky-ghost.png?kind=full";
   load();
-  setInterval(() => { if (!busy) load(); }, 20000);
+  setInterval(() => { if (!busy) load(); }, 10000);
 })();
