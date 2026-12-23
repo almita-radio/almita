@@ -440,6 +440,7 @@ html[data-present]{zoom:1.5}
 .sv-key-owed{border:2px solid rgba(255,200,120,.75)}
 .sv-key-part{background:rgba(70,120,200,.6);border:2px solid rgba(120,235,150,.6)}
 .sv-key-done{background:rgba(200,225,255,.9);border:2px solid rgba(120,235,150,.95)}
-.sv-key-sun{border:2px dashed rgba(255,120,100,.55)}
-.sv-key-now{background:rgba(127,216,255,.35);border:2px solid #7fd8ff}
-.sv-key-batch{border:2px dashed rgba(127,216,255,.6)}
+.sv-key-sun{border:2px dashed rgba(170,170,185,.6)}
+.sv-key-now{background:rgba(255,60,60,.75);border:2px solid #ff3c3c}
+.sv-key-shot{background:rgba(255,60,60,.35);border:2px solid rgba(255,60,60,.9)}
+.sv-key-batch{border:2px dashed rgba(255,60,60,.8)}

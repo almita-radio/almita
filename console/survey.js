@@ -87,13 +87,15 @@
         const c = [Math.round(40 + 190 * r), Math.round(90 + 150 * r), Math.round(170 + 85 * r)];
         ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${(0.35 + 0.6 * f).toFixed(2)})`; ctx.fill();
         ctx.strokeStyle = f >= 1 ? "rgba(120,235,150,.95)" : "rgba(120,235,150,.6)"; ctx.setLineDash([]);
-      } else if (t.behind_sun) { ctx.strokeStyle = "rgba(255,120,100,.55)"; ctx.setLineDash([4, 4]); }
+      } else if (t.behind_sun) { ctx.strokeStyle = "rgba(170,170,185,.6)"; ctx.setLineDash([4, 4]); }
       else { ctx.strokeStyle = "rgba(255,200,120,.75)"; ctx.setLineDash([]); }
       ctx.lineWidth = hovered === t ? 3.5 : 1.6; ctx.stroke(); ctx.setLineDash([]);
       if (work.ids.has(t.id)) {
         ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
-        if (work.now === t.id) { ctx.fillStyle = "rgba(127,216,255,.35)"; ctx.fill(); ctx.strokeStyle = "#7fd8ff"; ctx.lineWidth = 4; }
-        else { ctx.strokeStyle = work.done.has(t.id) ? "rgba(127,216,255,.9)" : "rgba(127,216,255,.6)"; ctx.lineWidth = 2.2; ctx.setLineDash(work.done.has(t.id) ? [] : [6, 4]); }
+        // red = this batch: filled while being captured, half-filled once captured (until REDUCE credits it), dashed while waiting
+        if (work.now === t.id) { ctx.fillStyle = "rgba(255,60,60,.75)"; ctx.fill(); ctx.strokeStyle = "#ff3c3c"; ctx.lineWidth = 4; }
+        else if (work.done.has(t.id)) { ctx.fillStyle = "rgba(255,60,60,.35)"; ctx.fill(); ctx.strokeStyle = "rgba(255,60,60,.9)"; ctx.lineWidth = 2.2; }
+        else { ctx.strokeStyle = "rgba(255,60,60,.8)"; ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]); }
         ctx.stroke(); ctx.setLineDash([]);
       }
     }
