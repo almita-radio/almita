@@ -13,7 +13,10 @@
 
   const canvas = $("sv-canvas"), ctx = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height, R2 = Math.SQRT2, RAD = Math.PI / 180;
-  let S = null, chosen = null, busy = false, ghost = null, hovered = null, polys = [];
+  let S = null, chosen = null, busy = false, hovered = null, polys = [];
+  const ghosts = {};                                // HI4PI reference images: full resolution and smoothed to ALMITA's 20 deg beam
+  let bg = "full", showTiles = true, logScale = false;
+  let RD = null, rdAt = 0, rdFor = null;           // /api/survey/readings: each tile's area in its own tuned window + the reference               // view buttons: compare the survey with the sky it should resemble
   // the batch in progress (operator 2026-12-22: "me muestra la baldosa que está trabajando?"): its points come from the
   // batch's own capture plan (/api/sessions/points of last_batch.campaign_id), matched to this survey's tiles
   let work = { ids: new Set(), now: null, done: new Set(), label: "" };
@@ -40,9 +43,11 @@
     return [((Math.atan2(gy, gx) / RAD) + 360) % 360, Math.asin(Math.max(-1, Math.min(1, gz))) / RAD];
   }
   // one tile = the square of side "spacing" around its centre, built in RA/Dec (how the survey laid it out)
+  let ringN = {};                                   // tiles per Dec ring: a tile spans its ring's whole RA slot (360/n)
   function tilePoly(t, spacing) {
     const h = spacing / 2, ra0 = t.ra_hours * 15, dec0 = t.dec_deg, pts = [];
-    const cosd = Math.max(0.15, Math.cos(dec0 * RAD));
+    const n = ringN[dec0] || 0;
+    const cosd = n > 1 ? spacing / (360 / n) : Math.max(0.15, Math.cos(dec0 * RAD));   // dx / cosd = the slot's RA half-width
     const edge = [];
     for (let i = 0; i <= 6; i++) edge.push([-h + 2 * h * i / 6, -h]);
     for (let i = 1; i <= 6; i++) edge.push([h, -h + 2 * h * i / 6]);
@@ -60,7 +65,8 @@
   function draw() {
     ctx.clearRect(0, 0, W, H);
     ctx.save(); ctx.beginPath(); ctx.ellipse(W / 2, H / 2, W / 2 - 1, H / 2 - 1, 0, 0, 2 * Math.PI); ctx.fillStyle = "#05070a"; ctx.fill(); ctx.clip();
-    if (ghost) { ctx.filter = "grayscale(100%) brightness(55%) contrast(115%)"; ctx.drawImage(ghost, 0, 0, W, H); ctx.filter = "none"; }
+    const g = ghosts[bg];                            // in colour when the tiles are off, dimmed grey under them
+    if (g) { ctx.filter = showTiles ? "grayscale(100%) brightness(55%) contrast(115%)" : "none"; ctx.drawImage(g, 0, 0, W, H); ctx.filter = "none"; }
     ctx.restore();
     ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.08)"; ctx.lineWidth = 1.2;
     for (let l = -180; l <= 180; l += 30) { ctx.beginPath(); for (let b = -90; b <= 90; b += 2) { const [x, y] = project(Math.max(-179.999, Math.min(179.999, l)), b); b === -90 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); }
@@ -71,9 +77,12 @@
     { const [l, b] = eqToGal(0, -90), [x, y] = project(l, b); ctx.fillStyle = "rgba(127,216,255,.9)"; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); ctx.fillText("S celestial pole", x, y + 26); }
     ctx.restore();
     polys = [];
-    if (!S || !S.tiles) return;
+    const refMode = bg === "ref";                    // tiles coloured by GASS/HI4PI through the same beam and window
+    if (!S || !S.tiles || (!showTiles && !refMode)) return;
     const passes = Math.max(1, S.definition.passes), spacing = S.definition.spacing_deg;
-    const vals = S.tiles.map((t) => t.reading_mean).filter((v) => typeof v === "number" && isFinite(v));
+    ringN = {}; for (const t of S.tiles) ringN[t.dec_deg] = (ringN[t.dec_deg] || 0) + 1;
+    const val = (t) => { const x = RD && RD.tiles[t.id]; return x ? (refMode ? x.reference : x.reading) : (refMode ? null : t.reading_mean); };
+    const vals = S.tiles.map(val).filter((v) => typeof v === "number" && isFinite(v));
     const vmax = vals.length ? Math.max(...vals.map((v) => Math.max(v, 0))) : 0;
     for (const t of S.tiles) {
       const p = tilePoly(t, spacing);
@@ -82,7 +91,11 @@
       const f = Math.min(1, t.passes_done / passes);
       ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
       if (f > 0) {
-        const r = vmax > 0 && typeof t.reading_mean === "number" ? Math.max(0, t.reading_mean) / vmax : 0;
+        const tv = val(t);
+        // LIN: share of the brightest tile. LOG: two decades below it to it - the faint sky (the Magellanic Clouds in
+        // a 20 deg beam are ~3 % of the plane) becomes visible, as on the HI4PI image's log scale
+        const r = !(vmax > 0 && typeof tv === "number") ? 0
+          : logScale ? Math.max(0, Math.min(1, (Math.log10(Math.max(tv, vmax / 100)) - Math.log10(vmax / 100)) / 2)) : Math.max(0, tv) / vmax;
         // the survey's own line area, on the same cool ramp as STATUS; faint until all passes are in
         const c = [Math.round(40 + 190 * r), Math.round(90 + 150 * r), Math.round(170 + 85 * r)];
         ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${(0.35 + 0.6 * f).toFixed(2)})`; ctx.fill();
@@ -115,7 +128,8 @@
     if (t !== hovered) { hovered = t; draw(); }
     $("sv-hover").textContent = t
       ? `${t.id} · RA ${t.ra_hours.toFixed(2)} h · Dec ${t.dec_deg.toFixed(1)}° · l ${t.l.toFixed(1)}° b ${t.b.toFixed(1)}° · passes ${t.passes_done}/${S.definition.passes} (attempts ${t.attempts})`
-        + (t.reading_mean != null ? ` · line area ${t.reading_mean} %·km/s` : "") + (t.behind_sun ? " · behind the Sun now" : "")
+        + ((RD && RD.tiles[t.id]) ? ` · ALMITA ${RD.tiles[t.id].reading} %·km/s · reference ${RD.tiles[t.id].reference} K·km/s in ${RD.tiles[t.id].window_lsrk_km_s[0]}…${RD.tiles[t.id].window_lsrk_km_s[1]} km/s LSRK`
+           : (t.reading_mean != null ? ` · line area ±60 km/s ${t.reading_mean} %·km/s` : "")) + (t.behind_sun ? " · behind the Sun now" : "")
         + (t.last_utc ? ` · last ${U.chileStamp(t.last_utc)}` : "")
       : "Hover a tile.";
   });
@@ -198,10 +212,17 @@
     draw();
   }
 
+  async function loadReadings(sid) {                 // every minute, or at once when another survey is chosen
+    if (!sid || (sid === rdFor && Date.now() - rdAt < 60000)) return;
+    rdAt = Date.now(); rdFor = sid;
+    const r = await U.api(`/api/survey/readings?id=${encodeURIComponent(sid)}`, { timeoutMs: 60000 });
+    RD = r && r.ok && r.data && r.data.ok ? r.data.data : null;
+    setNote(); draw();
+  }
   async function load() {
     const q = chosen ? `?id=${encodeURIComponent(chosen)}` : "";
     const r = await U.api("/api/survey/state" + q, { timeoutMs: 20000 });
-    if (r && r.ok && r.data && r.data.ok) { $("error-banner").hidden = true; render(r.data.data); loadWork(r.data.data); }
+    if (r && r.ok && r.data && r.data.ok) { $("error-banner").hidden = true; render(r.data.data); loadWork(r.data.data); loadReadings(r.data.data.survey_id); }
     else if (chosen) { chosen = null; try { localStorage.removeItem("almita-survey-chosen"); } catch (e) { /* */ } load(); }
   }
   $("sv-select").addEventListener("change", () => {
@@ -263,9 +284,11 @@
   function recipeText() {
     if (!recipe) return;
     const alt = Number($("sv-form").elements.min_altitude_deg.value);
-    const ok = isFinite(alt) && alt >= 5 && alt <= 80;
-    const decMax = ok ? Math.min(90, recipe.site_lat_deg + 90 - alt) : NaN;
-    $("sv-recipe").textContent = !ok ? "Lowest altitude: a number between 5° and 80°."
+    const MARGIN = 2;                                 // survey.ALT_MARGIN_DEG: the pilot needs the tile this much above the floor
+    const top = Math.floor(Math.abs(recipe.site_lat_deg) - MARGIN);   // above this the pole tile is never reachable
+    const ok = isFinite(alt) && alt >= 5 && alt <= top;
+    const decMax = ok ? Math.min(90, recipe.site_lat_deg + 90 - alt - MARGIN) : NaN;
+    $("sv-recipe").textContent = !ok ? `Lowest altitude: a number between 5° and ${top}° (the pole stays at ${Math.abs(recipe.site_lat_deg).toFixed(1)}° here).`
       : `Every survey is the same recipe: the whole sky ${recipe.site || "this site"} can reach above ${alt}° (Dec −90° to ${decMax > 0 ? "+" : ""}${decMax.toFixed(1)}°) · `
       + `tiles every ${recipe.spacing_deg}° · ${recipe.passes} pass · ${recipe.capture_seconds} s per point · frequency switching tuned per tile from HI4PI/GASS · `
       + `${recipe.batch_points} tiles per batch · away from the Sun (${recipe.sun_avoid_deg}°) · spectra only.`
@@ -276,9 +299,33 @@
     if (r && r.ok && r.data && r.data.ok) { recipe = r.data.data; recipeText(); }
   });
 
-  const im = new Image();
-  im.onload = () => { ghost = im; draw(); };
-  im.src = "/api/status/sky-ghost.png?kind=full";
+  for (const kind of ["full", "beam"]) {
+    const im = new Image();
+    im.onload = () => { ghosts[kind] = im; draw(); };
+    im.src = `/api/status/sky-ghost.png?kind=${kind}`;
+  }
+  const BG_NOTE = {
+    full: "Background: HI4PI at full resolution (16 arcmin; its southern sky is Parkes GASS, the north Effelsberg EBHIS) - HI column density, log scale 1-300 ×10²⁰ cm⁻².",
+    beam: "Background: the same HI4PI map smoothed to ALMITA's 20° beam - roughly what this dish can see. Compare the survey with this one.",
+    none: "No background: only this survey's own tiles.",
+    ref: "Reference AS SURVEYED: each tile coloured by GASS (Parkes) through the 20° beam (HI4PI model north of Dec +1), integrated over the same LSRK window that tile was tuned to - what ALMITA should show. Toggle it against the survey.",
+  };
+  function setNote() {
+    const cmp = RD && RD.n_tiles ? ` Survey tiles coloured by their area inside each one's tuned window (not ±60 km/s). ALMITA vs reference on ${RD.n_tiles} tiles: r = ${RD.r} (shapes only: % of Tsys vs K).` : "";
+    $("sv-bg-note").textContent = BG_NOTE[bg] + (showTiles || bg === "none" || bg === "ref" ? "" : " Shown in colour (tiles off).") + cmp;
+  }
+  function setView() {
+    $("sv-tiles").textContent = showTiles ? "TILES ON" : "TILES OFF";
+    $("sv-tiles").setAttribute("aria-pressed", String(showTiles));
+    document.querySelectorAll(".sv-bg").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.bg === bg)));
+    setNote();
+    if (!showTiles) { hovered = null; $("sv-hover").textContent = "Tiles off."; }
+    draw();
+  }
+  $("sv-tiles").addEventListener("click", () => { showTiles = !showTiles; setView(); });
+  $("sv-scale").addEventListener("click", () => { logScale = !logScale; $("sv-scale").textContent = logScale ? "SCALE LOG" : "SCALE LIN"; draw(); });
+  document.querySelectorAll(".sv-bg").forEach((b) => b.addEventListener("click", () => { bg = b.dataset.bg; setView(); }));
+  setView();
   load();
   setInterval(() => { if (!busy) load(); }, 10000);
 })();

@@ -190,7 +190,7 @@ def test_web_create_whole_sky_is_one_fixed_recipe(tmp_path, monkeypatch):
             "params": {"allow_simulator": True, "radius_deg": 5.0}}
     d = survey.web_create(body, base=tmp_path)
     st = survey.load("ALL", tmp_path)["definition"]
-    assert st["radius_deg"] == survey.whole_sky_radius_deg(-33.4489, 25.0) and st["radius_deg"] > 120
+    assert st["radius_deg"] == survey.whole_sky_radius_deg(-33.4489, 25.0) and st["radius_deg"] > 119
     assert st["capture_seconds"] == 120.0 and st["frequency_switching_center"] == "hi4pi" and st["allow_simulator"] is True
     assert d["tiles"] > 500
 
@@ -201,3 +201,19 @@ def test_whole_sky_min_altitude_is_the_operators_and_sets_the_north_limit(tmp_pa
     assert d["min_altitude_deg"] == 20.0 and d["radius_deg"] == survey.whole_sky_radius_deg(-33.4489, 20.0)
     with pytest.raises(survey.SurveyError):
         survey.web_create({"survey_id": "BAD", "whole_sky": True, "params": {"min_altitude_deg": 2}}, base=tmp_path)
+
+
+def test_whole_sky_tiles_all_culminate_above_the_pilot_floor():
+    """Every tile of the whole-sky recipe must be reachable: its culmination altitude clears min_alt + margin."""
+    for alt in (5.0, 25.0, 31.0):
+        r = survey.whole_sky_recipe(alt)
+        floor = alt + survey.ALT_MARGIN_DEG
+        st = survey.new_survey("WS", "ws", **{k: v for k, v in r.items() if k in survey.DEFAULTS})
+        lat = r["site_lat_deg"]
+        worst = min(90.0 - abs(t["dec_deg"] - lat) for t in st["tiles"])
+        assert worst >= floor, (alt, worst, floor)
+
+
+def test_whole_sky_refuses_a_floor_above_the_pole():
+    with pytest.raises(survey.SurveyError):
+        survey.whole_sky_recipe(40.0)

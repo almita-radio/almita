@@ -444,3 +444,6 @@ html[data-present]{zoom:1.5}
 .sv-key-now{background:rgba(255,60,60,.75);border:2px solid #ff3c3c}
 .sv-key-shot{background:rgba(255,60,60,.35);border:2px solid rgba(255,60,60,.9)}
 .sv-key-batch{border:2px dashed rgba(255,60,60,.8)}
+
+.sv-view{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.sv-view button[aria-pressed="true"]{outline:2px solid #7fd8ff;outline-offset:1px}

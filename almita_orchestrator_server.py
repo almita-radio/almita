@@ -450,6 +450,23 @@ class ObserveHandler(almita_console_server.ConsoleHandler):
             if path == "/api/survey/recipe":
                 import survey
                 return _json_response(self, 200, {"ok": True, "data": survey.whole_sky_recipe()})
+            if path == "/api/survey/readings":
+                # SURVEY readings by the capture criterion (operator 2026-12-24): each tile's area inside its own tuned
+                # window, next to GASS/HI4PI through the same 20 deg beam and window (survey_readings.py)
+                import survey
+                import survey_readings
+                sid = (parse_qs(urlsplit(self.path).query).get("id") or [None])[0] or survey.active_id()
+                try:
+                    if not sid:
+                        return _error_response(self, 404, "no survey")
+                    survey.survey_dir(sid)
+                    return _json_response(self, 200, {"ok": True, "data": survey_readings.build(sid)})
+                except survey.SurveyError as exc:
+                    return _error_response(self, 400, str(exc))
+                except FileNotFoundError:
+                    return _error_response(self, 404, f"no survey {sid}")
+                except Exception as exc:   # noqa: BLE001 - the map still draws with the pilot's own readings
+                    return _json_response(self, 200, {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:300]})
             if path == "/api/survey/state":
                 # SURVEY (operator 2026-11-19): the active survey, its tiles and passes, the pilot and its unit
                 import survey

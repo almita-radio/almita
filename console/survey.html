@@ -30,17 +30,27 @@
         <p id="sv-recipe" class="survey-line sv-check">Every survey is the same recipe: the whole sky this site can reach.</p>
         <label class="sv-field">ID <input name="survey_id" required pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,47}" placeholder="SURVEY_SIM"></label>
         <label class="sv-field sv-wide">Name <input name="name" maxlength="120" placeholder="what it is about"></label>
-        <label class="sv-field">Lowest altitude (°) <input name="min_altitude_deg" type="number" step="1" min="5" max="80" value="25"></label>
+        <label class="sv-field">Lowest altitude (°) <input name="min_altitude_deg" type="number" step="1" min="5" max="31" value="25"></label>
         <label class="sv-check"><input type="checkbox" name="allow_simulator"> Simulator survey (runs only with the header on SIM)</label>
         <div class="sv-row"><button type="submit">CREATE</button><button type="button" id="sv-cancel">CANCEL</button><span id="sv-form-note" class="muted"></span></div>
       </form>
     </section>
 
     <section class="panel" aria-labelledby="h-map">
-      <header><h2 id="h-map">THIS SURVEY'S SKY <span class="muted">(galactic · HI4PI faint behind as reference only)</span></h2><span id="map-badge" class="badge">—</span></header>
+      <header><h2 id="h-map">THIS SURVEY'S SKY <span class="muted">(galactic · HI4PI behind as reference only, never data)</span></h2><span id="map-badge" class="badge">—</span></header>
+      <div class="sv-view" role="group" aria-label="Map view">
+        <button type="button" id="sv-tiles" aria-pressed="true">TILES ON</button>
+        <button type="button" id="sv-scale">SCALE LIN</button>
+        <span class="muted">background:</span>
+        <button type="button" class="sv-bg" data-bg="full" aria-pressed="true">HI4PI ORIGINAL</button>
+        <button type="button" class="sv-bg" data-bg="beam" aria-pressed="false">HI4PI AT 20° BEAM</button>
+        <button type="button" class="sv-bg" data-bg="ref" aria-pressed="false">REFERENCE AS SURVEYED</button>
+        <button type="button" class="sv-bg" data-bg="none" aria-pressed="false">NONE</button>
+      </div>
       <div class="sky-wrap"><canvas id="sv-canvas" width="1600" height="800" role="img" aria-label="Survey tiles on the sky"></canvas></div>
       <p id="sv-work" class="survey-line"></p>
       <p id="sv-hover" class="survey-line muted">Hover a tile.</p>
+      <p id="sv-bg-note" class="survey-line muted"></p>
       <p class="survey-line muted"><span class="sv-key sv-key-owed"></span> owed · <span class="sv-key sv-key-part"></span> some passes · <span class="sv-key sv-key-done"></span> complete (brightness = this survey's line area) · <span class="sv-key sv-key-sun"></span> behind the Sun now · <span class="sv-key sv-key-now"></span> being captured · <span class="sv-key sv-key-shot"></span> captured, waiting for REDUCE · <span class="sv-key sv-key-batch"></span> next in this batch</p>
     </section>
   </main>

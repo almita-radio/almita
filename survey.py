@@ -507,8 +507,10 @@ WHOLE_SKY = {"centre_ra_hours": 0.0, "centre_dec_deg": -90.0, "spacing_deg": 7.5
 
 
 def whole_sky_radius_deg(site_lat_deg: float, min_altitude_deg: float) -> float:
-    """Rings around the south celestial pole out to the highest Dec that culminates above min_altitude at the site."""
-    return round(min(180.0, site_lat_deg + 180.0 - min_altitude_deg), 3)
+    """Rings around the south celestial pole out to the highest Dec that culminates above the pilot's real floor
+    (min_altitude + ALT_MARGIN_DEG) at the site - a ring that never clears that floor would stay owed forever
+    (Survey_SIM 2026-12-23: the Dec +30 ring peaked at 26.6 deg against a 27 deg floor)."""
+    return round(min(180.0, site_lat_deg + 180.0 - (min_altitude_deg + ALT_MARGIN_DEG)), 3)
 
 
 def whole_sky_recipe(min_altitude_deg: Optional[float] = None, observer_config_path: str = "observer_config.json") -> Dict[str, Any]:
@@ -517,8 +519,9 @@ def whole_sky_recipe(min_altitude_deg: Optional[float] = None, observer_config_p
     cfg = json.loads((Path(__file__).resolve().parent / observer_config_path).read_text(encoding="utf-8"))["observer"]
     lat = float(cfg["latitude_deg"])
     alt = WHOLE_SKY["min_altitude_deg"] if min_altitude_deg is None else float(min_altitude_deg)
-    if not (math.isfinite(alt) and 5.0 <= alt <= 80.0):
-        raise SurveyError("min_altitude_deg: must be a number in [5, 80]")
+    top = math.floor(abs(lat) - ALT_MARGIN_DEG)    # the pole tile sits at |lat| all day: above this it is never reachable
+    if not (math.isfinite(alt) and 5.0 <= alt <= top):
+        raise SurveyError(f"min_altitude_deg: must be a number in [5, {top}] (the pole is at {abs(lat):.1f} deg here)")
     radius = whole_sky_radius_deg(lat, alt)
     return {**WHOLE_SKY, "min_altitude_deg": alt, "radius_deg": radius, "site": cfg.get("name"), "site_lat_deg": lat,
             "dec_max_deg": round(-90.0 + radius, 2)}
