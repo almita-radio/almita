@@ -111,3 +111,29 @@ def test_pilot_reduces_a_captured_batch_left_from_a_stop(world, monkeypatch):
     st = survey.load("T")
     assert st["batches"][0]["status"] == "DONE"
     assert next(t for t in st["tiles"] if t["id"] == tile["id"])["passes_done"] == 1
+
+
+def test_prune_iq_deletes_only_points_with_a_reduced_spectrum(tmp_path):
+    """Spectra, not IQ (operator 2026-12-22): a point's raw IQ goes only once REDUCE wrote its master spectrum."""
+    sess = tmp_path / "camp" / "data" / "iq" / "S1"
+    sess.mkdir(parents=True)
+    (sess / "session.csv").write_text("point_id,status,source_hdf5\n1,SUCCESS,X_0001.h5\n2,SUCCESS,X_0002.h5\n"
+                                      "3,SUCCESS,../escape.h5\n")
+    for n in ("X_0001.h5", "X_0002.h5"):
+        (sess / n).write_bytes(b"\0" * 1000)
+    (tmp_path / "camp" / "data" / "iq" / "escape.h5").write_bytes(b"x")
+    red = tmp_path / "REDUCE-1" / "points" / "1"
+    red.mkdir(parents=True)
+    (red / "master_spectrum.h5").write_bytes(b"spec")
+    r = almita_survey.prune_iq(str(tmp_path / "camp"), str(tmp_path / "REDUCE-1"))
+    assert r == {"deleted": ["X_0001.h5"], "kept": ["X_0002.h5"], "bytes_freed": 1000}
+    assert not (sess / "X_0001.h5").exists() and (sess / "X_0002.h5").exists()
+    assert (sess / "session.csv").exists() and (tmp_path / "camp" / "data" / "iq" / "escape.h5").exists()
+
+
+def test_new_surveys_default_to_120_s_hi4pi_tuning_and_no_iq():
+    st = survey.new_survey("D", "d")
+    d = st["definition"]
+    assert d["capture_seconds"] == 120.0 and d["keep_iq"] is False and d["frequency_switching_center"] == "hi4pi"
+    with pytest.raises(survey.SurveyError):
+        survey.new_survey("E", "e", keep_iq="yes")

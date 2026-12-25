@@ -1,0 +1,14 @@
+[Unit]
+Description=ALMITA SDR SIM - INDI Telescope Simulator (:17624) + simulated SDR (:11234) and agent (:18099) whose sky is Parkes GASS; started and stopped by the web header's SDR REAL | SIM
+After=network.target almita-instrument-forwarder.service
+
+[Service]
+Type=simple
+WorkingDirectory=@ROOT@
+ExecStart=@ROOT@/demo/sdr_sim_run.sh
+Restart=no
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

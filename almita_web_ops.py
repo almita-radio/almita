@@ -1513,6 +1513,10 @@ def set_mount_device(name: str) -> Dict[str, Any]:
         raise ValueError(f"device must be one of {list(mount_device.CHOICES)}")
     if name == mount_device.current():
         return mount_device.describe()
+    import sdr_device
+    if sdr_device.is_sim() and not mount_device.is_simulator(name):
+        raise OpsBlocked("the SDR is on SIM, and the simulated SDR reads the Telescope Simulator: switch the SDR back to "
+                         "REAL first")
     held = busy_reason(("mount",))
     if held:
         raise OpsBlocked(f"cannot switch the mount now: {held} - wait for it to end or STOP it first")
@@ -1521,6 +1525,81 @@ def set_mount_device(name: str) -> Dict[str, Any]:
     if held:
         raise OpsBlocked(f"cannot switch the mount now: an observation is active - {held}")
     return mount_device.set_device(name)
+
+
+# ------------------------------------------------------------------ SDR DEVICE (REAL / SIM - the notebook's simulator)
+def _sdr_sim_systemctl(*args: str, timeout: float = 30.0) -> subprocess.CompletedProcess:
+    return subprocess.run(["systemctl", "--user", *args], capture_output=True, text=True, timeout=timeout)
+
+
+def _ports_up(ports, host: str = "127.0.0.1", wait_s: float = 20.0) -> List[int]:
+    """The ports still closed after waiting up to wait_s (empty = all listening)."""
+    import socket
+    deadline = time.time() + wait_s
+    down = list(ports)
+    while down and time.time() < deadline:
+        still = []
+        for p in down:
+            try:
+                with socket.create_connection((host, p), timeout=1.0):
+                    pass
+            except OSError:
+                still.append(p)
+        down = still
+        if down:
+            time.sleep(0.5)
+    return down
+
+
+def sdr_device_state() -> Dict[str, Any]:
+    import sdr_device
+    d = sdr_device.describe()
+    try:
+        r = _sdr_sim_systemctl("is-active", sdr_device.UNIT, timeout=10)
+        d["sim_service"] = (r.stdout or "").strip() or "unknown"
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        d["sim_service"] = f"unknown ({exc})"
+    d["mount_device"] = mount_device.current()
+    return d
+
+
+def set_sdr_device(value: str) -> Dict[str, Any]:
+    """SDR REAL | SIM (operator 2026-12-15, ALMA demo with the Pi 4 off). SIM: start almita-sdr-sim (INDI Telescope
+    Simulator + simulated SDR/agent, sky = Parkes GASS), wait for its ports, put the mount on the Telescope Simulator,
+    then route new connections there (sdr_device). REAL: route back to the capture Pi first, then stop the unit; the
+    mount stays on the simulator until the operator switches it. Refused while anything uses the SDR or the mount."""
+    import sdr_device
+    import sdr_audio
+    if value not in sdr_device.CHOICES:
+        raise ValueError(f"device must be one of {list(sdr_device.CHOICES)}")
+    if value == sdr_device.current():
+        return sdr_device_state()
+    held = busy_reason(("sdr", "mount"))
+    if held:
+        raise OpsBlocked(f"cannot switch the SDR now: {held} - wait for it to end or STOP it first")
+    import observation_orchestrator
+    held = observation_orchestrator.active_campaign_reason(observation_orchestrator.get_status().get("orchestrator") or {})
+    if held:
+        raise OpsBlocked(f"cannot switch the SDR now: an observation is active - {held}")
+    if sdr_audio.service_state().get("active"):
+        raise OpsBlocked("cannot switch the SDR now: AUDIO is listening to it - turn AUDIO off first")
+    if value == sdr_device.SIM:
+        r = _sdr_sim_systemctl("start", sdr_device.UNIT)
+        if r.returncode != 0:
+            raise RuntimeError(f"systemctl --user start {sdr_device.UNIT} failed: {(r.stderr or r.stdout).strip()[:300]} "
+                               "(installed by scripts/install_notebook.sh)")
+        down = _ports_up((sdr_device.SIM_INDI_PORT, sdr_device.SIM_RTL_TCP_PORT, sdr_device.SIM_AGENT_PORT))
+        if down:
+            _sdr_sim_systemctl("stop", sdr_device.UNIT)
+            raise RuntimeError(f"the SDR simulator did not open port(s) {down} in 20 s - stopped it; "
+                               f"see journalctl --user -u {sdr_device.UNIT}")
+        if not mount_device.is_simulator():
+            mount_device.set_device(mount_device.SIMULATOR)
+        sdr_device.set_device(sdr_device.SIM)
+    else:
+        sdr_device.set_device(sdr_device.REAL)
+        _sdr_sim_systemctl("stop", sdr_device.UNIT)
+    return sdr_device_state()
 
 
 # ------------------------------------------------------------------ STOP MOUNT (independent of any job's own closing)

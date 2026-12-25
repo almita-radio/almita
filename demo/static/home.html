@@ -27,6 +27,9 @@ p{max-width:64ch;margin:.6rem 0}
 .lede{font-size:1.12rem;color:var(--fg2)}
 section{padding-block:5rem}
 section+section{border-top:1px solid var(--line)}
+.talkvid{position:relative;max-width:960px;aspect-ratio:16/9;margin-top:1.5rem;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000}
+.talkvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.talkref{color:var(--fg3);font-size:.9rem;margin-top:1rem}
 .tag{display:inline-block;font:600 .64rem/1 var(--mono);letter-spacing:.14em;padding:4px 7px;border-radius:3px;border:1px solid currentColor;vertical-align:middle}
 .tag.sim{color:var(--sim)}.tag.real{color:var(--real)}
 
@@ -138,6 +141,7 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
   <div class="links">
     <a href="#que"><span lang="es">Qué es</span><span lang="en">What</span></a>
     <a href="#como"><span lang="es">Cómo</span><span lang="en">How</span></a>
+    <a href="#charla"><span lang="es">Charla</span><span lang="en">Talk</span></a>
     <a href="#logros"><span lang="es">Resultados</span><span lang="en">Results</span></a>
     <a href="#modulos"><span lang="es">Módulos</span><span lang="en">Modules</span></a>
     <a href="#preguntas"><span lang="es">Preguntas</span><span lang="en">FAQ</span></a>
@@ -167,6 +171,19 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
   <canvas id="spec" aria-label="ALMITA’s real 21 cm data of 12 November 2026 (l = 5°, b = 0°): the raw capture averaged from 0.04 to 40 seconds, the hydrogen line rising out of the real noise"></canvas>
   <div class="speccap"><span>1420.04 MHz</span><span><span lang="es">datos reales de ALMITA, 12-11-2026 (l = 5°, b = 0°): la captura cruda promediada de 0,04 a 40 s</span><span lang="en">ALMITA’s real data, 12 Nov 2026 (l = 5°, b = 0°): the raw capture averaged from 0.04 to 40 s</span></span><span>1420.84 MHz</span></div>
 </div></header>
+
+<section id="charla"><div class="wrap">
+  <span class="kicker"><span lang="es">La charla</span><span lang="en">The talk</span></span>
+  <h2>ALMITA@ALMA</h2>
+  <p class="lede"><span lang="es">El 18 de diciembre de 2026, a las 13:30 h, ALMITA se presentó en ALMA, en Santiago: cómo se construyó, qué ha visto de verdad y una demo en vivo de la consola.</span><span lang="en">On 18 December 2026 at 13:30 (Chile time), ALMITA was presented at ALMA in Santiago: how it was built, what it has really seen, and a live demo of the console.</span></p>
+  <div class="talkvid"><iframe src="https://www.youtube-nocookie.com/embed/yqbLfiU1Fvc" title="ALMITA@ALMA Santiago / 18-12-2026" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+  <p class="talkref"><span lang="es">Fridman G., F. (2026). <i>ALMITA@ALMA Santiago</i>. Charla en ALMA, Santiago, Chile, 18-12-2026, 13:30 h.</span><span lang="en">Fridman G., F. (2026). <i>ALMITA@ALMA Santiago</i>. Talk at ALMA, Santiago, Chile, 18 Dec 2026, 13:30.</span> <a href="https://youtu.be/yqbLfiU1Fvc" target="_blank" rel="noopener"><span lang="es">Ver en YouTube</span><span lang="en">Watch on YouTube</span> ↗</a></p>
+</div></section>
+
+<section id="lecturas"><div class="wrap">
+  <span class="kicker"><span lang="es">Lecturas</span><span lang="en">Further reading</span></span>
+  <p><a href="https://ryanclinton.uk/astro/signalsearch/radio-interference/" target="_blank" rel="noopener"><b>Signal Search: radio interference</b> ↗</a><span lang="es">, de Ryan Clinton. Cómo la interferencia se disfraza de señal en los datos públicos de Breakthrough Listen, cómo la detectan los chequeos y dónde fallan. Va justo en la línea de ALMITA: el manejo de interferencias, pero visto desde el análisis. Es un estudio más profundo de ese problema que el nuestro, e igual de honesto: abierto, independiente y, como él mismo declara, sin revisión por pares.</span><span lang="en">, by Ryan Clinton. How interference passes for signal in Breakthrough Listen's public data, how the checks catch it and where they fail. Right in ALMITA's line of work, interference handling, seen from the analysis side. A deeper study of that problem than ours, and just as honest: open, independent and, as he says himself, not peer reviewed.</span></p>
+</div></section>
 
 <section id="que"><div class="wrap">
   <span class="kicker"><span lang="es">¿Qué observa?</span><span lang="en">What does it observe?</span></span>
@@ -316,7 +333,7 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
   </div>
   <div class="card">
     <h3><span lang="es">Escribe a</span><span lang="en">Write to</span></h3>
-    <div class="mail"><code id="mail">ffridman@gmail.com</code><button class="btn" type="button" id="copy"><span lang="es">Copiar</span><span lang="en">Copy</span></button></div>
+    <div class="mail"><!--email_off--><code id="mail">ffridman@gmail.com</code><!--/email_off--><button class="btn" type="button" id="copy"><span lang="es">Copiar</span><span lang="en">Copy</span></button></div>
     <ul>
       <li><span lang="es">Para dudas técnicas o errores en el código: </span><span lang="en">For technical questions or bugs: </span><a href="https://github.com/almita-radio/almita/issues" rel="noopener">GitHub issues</a></li>
     </ul>
@@ -326,7 +343,7 @@ dialog button{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:ma
 <footer><div class="wrap">
   <div class="who">
     <div><div class="n">Felipe Fridman G.</div><div><span lang="es">Creador de ALMITA</span><span lang="en">Creator of ALMITA</span></div></div>
-    <dl><dt><span lang="es">Correo</span><span lang="en">Email</span></dt><dd><a href="mailto:ffridman@gmail.com">ffridman@gmail.com</a></dd></dl>
+    <dl><dt><span lang="es">Correo</span><span lang="en">Email</span></dt><dd><!--email_off--><a href="mailto:ffridman@gmail.com">ffridman@gmail.com</a><!--/email_off--></dd></dl>
     <dl><dt><span lang="es">Dónde</span><span lang="en">Where</span></dt><dd>Santiago, Chile</dd></dl>
     <dl><dt>GitHub</dt><dd><a href="https://github.com/almita-radio" rel="noopener">github.com/almita-radio</a></dd></dl>
   </div>

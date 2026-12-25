@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ALMITA Status</title><link rel="icon" href="data:,"><link rel="stylesheet" href="styles.css"><script>/* DAY/NIGHT before first paint (common.js U.setTheme); default NIGHT */try{document.documentElement.setAttribute("data-theme",localStorage.getItem("almita-theme")==="day"?"day":"night")}catch(e){document.documentElement.setAttribute("data-theme","night")}</script></head>
+  <title>ALMITA Status</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2316245a%22/%3E%3Cpath d=%22M10 22 A26 26 0 0 0 42 54 Z%22 fill=%22%23e9f1fe%22/%3E%3Cpath d=%22M26 38 L38 26%22 stroke=%22%23e9f1fe%22 stroke-width=%223.5%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2239%22 cy=%2225%22 r=%223.6%22 fill=%22%230099df%22/%3E%3Cpath d=%22M24 46 L18 58 M24 46 L32 58 M15 58 H35%22 stroke=%22%23e9f1fe%22 stroke-width=%223.5%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M43 15 A10 10 0 0 1 49 21%22 stroke=%22%230099df%22 stroke-width=%223.5%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3Cpath d=%22M43 7 A17 17 0 0 1 57 21%22 stroke=%22%230099df%22 stroke-width=%223.5%22 stroke-linecap=%22round%22 fill=%22none%22 opacity=%22.6%22/%3E%3C/svg%3E"><link rel="stylesheet" href="styles.css"><script>/* DAY/NIGHT before first paint (common.js U.setTheme); default NIGHT */try{document.documentElement.setAttribute("data-theme",localStorage.getItem("almita-theme")==="day"?"day":"night")}catch(e){document.documentElement.setAttribute("data-theme","night")}</script></head>
 <body>
   <header id="almita-header"><h1>STATUS</h1></header>
   <div id="error-banner" class="banner connection" hidden></div>
@@ -9,19 +9,10 @@
     <section class="panel" aria-labelledby="h-sky">
       <header><h2 id="h-sky">ALMITA'S SKY <span class="muted">(where ALMITA has measured hydrogen · valid sessions only: real mount + REDUCE + frequency switching · grows with every night)</span></h2><span id="sky-badge" class="badge">—</span></header>
       <div id="sky-stats" class="sky-stats">Loading…</div>
-      <div class="sky-mode-bar"><div id="sky-mode" class="seg-btns" role="group" aria-label="Map view"><button type="button" data-mode="measured" class="mode-btn active">MEASURED</button><button type="button" data-mode="decon" class="mode-btn">DECONVOLVED</button></div><div id="sky-tiles" class="seg-btns" role="group" aria-label="Tiles over the HI4PI background"><button type="button" data-tiles="on" class="mode-btn active">TILES ON</button><button type="button" data-tiles="off" class="mode-btn">TILES OFF</button></div><div id="sky-survey" class="seg-btns" role="group" aria-label="Active survey over the map"><button type="button" data-survey="on" class="mode-btn active">SURVEY ON</button><button type="button" data-survey="off" class="mode-btn">SURVEY OFF</button></div><span id="sky-mode-note" class="muted"></span></div>
+      <div class="sky-mode-bar"><div id="sky-mode" class="seg-btns" role="group" aria-label="Map view"><button type="button" data-mode="measured" class="mode-btn active">MEASURED</button><button type="button" data-mode="decon" class="mode-btn">DECONVOLVED</button></div><div id="sky-tiles" class="seg-btns" role="group" aria-label="Tiles over the HI4PI background"><button type="button" data-tiles="on" class="mode-btn active">TILES ON</button><button type="button" data-tiles="off" class="mode-btn">TILES OFF</button></div><span id="sky-mode-note" class="muted"></span></div>
       <div class="sky-wrap"><canvas id="sky-canvas" width="2000" height="1000" aria-label="The whole sky in galactic coordinates: HI4PI faint in the background, tiles where ALMITA has measured"></canvas><div id="sky-tip" class="temp-tip" hidden></div></div>
       <div class="sky-legend"><span id="sky-lo">0</span><canvas id="sky-bar" width="400" height="10"></canvas><span id="sky-hi">—</span></div>
       <p id="sky-note" class="muted sky-note"></p>
-      <div id="survey-panel" class="survey-panel" hidden>
-        <div class="survey-head"><b id="survey-name">SURVEY</b><span id="survey-badge" class="badge">—</span></div>
-        <div class="survey-bar" role="progressbar" aria-label="Survey progress" aria-valuemin="0" aria-valuemax="100"><div id="survey-fill"></div></div>
-        <div id="survey-stats" class="survey-stats"></div>
-        <p id="survey-pilot" class="survey-line"></p>
-        <p id="survey-last" class="survey-line muted"></p>
-        <div class="survey-ctl"><button type="button" id="survey-start">START PILOT</button><button type="button" id="survey-stop">STOP PILOT</button><span id="survey-ctl-note" class="muted"></span></div>
-        <p class="muted survey-line">The pilot picks the next tiles by itself (the ones owing passes, high enough, away from the Sun), runs OBSERVE and REDUCE, and repeats until every tile has its passes. On the map: dashed rings = tiles still to measure, solid = measured (brighter = more passes).</p>
-      </div>
     </section>
     <section class="panel" aria-labelledby="h-op">
       <header><h2 id="h-op">OPERATIONAL READINESS</h2><span id="op-badge" class="badge">—</span></header>
@@ -79,5 +70,4 @@
   <script src="common.js"></script>
   <script src="status.js"></script>
   <script src="sky_tiles.js"></script>
-  <script src="survey_panel.js"></script>
 </body></html>

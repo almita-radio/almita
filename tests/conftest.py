@@ -106,3 +106,11 @@ def _private_mount_device(tmp_path, monkeypatch):
     one. Every test starts on the default (LX200 OnStep) unless it selects otherwise."""
     import mount_device
     monkeypatch.setattr(mount_device, "STATE_PATH", tmp_path / "_mount_device" / "mount_device.json")
+
+
+@pytest.fixture(autouse=True)
+def _private_sdr_device(tmp_path, monkeypatch):
+    """The web's SDR REAL | SIM (data/runtime/sdr_device.json) is live operator state too: every test starts on REAL
+    and never reads or writes the real file."""
+    import sdr_device
+    monkeypatch.setattr(sdr_device, "STATE_PATH", tmp_path / "_sdr_device" / "sdr_device.json")

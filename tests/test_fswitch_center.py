@@ -265,3 +265,18 @@ def test_the_status_job_passes_a_centre_only_when_given_and_refuses_nonsense(mon
     assert argv[argv.index("--center-velocity") + 1] == "270.0" and meta["center_velocity_km_s"] == 270.0
     with pytest.raises(ValueError, match="600"):
         ops.build_command("fswitch", {"cycles": 12, "center_velocity_km_s": 9000}, "FSWITCH-X")
+
+
+def test_hi4pi_centre_follows_the_suggestion_per_point():
+    """SURVEY tuning (operator 2026-12-22): 'hi4pi' = OBSERVE's suggestion for that direction at the planned offset."""
+    import fswitch_center
+    import datetime
+    obs = {"latitude_deg": -33.45, "longitude_deg": -70.67, "elevation_m": 570}
+    when = datetime.datetime(2026, 12, 22, 3, 0, tzinfo=datetime.timezone.utc)
+    assert fswitch_center.parse_centre("HI4PI") == "hi4pi"
+    smc = fswitch_center.plan_point("hi4pi", 0.88, -72.8, when, obs)["attrs"]
+    assert smc["fswitch_centre_mode"] == "hi4pi" and 120 <= smc["fswitch_centre_lsrk_km_s"] <= 200
+    assert "GASS" in smc["fswitch_line_window_source"]
+    lo, hi = smc["fswitch_line_window_lsrk_km_s"]
+    c, half = smc["fswitch_centre_lsrk_km_s"], smc["fswitch_half_window_km_s"]
+    assert c - half < lo < hi < c + half

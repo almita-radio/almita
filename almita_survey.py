@@ -159,6 +159,41 @@ def reduced_points(output_dir: str) -> List[Dict[str, Any]]:
     return out
 
 
+def prune_iq(campaign_dir: str, output_dir: str) -> Dict[str, Any]:
+    """Spectra, not IQ (operator 2026-12-22). Delete the raw IQ file of every point whose REDUCE master spectrum exists
+    (data/reduced/.../points/<id>/master_spectrum.h5); a point without one keeps its IQ, so nothing is lost that was
+    not reduced. session.csv, logs, plan and QUICKLOOK stay. Returns what was deleted and what was kept, for survey.json."""
+    camp = Path(campaign_dir)
+    if not camp.is_absolute():
+        camp = ROOT / camp
+    red = Path(output_dir)
+    if not red.is_absolute():
+        red = ROOT / red
+    deleted, kept, freed = [], [], 0
+    for sess in sorted(camp.glob("data/iq/*/session.csv")):
+        try:
+            import csv
+            rows = list(csv.DictReader(sess.open()))
+        except (OSError, ValueError):
+            continue
+        for row in rows:
+            name = (row.get("source_hdf5") or "").strip()
+            if not name or "/" in name or "\\" in name:
+                continue
+            iq = sess.parent / name
+            if not iq.is_file():
+                continue
+            pid = (row.get("point_id") or "").strip()
+            if pid.isdigit() and (red / "points" / str(int(pid)) / "master_spectrum.h5").is_file():
+                size = iq.stat().st_size
+                iq.unlink()
+                deleted.append(name)
+                freed += size
+            else:
+                kept.append(name)
+    return {"deleted": deleted, "kept": kept, "bytes_freed": freed}
+
+
 # ------------------------------------------------------------------------------------------------------ one batch
 
 def _wait_capture_done(state: Dict[str, Any]) -> None:
@@ -184,6 +219,8 @@ def reduce_and_credit(state: Dict[str, Any], batch: Dict[str, Any]) -> Dict[str,
     pts = reduced_points(red["output_dir"])
     batch["points"] = pts
     result = survey.record_batch(state, batch, pts)
+    if not state["definition"].get("keep_iq", False):
+        batch["iq_pruned"] = prune_iq(batch["campaign_dir"], red["output_dir"])
     batch["status"] = "DONE"
     batch["credited"] = result["credited"]
     batch["missed"] = result["missed"]
@@ -398,6 +435,7 @@ def main(argv=None) -> int:
     c.add_argument("--site-lat", type=float, default=None)
     c.add_argument("--site-lon", type=float, default=None)
     c.add_argument("--allow-simulator", action="store_true")
+    c.add_argument("--keep-iq", action="store_true", help="keep every raw IQ file (default: deleted once REDUCE has its spectrum)")
     a = sub.add_parser("activate")
     a.add_argument("survey_id")
     sub.add_parser("run")
@@ -413,7 +451,8 @@ def main(argv=None) -> int:
         st = survey.new_survey(args.survey_id, args.name, centre_ra_hours=args.centre_ra, centre_dec_deg=args.centre_dec,
                                radius_deg=args.radius, spacing_deg=args.spacing, passes=args.passes,
                                min_altitude_deg=args.min_alt, capture_seconds=args.capture, batch_points=args.batch,
-                               site_lat_deg=args.site_lat, site_lon_deg=args.site_lon, allow_simulator=args.allow_simulator)
+                               site_lat_deg=args.site_lat, site_lon_deg=args.site_lon, allow_simulator=args.allow_simulator,
+                               keep_iq=args.keep_iq)
         if (survey.survey_dir(args.survey_id) / "survey.json").exists():
             print(f"survey {args.survey_id} already exists - not overwritten")
             return 1

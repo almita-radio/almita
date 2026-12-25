@@ -1,3 +1,6 @@
 # the home page lives at / (Spanish) and /en/ (English); the Space-era address still works
 /home.html  /  301
 /home       /  301
+# the QR on the last slide of the ALMA talk (2026-12-18): the English page under its own address, so its visits can be told apart
+/alma       /en/  200
+/alma/      /en/  200

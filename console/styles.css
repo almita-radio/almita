@@ -246,7 +246,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .mount-device-btn{padding:3px 8px;border:0;background:transparent;color:var(--muted);cursor:pointer;font:700 11px/1.6 monospace;letter-spacing:.1em}
 .mount-device-btn.active{background:var(--accent);color:var(--on-accent)}
 .mount-device-btn:disabled{cursor:wait;opacity:.6}
-body.mount-simulated .mount-device-btn.active{background:var(--warn);color:var(--on-warn)}
+body.mount-simulated #mount-device .mount-device-btn.active{background:var(--warn);color:var(--on-warn)}
+body.sdr-simulated #sdr-device .mount-device-btn.active{background:var(--warn);color:var(--on-warn)}   /* SDR SIM, same warning colour */
 .mount-sim-banner{background:var(--warn);color:var(--on-warn);font:700 12px/1.5 monospace;letter-spacing:.06em;padding:6px 16px;text-align:center}
 .theme-toggle{display:inline-flex;margin-left:6px;align-self:center;border:1px solid var(--line)}   /* DAY | NIGHT, in every page header */
 .theme-btn{padding:3px 8px;border:0;background:transparent;color:var(--muted);cursor:pointer;font:700 11px/1.6 monospace;letter-spacing:.1em}
@@ -306,6 +307,7 @@ body:has(#session-panel) #error-banner{overflow-wrap:anywhere}   /* long request
 .ses-table td{white-space:nowrap}
 .ses-table td:nth-child(2){white-space:normal;min-width:180px}
 .ses-name{font-weight:700;color:var(--heading)}
+.ses-desc{font-size:11px;color:var(--text);margin:1px 0;max-width:42ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ses-id{font-size:10px;overflow-wrap:anywhere;white-space:normal}
 .ses-open{padding:5px 10px;font-size:11px}
 .status-table tr.ses-current td{background:var(--inset)}
@@ -424,3 +426,24 @@ html[data-present]{zoom:1.5}
 .exp-swatch{display:inline-block;width:18px;border-top:3px solid;height:0}
 .exp-swatch.dashed{border-top-style:dashed}
 .exp-readout{font-size:.72rem;margin-top:4px;font-variant-numeric:tabular-nums;min-height:1.2em}
+
+/* SURVEY page (operator 2026-12-22) */
+.sv-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 12px}
+.sv-field{display:flex;flex-direction:column;gap:3px;font-size:.75rem;color:var(--muted)}
+.sv-field select,.sv-field input{min-width:9rem}
+.sv-wide input{min-width:22rem;max-width:100%}
+.sv-form{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;padding:8px 12px}
+.sv-check{display:flex;gap:6px;align-items:center;font-size:.8rem;flex-basis:100%}
+.sv-confirm{margin:8px 12px;padding:8px 10px;border:1px solid var(--warn);border-radius:6px;font-size:.85rem}
+#sv-select{min-width:22rem;max-width:100%}
+.sv-key{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:2px}
+.sv-key-owed{border:2px solid rgba(255,200,120,.75)}
+.sv-key-part{background:rgba(70,120,200,.6);border:2px solid rgba(120,235,150,.6)}
+.sv-key-done{background:rgba(200,225,255,.9);border:2px solid rgba(120,235,150,.95)}
+.sv-key-sun{border:2px dashed rgba(170,170,185,.6)}
+.sv-key-now{background:rgba(255,60,60,.75);border:2px solid #ff3c3c}
+.sv-key-shot{background:rgba(255,60,60,.35);border:2px solid rgba(255,60,60,.9)}
+.sv-key-batch{border:2px dashed rgba(255,60,60,.8)}
+
+.sv-view{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.sv-view button[aria-pressed="true"]{outline:2px solid #7fd8ff;outline-offset:1px}

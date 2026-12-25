@@ -5,6 +5,9 @@ capture Pi named in ~/.config/almita/instrument.json (instrument_host). The host
 connection, so a change made in the web's STATUS page applies to the next connection without a restart; a
 connection already open keeps its Pi until it closes.
 
+When the web's SDR switch is SIM (sdr_device, 2026-12-15) every NEW connection goes instead to the simulator on this
+machine (SDR 127.0.0.1:11234, INDI :17624); instrument.json is left as it is, so REAL goes back to the same Pi.
+
 Never run it on the machine that serves rtl_tcp/INDI itself (the Pi 5 setup): the ports would collide - with no
 host configured it refuses every connection instead of looping back to itself.
 
@@ -19,6 +22,7 @@ from datetime import datetime, timezone
 from typing import Optional, Sequence
 
 import instrument_host
+import sdr_device
 
 CHUNK = 256 * 1024
 
@@ -45,17 +49,27 @@ async def _pipe(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> N
             pass
 
 
+def target(port: int):
+    """(host, port) for a NEW connection to `port`, or None to refuse: the SDR simulator on this machine when the web's
+    SDR switch says SIM (sdr_device), the capture Pi otherwise. Read again for every connection."""
+    if sdr_device.is_sim():
+        return sdr_device.SIM_HOST, sdr_device.sim_port(port)
+    host = instrument_host.remote_host()
+    return None if host is None else (host, port)
+
+
 def _handler(port: int):
     async def handle(c_reader: asyncio.StreamReader, c_writer: asyncio.StreamWriter) -> None:
-        host = instrument_host.remote_host()
-        if host is None:
+        dest = target(port)
+        if dest is None:
             _log(f":{port} refused - no capture host configured in {instrument_host.instrument_file()}")
             c_writer.close()
             return
+        host, rport = dest
         try:
-            r_reader, r_writer = await asyncio.wait_for(asyncio.open_connection(host, port), 5.0)
+            r_reader, r_writer = await asyncio.wait_for(asyncio.open_connection(host, rport), 5.0)
         except (OSError, asyncio.TimeoutError) as exc:
-            _log(f":{port} -> {host}:{port} FAILED: {type(exc).__name__}: {exc}")
+            _log(f":{port} -> {host}:{rport} FAILED: {type(exc).__name__}: {exc}")
             c_writer.close()
             return
         for w in (c_writer, r_writer):
@@ -63,9 +77,9 @@ def _handler(port: int):
             if sock is not None:
                 import socket
                 sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-        _log(f":{port} -> {host}:{port} open")
+        _log(f":{port} -> {host}:{rport} open")
         await asyncio.gather(_pipe(c_reader, r_writer), _pipe(r_reader, c_writer))
-        _log(f":{port} -> {host}:{port} closed")
+        _log(f":{port} -> {host}:{rport} closed")
     return handle
 
 

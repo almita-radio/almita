@@ -103,6 +103,8 @@
       const tr = el("tr", { class: current === s.campaign_id ? "ses-current" : null },
         el("td", {}, el("div", { class: "ses-selcell" }, box, open)),
         el("td", {}, el("div", { class: "ses-name", text: s.display_name || s.campaign_id }),
+          // operator 2026-12-22: what the session is about, at a glance (first line of ORGANIZE notes)
+          a.notes ? el("div", { class: "ses-desc", text: String(a.notes).split("\n")[0].slice(0, 140), title: a.notes }) : null,
           el("div", { class: "muted ses-id", text: s.campaign_id + (marks ? " · " + marks : "") })),
         el("td", { text: chileShort(s.started_chile) }),
         el("td", {}, badge((s.capture || {}).state)),

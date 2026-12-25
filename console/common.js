@@ -353,7 +353,7 @@
     { key: "STATUS", href: "/status.html" }, { key: "PIPELINE", href: "/pipeline.html" }, { key: "LOBE", href: "/lobe.html" },
     { key: "TRANSIT", href: "/transit.html" },
     { key: "ALIGN", href: "/align.html" }, { key: "CALIBRATE", href: "/calibrate.html" }, { key: "OBSERVE", href: "/observe.html" },
-    { key: "MONITOR", href: "/" }, { key: "REDUCE", href: "/reduce.html" }, { key: "SCIENCE", href: "/science.html" }, { key: "SESSIONS", href: "/sessions.html" }, { key: "EXPERIMENT", href: "/experiment.html" },
+    { key: "MONITOR", href: "/" }, { key: "REDUCE", href: "/reduce.html" }, { key: "SCIENCE", href: "/science.html" }, { key: "SESSIONS", href: "/sessions.html" }, { key: "SURVEY", href: "/survey.html" }, { key: "EXPERIMENT", href: "/experiment.html" },
     { key: "DESKTOP", href: "/vnc/", newTab: true },   // the Pi's desktop (noVNC) through this port and login - vnc_proxy.py
   ];
   function consoleBase() { return ""; }  // MONITOR is served by this same origin (single web port)
@@ -429,6 +429,7 @@
       window.alert(text);
     });
     U.mountDeviceToggle(nav);
+    U.sdrDeviceToggle(nav);
     U.audioToggle(nav);
     U.themeToggle(nav);
     nav.appendChild(b);
@@ -490,6 +491,65 @@
     nav.appendChild(box);
     refresh();
     // another tab may have switched it: read it again when this tab comes back (no extra poller - the header keeps one)
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+    return box;
+  };
+
+  // SDR: REAL (rtl_tcp on the capture Pi) or SIM (the notebook's simulator: INDI Telescope Simulator + a simulated SDR
+  // whose sky is the Parkes GASS survey through the 20 deg beam, no Sun). Operator 2026-12-15, for the ALMA demo with
+  // the Pi off. SIM also puts the mount on the simulator; the server refuses while anything uses the SDR or the mount.
+  U.sdrDeviceToggle = function (nav) {
+    if (!nav || document.getElementById("sdr-device")) return null;
+    const box = document.createElement("span");
+    box.id = "sdr-device"; box.className = "mount-device sdr-device";
+    box.setAttribute("role", "group"); box.setAttribute("aria-label", "SDR device");
+    let current = null;
+    const buttons = [{ device: "REAL", label: "SDR" }, { device: "SIM", label: "SDR SIM" }].map((c) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "mount-device-btn"; b.textContent = c.label; b.dataset.device = c.device;
+      b.title = c.device === "SIM" ? "SDR: simulator on this machine (sky: Parkes GASS)" : "SDR: the real rtl_tcp on the capture Pi";
+      b.addEventListener("click", () => choose(c.device));
+      box.appendChild(b);
+      return b;
+    });
+    function render(device) {
+      current = device;
+      for (const b of buttons) {
+        const on = b.dataset.device === device;
+        b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      const sim = device === "SIM";
+      document.body.classList.toggle("sdr-simulated", sim);
+      let banner = document.getElementById("sdr-sim-banner");
+      if (sim && !banner) {
+        banner = document.createElement("div");
+        banner.id = "sdr-sim-banner"; banner.className = "mount-sim-banner"; banner.setAttribute("role", "status");
+        banner.textContent = "SDR: SIMULATOR — the sky is the Parkes GASS survey through a 20° beam (no Sun); nothing here is ALMITA sky data.";
+        const top = nav.closest(".topbar") || document.getElementById("almita-header");
+        if (top) top.after(banner); else document.body.prepend(banner);
+      }
+      if (!sim && banner) banner.remove();
+    }
+    async function refresh() {
+      const r = await U.api("/api/sdr/device", { timeoutMs: 8000 });
+      if (r.ok) render(r.data.data.device);
+    }
+    async function choose(device) {
+      if (device === current) return;
+      const why = device === "SIM"
+        ? "The simulator starts on this machine (INDI Telescope Simulator + simulated SDR, sky = Parkes GASS, no Sun). The mount switches to the Telescope Simulator. Nothing captured is sky data."
+        : "New connections go to the real SDR on the capture Pi again. The mount stays on the Telescope Simulator until you switch it.";
+      if (!window.confirm(`Switch the SDR to ${device}?\n\n${why}`)) return;
+      buttons.forEach((b) => { b.disabled = true; });
+      const r = await U.api("/api/sdr/device", { method: "POST", body: { device }, timeoutMs: 45000 });
+      buttons.forEach((b) => { b.disabled = false; });
+      if (!r.ok) { window.alert("SDR NOT switched: " + U.errorText(r.error)); await refresh(); return; }
+      render(r.data.data.device);
+      const m = document.getElementById("mount-device");     // SIM moved the mount too: let its buttons show it
+      if (m) document.dispatchEvent(new Event("visibilitychange"));
+    }
+    nav.appendChild(box);
+    refresh();
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
     return box;
   };

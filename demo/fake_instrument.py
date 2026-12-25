@@ -46,6 +46,9 @@ UNIT = "rtl_tcp.service"
 STARTED = datetime.now(timezone.utc)
 EXECSTART = "{ path=/usr/bin/stdbuf ; argv[]=/usr/bin/stdbuf -oL /usr/bin/rtl_tcp -a 0.0.0.0 -p 1234 -T ; }"
 DS18 = {"28-082471f4e41b": 31.0, "28-2c5acd1e64ff": 27.5, "28-0000006fad9d": 22.0, "28-0000006f80a5": 21.0}
+# (amplitude C, period min, phase rad) of each sensor's simulated swing: sdr, lna, cable, load
+DS18_SWING = {"28-082471f4e41b": (3.0, 120.0, 0.0), "28-2c5acd1e64ff": (3.0, 150.0, 1.9),
+              "28-0000006fad9d": (7.0, 240.0, 3.7), "28-0000006f80a5": (5.0, 200.0, 5.1)}
 
 
 # ------------------------------------------------------------------ journal of the fake rtl_tcp.service
@@ -105,6 +108,7 @@ class Sky:
         self.spec = (q / 65535.0 * bm["scale_K"]).reshape(self.b_grid.size, self.l_grid.size, n)
         self._nhi = None
         self._cache: Dict[tuple, tuple] = {}
+        self.sun = True
 
     def _nhi_beam(self, ra_deg: float, dec_deg: float) -> Optional[float]:
         try:
@@ -174,12 +178,47 @@ class Sky:
             sep = float(c.separation(sun).deg)
         except Exception:  # noqa: BLE001
             sep = 180.0
-        sun_k = SUN_TA_K * math.exp(-4 * math.log(2) * (sep / BEAM_FWHM_DEG) ** 2)
+        sun_k = SUN_TA_K * math.exp(-4 * math.log(2) * (sep / BEAM_FWHM_DEG) ** 2) if self.sun else 0.0
         out = (shift, (v, s), src, sun_k)
         if len(self._cache) > 512:
             self._cache.clear()
         self._cache[key] = out
         return out
+
+
+class GassSky(Sky):
+    """The sky of the notebook's SDR SIM (operator 2026-12-15, ALMA talk): the Parkes GASS survey (Dec < +1, every
+    ~1 deg, demo/build_gass_sky.py) averaged through the 20 deg Gaussian beam - real spectra for the zenith of Santiago
+    at any hour. The beam is truncated where GASS ends (north of Dec +1) and renormalised; with less than 30 % of it
+    on GASS the HI4PI model of Sky takes over. No Sun (operator: the demo shows the hydrogen, not the Sun)."""
+
+    MIN_COVER = 0.3
+
+    def __init__(self, path: Path):
+        super().__init__()
+        d = np.load(path)
+        self.v_gass = d["v_km_s"].astype(np.float64)
+        self.t_gass = d["t_k"].astype(np.float32)
+        ra, dec = np.radians(d["ra_deg"].astype(np.float64)), np.radians(d["dec_deg"].astype(np.float64))
+        self.vec = np.stack([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)], axis=1)
+        # ZEA is equal-area: every kept pixel stands for a STEP x STEP block of 0.08 deg pixels
+        self.pix_sr = math.radians(float(d["pix_deg"]) if "pix_deg" in d.files else 0.96) ** 2
+        self.sigma = math.radians(BEAM_FWHM_DEG / 2.3548)
+        self.sun = False
+
+    def spectrum_lsrk(self, ra_deg: float, dec_deg: float):
+        ra, dec = math.radians(ra_deg), math.radians(dec_deg)
+        p = np.array([math.cos(dec) * math.cos(ra), math.cos(dec) * math.sin(ra), math.sin(dec)])
+        ang = np.arccos(np.clip(self.vec @ p, -1.0, 1.0))
+        near = ang < 4 * self.sigma
+        w = np.exp(-0.5 * (ang[near] / self.sigma) ** 2)
+        full = 2 * math.pi * self.sigma ** 2                   # the whole beam's weight in sr (small-angle)
+        cover = float(w.sum() * self.pix_sr / full)
+        if cover < self.MIN_COVER:
+            v, s, src = super().spectrum_lsrk(ra_deg, dec_deg)
+            return v, s, f"{src} (outside GASS)"
+        spec = (w @ self.t_gass[near]) / w.sum()
+        return self.v_gass, spec, f"GASS (Parkes) through a 20 deg beam, {min(cover, 1.0):.0%} of the beam on the survey"
 
 
 # ------------------------------------------------------------------ mount (INDI Telescope Simulator)
@@ -335,8 +374,12 @@ def run_command(argv: List[str]) -> dict:
             return ok("PATH=/usr/bin\0")
         m = re.search(r"(28-[0-9a-f]{12})", p)
         if m and m.group(1) in DS18:
-            base = DS18[m.group(1)] + 0.6 * math.sin(time.time() / 900.0 + len(m.group(1)))
-            t = int(round(base * 1000))
+            # Visible but always STABLE for STATUS (operator 2026-12-17, ALMA demo): a slow swing per sensor, its own
+            # phase, quantised to the DS18B20's 0.0625 C step. Largest change in any 10 min = 2 A sin(pi 10 / P), at
+            # most ~1.8 C here, inside temperature_logger's rule (<= 3 C over 10 min).
+            amp_c, period_min, phase = DS18_SWING[m.group(1)]
+            base = DS18[m.group(1)] + amp_c * math.sin(2 * math.pi * time.time() / (60.0 * period_min) + phase)
+            t = int(round(base / 0.0625) * 62.5)
             return ok(f"72 01 4b 46 7f ff 0e 10 57 : crc=57 YES\n72 01 4b 46 7f ff 0e 10 57 t={t}\n")
         return ok("", 1)
     return ok("", 1)
@@ -383,15 +426,20 @@ def main(argv=None) -> int:
     ap.add_argument("--rtl-port", type=int, default=1234)
     ap.add_argument("--agent-port", type=int, default=8099)
     ap.add_argument("--indi-port", type=int, default=7624)
+    ap.add_argument("--agent-bind", default="0.0.0.0", help="the notebook's SDR SIM binds 127.0.0.1")
+    ap.add_argument("--sky", choices=("hi4pi", "gass"), default="hi4pi",
+                    help="hi4pi: the demo container's tile model (with the Sun); gass: the notebook SDR SIM (no Sun)")
+    ap.add_argument("--gass", default=str(HERE.parent / "data" / "reference" / "hi" / "gass_south_rows" / "gass_sky.npz"))
     a = ap.parse_args(argv)
     if os.environ.get("ALMITA_DEMO") != "1":
         raise SystemExit("refusing to run outside the demo container (set ALMITA_DEMO=1): this binds the instrument ports")
-    sky = Sky()
+    sky = GassSky(Path(a.gass)) if a.sky == "gass" else Sky()
     mount = Mount(port=a.indi_port)
-    srv = ThreadingHTTPServer(("0.0.0.0", a.agent_port), Agent)
+    srv = ThreadingHTTPServer((a.agent_bind, a.agent_port), Agent)
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    print(f"SIMULATED instrument: rtl_tcp :{a.rtl_port}, agent :{a.agent_port}, mount from INDI :{a.indi_port}", flush=True)
+    print(f"SIMULATED instrument: rtl_tcp :{a.rtl_port}, agent :{a.agent_port}, mount from INDI :{a.indi_port}, "
+          f"sky {a.sky}", flush=True)
     RtlTcp(sky, mount, a.rtl_port).serve()
     return 0
 

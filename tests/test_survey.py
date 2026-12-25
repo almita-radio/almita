@@ -157,3 +157,63 @@ def test_target_survey_puts_the_first_target_as_the_check_tile():
         survey.new_survey("T", "t", targets=[{"l": 0, "b": 0}, {"id": "C", "l": 5, "b": 0}])
     with pytest.raises(survey.SurveyError):
         survey.new_survey("T", "t", targets=[{"l": 0, "b": 95}])
+
+
+def test_web_create_and_select_never_overwrite(tmp_path, monkeypatch):
+    """SURVEY page (operator 2026-12-22): CREATE makes a new survey with hi4pi tuning and 120 s, never overwrites;
+    SELECT activates it; the snapshot of a chosen survey carries only its own tiles."""
+    monkeypatch.setattr(survey, "service_state", lambda: {"active": False, "state": "inactive"})
+    body = {"survey_id": "WEB1", "name": "web", "params": {"centre_dec_deg": -90.0, "radius_deg": 10.0, "spacing_deg": 7.5,
+                                                          "passes": 1, "allow_simulator": True}}
+    d = survey.web_create(body, base=tmp_path)
+    assert d["survey_id"] == "WEB1" and d["tiles"] > 0
+    st = survey.load("WEB1", tmp_path)
+    assert st["definition"]["capture_seconds"] == 120.0 and st["definition"]["frequency_switching_center"] == "hi4pi"
+    with pytest.raises(survey.SurveyError):
+        survey.web_create(body, base=tmp_path)
+    with pytest.raises(survey.SurveyError):
+        survey.web_create({"survey_id": "WEB2", "params": {"nope": 1}}, base=tmp_path)
+    with pytest.raises(ValueError):
+        survey.web_create({"survey_id": "WEB3", "params": {"frequency_switching_center": "maybe"}}, base=tmp_path)
+    assert survey.web_select("WEB1", base=tmp_path) == {"active_id": "WEB1"}
+    snap = survey.status_snapshot(base=tmp_path, survey_id="WEB1")
+    assert snap["is_active"] and len(snap["tiles"]) == d["tiles"] and snap["definition"]["frequency_switching_center"] == "hi4pi"
+    monkeypatch.setattr(survey, "service_state", lambda: {"active": True, "state": "active"})
+    survey.web_create({**body, "survey_id": "WEB4"}, base=tmp_path)
+    with pytest.raises(RuntimeError):
+        survey.web_select("WEB4", base=tmp_path)
+
+
+def test_web_create_whole_sky_is_one_fixed_recipe(tmp_path, monkeypatch):
+    """Operator 2026-12-22: a survey is the whole sky the site reaches, one recipe - the page only names it."""
+    body = {"survey_id": "ALL", "name": "all", "whole_sky": True,
+            "params": {"allow_simulator": True, "radius_deg": 5.0}}
+    d = survey.web_create(body, base=tmp_path)
+    st = survey.load("ALL", tmp_path)["definition"]
+    assert st["radius_deg"] == survey.whole_sky_radius_deg(-33.4489, 25.0) and st["radius_deg"] > 119
+    assert st["capture_seconds"] == 120.0 and st["frequency_switching_center"] == "hi4pi" and st["allow_simulator"] is True
+    assert d["tiles"] > 500
+
+
+def test_whole_sky_min_altitude_is_the_operators_and_sets_the_north_limit(tmp_path):
+    survey.web_create({"survey_id": "LOW", "whole_sky": True, "params": {"min_altitude_deg": 20}}, base=tmp_path)
+    d = survey.load("LOW", tmp_path)["definition"]
+    assert d["min_altitude_deg"] == 20.0 and d["radius_deg"] == survey.whole_sky_radius_deg(-33.4489, 20.0)
+    with pytest.raises(survey.SurveyError):
+        survey.web_create({"survey_id": "BAD", "whole_sky": True, "params": {"min_altitude_deg": 2}}, base=tmp_path)
+
+
+def test_whole_sky_tiles_all_culminate_above_the_pilot_floor():
+    """Every tile of the whole-sky recipe must be reachable: its culmination altitude clears min_alt + margin."""
+    for alt in (5.0, 25.0, 31.0):
+        r = survey.whole_sky_recipe(alt)
+        floor = alt + survey.ALT_MARGIN_DEG
+        st = survey.new_survey("WS", "ws", **{k: v for k, v in r.items() if k in survey.DEFAULTS})
+        lat = r["site_lat_deg"]
+        worst = min(90.0 - abs(t["dec_deg"] - lat) for t in st["tiles"])
+        assert worst >= floor, (alt, worst, floor)
+
+
+def test_whole_sky_refuses_a_floor_above_the_pole():
+    with pytest.raises(survey.SurveyError):
+        survey.whole_sky_recipe(40.0)

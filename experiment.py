@@ -45,7 +45,9 @@ ACTIVE_NAME = "active.json"
 UNIT = "almita-experiment.service"
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$")
 
-KINDS = ("AB_VELOCITY", "ONOFF", "TANGENT", "LINE_CHECK")
+KINDS = ("AB_VELOCITY", "ONOFF", "TANGENT", "LINE_CHECK", "TRANSIENT")
+TRANSIENT_POINT_OVERHEAD_S = 90.0   # GOTO + rtl_tcp tuning + the last chunk's search, per TRANSIENT batch
+TRANSIENT_GOALS = ("solar", "magnetar")
 ALT_MARGIN_DEG = 2.0           # a target must clear the floor by this much over the whole batch
 BATCH_OVERHEAD_S = 75.0        # PLAN + capture.py start + first slew (19-11: ~1 min)
 REDUCE_S_PER_BATCH = 60.0      # REDUCE of a short batch on the notebook (19-11: 41-45 s per point, in parallel)
@@ -123,6 +125,12 @@ def validate_recipe(raw: Dict[str, Any]) -> Dict[str, Any]:
         if t["id"] in ids:
             raise RecipeError(f"{tw}.id: duplicate {t['id']!r}")
         ids.add(t["id"])
+        if t.get("sun") is not None:
+            if r["kind"] != "TRANSIENT":
+                raise RecipeError(f"{tw}.sun: the Sun as a target only in TRANSIENT recipes")
+            if t.get("sun") is not True or any(x in t for x in ("l", "b", "ra_hours", "dec_deg", "same_alt_as", "daz_deg")):
+                raise RecipeError(f"{tw}: a Sun target is {{'id': ..., 'sun': true}} with no coordinates")
+            continue
         kinds = [k for k in (("l", "b"), ("ra_hours", "dec_deg"), ("same_alt_as", "daz_deg")) if all(x in t for x in k)]
         if len(kinds) != 1:
             raise RecipeError(f"{tw}: give exactly one of (l, b), (ra_hours, dec_deg) or (same_alt_as, daz_deg)")
@@ -148,6 +156,8 @@ def validate_recipe(raw: Dict[str, Any]) -> Dict[str, Any]:
     for a in off["avoid"]:
         if not all(k in a for k in ("l", "b", "r_deg")):
             raise RecipeError(f"{w}.off_rules.avoid: each needs l, b, r_deg")
+    if r["kind"] == "TRANSIENT":
+        return _validate_transient(r, w)
     # modes
     modes = r.get("modes")
     if not isinstance(modes, dict) or not modes:
@@ -211,9 +221,52 @@ def validate_recipe(raw: Dict[str, Any]) -> Dict[str, Any]:
     return r
 
 
+def _validate_transient(r: Dict[str, Any], w: str) -> Dict[str, Any]:
+    """TRANSIENT: one target per batch, stared at (GOTO + tracking) for batch_minutes while transient_watch.py
+    searches the raw IQ live. No modes, no sequence: a single STARE mode and one batch per cycle (the highest
+    visible target, `choose` 1). The capture length is the batch length."""
+    for key in ("modes", "sequence"):
+        if key in r:
+            raise RecipeError(f"{w}.{key}: TRANSIENT recipes have no {key} (one STARE batch per cycle)")
+    if any("same_alt_as" in t for t in r["targets"]):
+        raise RecipeError(f"{w}.targets: no same-altitude OFFs in a TRANSIENT recipe")
+    tr = r.get("transient")
+    if not isinstance(tr, dict):
+        raise RecipeError(f"{w}.transient: required (goal, batch_minutes, ...)")
+    tw = f"{w}.transient"
+    if tr.get("goal") not in TRANSIENT_GOALS:
+        raise RecipeError(f"{tw}.goal: one of {TRANSIENT_GOALS}")
+    tr["batch_minutes"] = _num(tr, "batch_minutes", tw, 1.0, 60.0, 20.0)
+    tr["chunk_seconds"] = _num(tr, "chunk_seconds", tw, 0.5, 10.0, 4.0)
+    tr["threshold"] = _num(tr, "threshold", tw, 5.0, 50.0, 8.0)
+    tr["dm_max"] = _num(tr, "dm_max", tw, 50.0, 3000.0, 1000.0)
+    tr["dm_window"] = _num(tr, "dm_window", tw, 1.0, 500.0, 60.0)
+    tr["injection_every"] = int(_num(tr, "injection_every", tw, 1, 10000, 75))
+    tr["min_injection_ok"] = _num(tr, "min_injection_ok", tw, 0.5, 1.0, 1.0)
+    tr["coincidence_slack_s"] = _num(tr, "coincidence_slack_s", tw, 0.0, 600.0, 90.0)
+    if tr.get("target_dm") is not None:
+        tr["target_dm"] = _num(tr, "target_dm", tw, 0.0, 3000.0)
+    else:
+        tr["target_dm"] = None
+    if tr["goal"] == "magnetar" and tr["target_dm"] is None:
+        raise RecipeError(f"{tw}.target_dm: a magnetar watch needs the source's DM")
+    if tr.get("external") not in (None, "swpc"):
+        raise RecipeError(f"{tw}.external: null or 'swpc'")
+    tr.setdefault("external", None)
+    r["capture_seconds"] = tr["batch_minutes"] * 60.0
+    r["modes"] = {"STARE": {"label": f"stare {tr['batch_minutes']:g} min + live pulse search", "frequency_switching": False,
+                            "offset_hz": None, "center": None}}
+    r["sequence"] = [{"mode": "STARE", "targets": [t["id"] for t in r["targets"]], "choose": 1}]
+    r.setdefault("analysis", {})
+    return r
+
+
 def load_recipes(base: Path = RECIPES_DIR) -> List[Dict[str, Any]]:
+    """experiments/*.json plus experiments/transient/*.json. The TRANSIENT recipes live in the subfolder so a web
+    server still running the code from before 2026-12-20 (which refuses the kind) does not lose every recipe."""
     out = []
-    for f in sorted(base.glob("*.json")) if base.is_dir() else []:
+    files = (sorted(base.glob("*.json")) + sorted(base.glob("transient/*.json"))) if base.is_dir() else []
+    for f in files:
         raw = json.loads(f.read_text(encoding="utf-8"))
         out.append(validate_recipe(raw))
     out.sort(key=lambda r: (r.get("order", 99), r["id"]))
@@ -238,6 +291,8 @@ def expand_steps(recipe: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 
 def per_point_seconds(recipe: Dict[str, Any], mode: str) -> float:
+    if recipe["kind"] == "TRANSIENT":
+        return recipe["capture_seconds"] + TRANSIENT_POINT_OVERHEAD_S
     import survey
     return survey.per_point_seconds({"capture_seconds": recipe["capture_seconds"], "settle_seconds": recipe["settle_seconds"],
                                      "frequency_switching": bool(recipe["modes"][mode]["frequency_switching"])})
@@ -245,6 +300,8 @@ def per_point_seconds(recipe: Dict[str, Any], mode: str) -> float:
 
 def step_seconds(recipe: Dict[str, Any], step: Dict[str, Any], n_points: Optional[int] = None) -> float:
     n = n_points if n_points is not None else (step["choose"] or len(step["planned_targets"]))
+    if recipe["kind"] == "TRANSIENT":                        # no OBSERVE plan, no REDUCE: the search is live
+        return n * per_point_seconds(recipe, step["mode"])
     return n * per_point_seconds(recipe, step["mode"]) + BATCH_OVERHEAD_S + REDUCE_S_PER_BATCH
 
 
@@ -266,7 +323,12 @@ def _gal_to_icrs(l: float, b: float) -> Tuple[float, float]:
     return float(c.ra.hour) % 24.0, float(c.dec.deg)
 
 
-def fixed_position(t: Dict[str, Any]) -> Tuple[float, float]:
+def fixed_position(t: Dict[str, Any], when: Optional[Time] = None) -> Tuple[float, float]:
+    """RA (h), Dec (deg). The Sun (TRANSIENT recipes) is where it is at `when` (default now) - it moves ~1 deg/day,
+    so one position per batch is enough; the mount tracks it at the solar rate."""
+    if t.get("sun"):
+        s = get_sun(when or Time.now())
+        return float(s.ra.hour) % 24.0, float(s.dec.deg)
     if "l" in t:
         return _gal_to_icrs(t["l"], t["b"])
     return float(t["ra_hours"]) % 24.0, float(t["dec_deg"])
@@ -356,9 +418,10 @@ def resolve_step(recipe: Dict[str, Any], step: Dict[str, Any], location: EarthLo
             resolved.append({"id": tid, "ra_hours": off["ra_hours"], "dec_deg": off["dec_deg"], "l": off["l"], "b": off["b"],
                              "daz_deg": off["daz_deg"]})
         else:
-            ra, dec = fixed_position(t)
+            ra, dec = fixed_position(t, t0)
             l, b = _icrs_to_gal(ra, dec)
-            resolved.append({"id": tid, "ra_hours": round(ra, 6), "dec_deg": round(dec, 6), "l": round(l % 360, 2), "b": round(b, 2)})
+            resolved.append({"id": tid, "ra_hours": round(ra, 6), "dec_deg": round(dec, 6), "l": round(l % 360, 2), "b": round(b, 2)}
+                            | ({"sun": True} if t.get("sun") else {}))
     if not resolved:
         return {"targets": [], "dropped": dropped}
     times = [t0, mid, t0 + timedelta(seconds=dur)]
@@ -373,7 +436,7 @@ def resolve_step(recipe: Dict[str, Any], step: Dict[str, Any], location: EarthLo
         x["alt_now"] = round(float(alts[i, 0]), 1)
         if alts[i].min() < floor:
             dropped.append({"id": x["id"], "reason": f"below {floor:.0f} deg during the batch (lowest {alts[i].min():.0f})"})
-        elif sun_up and sun_sep[i] < recipe["sun_avoid_deg"]:
+        elif sun_up and not x.get("sun") and sun_sep[i] < recipe["sun_avoid_deg"]:
             dropped.append({"id": x["id"], "reason": f"{sun_sep[i]:.0f} deg from the Sun"})
         else:
             keep.append(x)
@@ -398,7 +461,8 @@ def readiness(recipe: Dict[str, Any], location: EarthLocation, now: Optional[Tim
     fixed = [t for t in recipe["targets"] if "same_alt_as" not in t]
     fixed_ids = [t["id"] for t in fixed]
     alias = {t["id"]: (t["same_alt_as"] if "same_alt_as" in t else t["id"]) for t in recipe["targets"]}
-    pos = [fixed_position(t) for t in fixed]
+    pos = [fixed_position(t, t0) for t in fixed]
+    is_sun = np.array([bool(t.get("sun")) for t in fixed])
     coords = SkyCoord(ra=[p[0] * 15 for p in pos] * u.deg, dec=[p[1] for p in pos] * u.deg)
     dt = READY_STEP_MIN * 60.0
     n = int(READY_SCAN_HOURS * 3600 / dt) + 1
@@ -409,7 +473,7 @@ def readiness(recipe: Dict[str, Any], location: EarthLocation, now: Optional[Tim
     good = alts >= floor
     for j, (sc, salt) in enumerate(_sun(times, location)):
         if salt > -2.0:
-            good[:, j] &= coords.separation(sc).deg >= recipe["sun_avoid_deg"]
+            good[:, j] &= (coords.separation(sc).deg >= recipe["sun_avoid_deg"]) | is_sun
     offs, acc = [], 0.0
     for s in steps:
         d = step_seconds(recipe, s)
@@ -986,7 +1050,200 @@ def analyse_line_check(run: Dict[str, Any], pts: List[Dict[str, Any]]) -> Dict[s
                                      "series": [_series(f"{len(pts)} pass(es)", GRID, M)], "xlim": [-200, 250]}]}
 
 
-ANALYSES = {"AB_VELOCITY": analyse_velocity, "ONOFF": analyse_onoff, "TANGENT": analyse_tangent, "LINE_CHECK": analyse_line_check}
+# ================================================================================================== TRANSIENT
+
+def _abs(path: str) -> Path:
+    p = Path(path)
+    return p if p.is_absolute() else ROOT / p
+
+
+def transient_batches(run: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Each TRANSIENT batch that left a summary: {step, dir, summary, candidates (all, from candidates.jsonl)}."""
+    out = []
+    for s in run.get("steps") or []:
+        d = s.get("transient_dir")
+        if not d:
+            continue
+        f = _abs(d) / "summary.json"
+        try:
+            summ = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        cands = []
+        try:
+            for line in (_abs(d) / "candidates.jsonl").read_text().splitlines()[:5000]:
+                if line.strip():
+                    cands.append(json.loads(line))
+        except (OSError, ValueError):
+            pass
+        out.append({"step": s["index"], "dir": d, "summary": summ, "candidates": cands, "target": (s.get("targets") or [{}])[0]})
+    return out
+
+
+def batch_windows(batches: List[Dict[str, Any]]) -> List[Tuple[str, str]]:
+    """[(start_utc, end_utc)] actually recorded, per batch."""
+    out = []
+    for b in batches:
+        sm = b["summary"]
+        st = sm.get("started_utc")
+        if not st or not sm.get("wall_s"):
+            continue
+        t0 = _parse_utc(st)
+        out.append((st, (t0 + timedelta(seconds=float(sm["wall_s"]))).isoformat().replace("+00:00", "Z")))
+    return out
+
+
+def refresh_external(run: Dict[str, Any], fetch=None) -> Optional[Dict[str, Any]]:
+    """SUN-BURST: fetch the SWPC/RSTN 1415 MHz bursts for the batches' window into run["external"] (network;
+    best effort - a failure is recorded, the verdict then says the list is missing). Other recipes: nothing."""
+    tr = run["recipe"].get("transient") or {}
+    if run["recipe"]["kind"] != "TRANSIENT" or tr.get("external") != "swpc":
+        return None
+    wins = batch_windows(transient_batches(run))
+    if not wins:
+        return None
+    if fetch is None:
+        import swpc_events
+        fetch = swpc_events.fetch_bursts
+    try:
+        ext = fetch(min(w[0] for w in wins), max(w[1] for w in wins))
+    except Exception as exc:  # noqa: BLE001
+        ext = {"ok": False, "events": [], "errors": [f"{type(exc).__name__}: {exc}"[:300]], "complete": False}
+    run["external"] = ext
+    return ext
+
+
+def _lc_plot(b: Dict[str, Any], max_points: int = 1500) -> Optional[Dict[str, Any]]:
+    try:
+        lc = np.load(_abs(b["dir"]) / "lightcurve.npy").astype(float)
+        meta = json.loads((_abs(b["dir"]) / "lightcurve.json").read_text())
+    except (OSError, ValueError):
+        return None
+    if lc.size < 2 or not np.isfinite(lc).any():
+        return None
+    med = float(np.nanmedian(lc))
+    k = max(1, int(math.ceil(lc.size / max_points)))
+    n = lc.size // k
+    blk = lc[: n * k].reshape(n, k)
+    cnt = np.isfinite(blk).sum(axis=1)
+    y = np.where(cnt > 0, np.nansum(blk, axis=1) / np.maximum(cnt, 1), np.nan) / (med if med else 1.0)   # all-gap bins: null
+    x = np.arange(n) * k * float(meta["bin_s"]) / 60.0
+    return {"title": f"Band power, batch {b['step'] + 1} ({b['target'].get('id', '?')})", "x_label": "minutes from the batch start",
+            "y_label": "power / median", "series": [{"name": f"{k * float(meta['bin_s']) * 1e3:.0f} ms bins",
+                                                     "x": [round(float(v), 4) for v in x],
+                                                     "y": [round(float(v), 5) if math.isfinite(v) else None for v in y]}]}
+
+
+def analyse_transient(run: Dict[str, Any], pts: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Pre-written verdicts (2026-12-20):
+    every goal   NO_DATA (no chunk recorded) | PIPELINE_DEAD (the fake pulses put into the live data were not found:
+                 no conclusion about the sky can be drawn)
+    solar        VALIDATED (an ALMITA burst inside an SWPC/RSTN 1415 MHz burst +- slack) | MISSED (RSTN lists a
+                 burst while ALMITA was recording and ALMITA saw nothing there) | PENDING_EXTERNAL (no list yet, or
+                 not final) | UNCONFIRMED (ALMITA bursts nobody else lists: local RFI until proven otherwise) |
+                 NOTHING_TO_VALIDATE (quiet Sun, final list: the pipeline is alive, nothing to compare)
+    magnetar     CANDIDATE (DISPERSED event(s) within the DM window - never a detection: one station, 2.4 MHz) |
+                 NOTHING_ABOVE_LIMIT (the usual outcome)"""
+    rc = run["recipe"]
+    tr = rc["transient"]
+    batches = transient_batches(run)
+    chunks = sum(int(b["summary"].get("chunks") or 0) for b in batches)
+    base = {"kind": "TRANSIENT", "goal": tr["goal"], "plots": [], "batches": [], "candidates": [], "external_events": []}
+    if not batches or chunks == 0:
+        return {**base, "verdict": {"code": "NO_DATA", "title": "Nothing recorded",
+                                    "text": "No chunk of raw IQ was searched: rtl_tcp, the tuning or the mount failed before listening."}}
+    rec = sum(float(b["summary"].get("recorded_s") or 0) for b in batches)
+    wall = sum(float(b["summary"].get("wall_s") or 0) for b in batches)
+    inj_n = sum(int(b["summary"].get("injection_tests") or 0) for b in batches)
+    inj_ok = sum(int(b["summary"].get("injection_ok") or 0) for b in batches)
+    clip = max(float(b["summary"].get("clipping_max") or 0) for b in batches)
+    counts: Dict[str, int] = {}
+    for b in batches:
+        for k, v in (b["summary"].get("counts") or {}).items():
+            counts[k] = counts.get(k, 0) + int(v)
+    allc = sorted((c for b in batches for c in b["candidates"]), key=lambda c: -c["snr"])
+    slow = [e for b in batches for e in (b["summary"].get("slow_events") or [])]
+    warnings = []
+    if clip > 1e-3:
+        warnings.append(f"ADC clipping up to {clip:.2%} of the samples: lower the gain (a clipped burst is not measured).")
+    if wall and rec / wall < 0.8:
+        warnings.append(f"Only {rec / wall:.0%} of the time was recorded (gaps between chunks).")
+    if counts.get("NARROWBAND"):
+        warnings.append(f"{counts['NARROWBAND']} narrowband event(s): carriers switching on (RFI), not sky.")
+    res = {**base, "recorded_min": _r(rec / 60, 1), "wall_min": _r(wall / 60, 1), "duty_cycle": _r(rec / wall, 3) if wall else None,
+           "injection_tests": inj_n, "injection_ok": inj_ok, "clipping_max": clip, "counts": counts,
+           "candidates": allc[:20], "slow_events": slow[:50], "fluence_note": batches[0]["summary"].get("fluence_note"),
+           "batches": [{"step": b["step"], "target": b["target"].get("id"), "started_utc": b["summary"].get("started_utc"),
+                        "recorded_s": b["summary"].get("recorded_s"), "duty_cycle": b["summary"].get("duty_cycle"),
+                        "injection": f"{b['summary'].get('injection_ok', 0)}/{b['summary'].get('injection_tests', 0)}",
+                        "candidates": b["summary"].get("candidates"), "slow_events": len(b["summary"].get("slow_events") or []),
+                        "status": b["summary"].get("status")} for b in batches],
+           "plots": [p for p in (_lc_plot(b) for b in batches) if p]}
+    alive = inj_n > 0 and inj_ok / inj_n >= tr["min_injection_ok"]
+    hours = f"{rec / 3600:.1f} h" if rec >= 3600 else f"{rec / 60:.0f} min"
+    if not alive:
+        res["verdict"] = {"code": "PIPELINE_DEAD", "title": f"The search did not find its own test pulses ({inj_ok}/{inj_n})",
+                          "text": "A fake dispersed pulse is put into a copy of the live data every few minutes; it was not recovered. "
+                                  "Nothing about the sky can be concluded from this run: check the SDR (mute? clipping?) and the bench test.",
+                          "warnings": warnings}
+        return res
+    if tr["goal"] == "solar":
+        events = [{"utc": e["utc"], "width_s": e.get("width_s"), "snr": e.get("snr"), "what": "slow"} for e in slow if e.get("utc")]
+        events += [{"utc": c["utc"], "width_s": c["width_ms"] / 1000.0, "snr": c["snr"], "what": "ms"}
+                   for c in allc if c["class"] == "UNDISPERSED" and c.get("utc")]
+        ext = run.get("external") or {}
+        wins = batch_windows(batches)
+        slack = tr["coincidence_slack_s"]
+        inside = []
+        for e in ext.get("events") or []:
+            b0, b1 = _parse_utc(e["begin_utc"]), _parse_utc(e["end_utc"] or e["begin_utc"])
+            if any(b1 >= _parse_utc(w0) - timedelta(seconds=slack) and b0 <= _parse_utc(w1) + timedelta(seconds=slack) for w0, w1 in wins):
+                inside.append(e)
+        res["external_events"] = inside
+        res["external_complete"] = bool(ext.get("complete"))
+        import swpc_events
+        co = swpc_events.coincidences(events, inside, slack)
+        res["coincidences"] = co[:20]
+        n_ev = len(events)
+        if co:
+            e = co[0]["external"]
+            v = {"code": "VALIDATED", "title": f"ALMITA saw a solar burst that {e['observatory']} also saw at 1415 MHz ({e.get('flux_sfu') or '?'} sfu)",
+                 "text": f"{len(co)} coincidence(s) with the SWPC/RSTN list (±{slack:g} s). The transient search sees real solar bursts: "
+                         "the chain from the dish to a candidate is validated on the sky."}
+        elif inside:
+            v = {"code": "MISSED", "title": f"RSTN lists {len(inside)} burst(s) at 1415 MHz while ALMITA recorded; ALMITA saw none of them",
+                 "text": "Check the pointing (was the Sun in the beam?), the gain (clipping?) and the light curve around those times."}
+        elif not ext.get("ok"):
+            v = {"code": "PENDING_EXTERNAL", "title": f"No SWPC list yet ({n_ev} ALMITA event(s))",
+                 "text": "The external list could not be fetched. Run `almita_experiment.py analyse RUN_ID` later: it fetches it again."}
+        elif not ext.get("complete"):
+            v = {"code": "PENDING_EXTERNAL", "title": f"No 1415 MHz burst listed yet ({n_ev} ALMITA event(s))",
+                 "text": "SWPC edits each day's list the next day or later: analyse this run again tomorrow before reading it."}
+        elif n_ev:
+            v = {"code": "UNCONFIRMED", "title": f"{n_ev} ALMITA event(s), none listed by RSTN at 1415 MHz",
+                 "text": "Bursts nobody else saw are local interference until proven otherwise (RFI logs, the microwave, the Pi)."}
+        else:
+            v = {"code": "NOTHING_TO_VALIDATE", "title": f"Quiet Sun: {hours} recorded, no burst listed or seen",
+                 "text": "The pipeline is alive (every test pulse recovered) and RSTN lists no 1415 MHz burst in the window: nothing to validate. "
+                         "1415 MHz bursts are rare (~10 a month in 2025-26, none 11-21..12-19): it takes many hours."}
+    else:
+        inwin = [c for c in allc if c.get("in_dm_window")]
+        res["in_dm_window"] = inwin[:20]
+        if inwin:
+            c = inwin[0]
+            v = {"code": "CANDIDATE", "title": f"{len(inwin)} dispersed event(s) near DM {tr['target_dm']:g}: best S/N {c['snr']:.1f} at DM {c['dm']:.0f}, {c['utc']}",
+                 "text": "A CANDIDATE, never a detection: one station, 2.4 MHz of band (the sweep at DM 333 is ~1.9 ms). Look at the snippet, "
+                         "the RFI around that UTC, and whether CHIME/FRB, STARE2-like stations or an ATel report a burst from the source then."}
+        else:
+            v = {"code": "NOTHING_ABOVE_LIMIT", "title": f"Nothing above the limit in {hours} on {batches[0]['target'].get('id', 'the target')}",
+                 "text": "No dispersed pulse near the source's DM above the threshold. " + (batches[0]["summary"].get("fluence_note") or "")}
+    v["warnings"] = warnings
+    res["verdict"] = v
+    return res
+
+
+ANALYSES = {"AB_VELOCITY": analyse_velocity, "ONOFF": analyse_onoff, "TANGENT": analyse_tangent, "LINE_CHECK": analyse_line_check,
+            "TRANSIENT": analyse_transient}
 
 
 def analyse(run: Dict[str, Any]) -> Dict[str, Any]:
@@ -1004,6 +1261,8 @@ def replay_from_survey(recipe: Dict[str, Any], survey_state: Dict[str, Any], *, 
     """Build a REPLAY run from the batches a SURVEY already captured and reduced (e.g. the 19-11 SMC ON/OFF) so the
     recipe's analysis and verdict can be tried on real data. Points map to the recipe's fixed targets by position;
     for ON/OFF any other survey tile is an OFF; the mode is the recipe mode with the same switching settings."""
+    if recipe["kind"] == "TRANSIENT":
+        raise RecipeError("a TRANSIENT recipe cannot be replayed from a SURVEY (it needs raw IQ: transient_watch.py --iq-file)")
     run = new_run(recipe, open_sky_confirmed=True, replay_of=survey_state["survey_id"],
                   note=f"replay of SURVEY {survey_state['survey_id']} (its own order and OFFs, not this recipe's)")
     fixed = [(t["id"], *fixed_position(t)) for t in recipe["targets"] if "same_alt_as" not in t]
@@ -1127,7 +1386,8 @@ def recipes_with_readiness(base: Path = RECIPES_DIR, cache_s: float = 60.0) -> L
         out.append({"id": r["id"], "name": r["name"], "kind": r["kind"], "question": r["question"], "why": r["why"],
                     "targets": r["targets"], "modes": {k: v["label"] for k, v in r["modes"].items()},
                     "cycles": r["cycles"], "steps": len(r["sequence"]) * r["cycles"], "capture_seconds": r["capture_seconds"],
-                    "min_altitude_deg": r["min_altitude_deg"], "analysis": r["analysis"], "readiness": rd,
+                    "min_altitude_deg": r["min_altitude_deg"], "analysis": r["analysis"], "transient": r.get("transient"),
+                    "readiness": rd,
                     "pending_after": after, "last_run": last})
     _READY_CACHE.update(t=time.monotonic(), data=out)
     return out

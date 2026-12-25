@@ -43,8 +43,14 @@ DEFAULTS: Dict[str, Any] = {
     "check_centre_every_batch": True,
     "allow_simulator": False,     # a survey of the real sky waits while the header's mount selector is on SIM
     "site_lat_deg": None, "site_lon_deg": None,   # simulate/plan for another site (Petorca); None = observer_config
+    # 120 s per point (operator 2026-12-22, after trying 60 s): one setting for every tile of a survey
     "capture_seconds": 120.0, "settle_seconds": 2.0,
-    "frequency_switching": True, "frequency_switching_offset_hz": None, "frequency_switching_center": None,
+    # keep_iq False (operator 2026-12-22): once a batch's REDUCE has a master spectrum for a point, that point's raw IQ
+    # (~170 MB/min) is deleted and only the spectra stay (data/reduced/...). True keeps every IQ file.
+    "keep_iq": False,
+    # "hi4pi" (operator 2026-12-22): each tile tuned where OBSERVE's suggestion (GASS/HI4PI south, model elsewhere)
+    # puts the hydrogen for that direction, at the survey's one switch offset - see fswitch_center.plan_point
+    "frequency_switching": True, "frequency_switching_offset_hz": None, "frequency_switching_center": "hi4pi",
     # explicit galactic targets [{"id", "l", "b"}] instead of rings (2026-11-19: the Galactic Centre / rotation-curve
     # experiment). The FIRST target becomes the check tile "C" that opens every batch; spacing_deg is then only the
     # matching tolerance (a reduced point counts for a target within 0.5 x spacing).
@@ -131,10 +137,10 @@ def new_survey(survey_id: str, name: str, **params: Any) -> Dict[str, Any]:
     unknown = set(params) - set(DEFAULTS)
     if unknown:
         raise SurveyError(f"unknown survey parameter(s): {sorted(unknown)}")
-    checks = [("radius_deg", 0.0, 90.0), ("spacing_deg", 1.0, 30.0), ("passes", 1, 50), ("min_altitude_deg", 5.0, 80.0),
+    checks = [("radius_deg", 0.0, 180.0), ("spacing_deg", 1.0, 30.0), ("passes", 1, 50), ("min_altitude_deg", 5.0, 80.0),
               ("sun_avoid_deg", 0.0, 120.0), ("batch_points", 1, 30), ("capture_seconds", 4.0, 1800.0),
               ("settle_seconds", 0.0, 60.0), ("centre_ra_hours", 0.0, 24.0), ("centre_dec_deg", -90.0, 90.0)]
-    for key in ("check_centre_every_batch", "allow_simulator", "frequency_switching"):
+    for key in ("check_centre_every_batch", "allow_simulator", "frequency_switching", "keep_iq"):
         if not isinstance(d[key], bool):
             raise SurveyError(f"{key}: must be true or false")
     for key, lo, hi in (("site_lat_deg", -90.0, 90.0), ("site_lon_deg", -180.0, 180.0)):
@@ -432,11 +438,16 @@ def service_action(action: str) -> Dict[str, Any]:
     return {"action": action, **service_state()}
 
 
-def status_snapshot(base: Path = SURVEYS_DIR) -> Dict[str, Any]:
-    """What STATUS shows: the active survey, its progress, the pilot, the unit, and every tile (position, passes,
-    mean reading) - no spectra, small enough to poll."""
-    sid = active_id(base)
-    out: Dict[str, Any] = {"active_id": sid, "service": service_state(), "surveys": list_surveys(base)}
+def status_snapshot(base: Path = SURVEYS_DIR, survey_id: Optional[str] = None) -> Dict[str, Any]:
+    """What STATUS / SURVEY show: a survey (the active one, or survey_id when the SURVEY page's selector asks for
+    another), its progress, the pilot, the unit, and every tile (position, passes, mean reading) - only the survey's
+    own data, never a session's; no spectra, small enough to poll."""
+    active = active_id(base)
+    sid = survey_id or active
+    if survey_id is not None and not _ID_RE.match(survey_id):
+        raise SurveyError("survey_id: letters, digits, - and _ only (max 48)")
+    out: Dict[str, Any] = {"active_id": active, "service": service_state(), "surveys": list_surveys(base),
+                           "is_active": sid is not None and sid == active}
     if not sid:
         return out
     try:
@@ -465,12 +476,88 @@ def status_snapshot(base: Path = SURVEYS_DIR) -> Dict[str, Any]:
     last = batches[-1] if batches else None
     out.update({
         "survey_id": sid, "name": st["name"], "created_utc": st["created_utc"],
-        "definition": {k: d[k] for k in ("centre_ra_hours", "centre_dec_deg", "radius_deg", "spacing_deg", "passes",
-                                          "min_altitude_deg", "sun_avoid_deg", "batch_points", "capture_seconds",
-                                          "allow_simulator")},
+        "definition": {k: d.get(k, DEFAULTS.get(k)) for k in ("centre_ra_hours", "centre_dec_deg", "radius_deg", "spacing_deg", "passes",
+                                          "min_altitude_deg", "sun_avoid_deg", "batch_points", "capture_seconds", "keep_iq",
+                                          "allow_simulator", "frequency_switching", "frequency_switching_center",
+                                          "frequency_switching_offset_hz", "settle_seconds")},
         "progress": {**progress(st), "behind_sun": sum(1 for t in tiles if t["behind_sun"] and t["passes_done"] < int(d["passes"]))},
         "pilot": st.get("pilot"), "tiles": tiles,
         "last_batch": {k: last.get(k) for k in ("batch_id", "status", "planned_utc", "ended_utc", "campaign_id",
                                                  "credited", "missed", "reason", "error", "mount")} if last else None,
     })
     return out
+
+
+# ------------------------------------------------------------------------------------------------------ SURVEY page
+# operator 2026-12-22: "un botón que diga crear survey, y una caja desplegable donde seleccione el survey, que se cargará
+# con avance y también que dé la opción de iniciar/continuar". Creating never overwrites; selecting = activating, refused
+# while the pilot runs (its batch would change survey under it).
+
+WEB_CREATE_KEYS = ("centre_ra_hours", "centre_dec_deg", "radius_deg", "spacing_deg", "passes", "min_altitude_deg",
+                   "sun_avoid_deg", "batch_points", "capture_seconds", "allow_simulator", "keep_iq",
+                   "frequency_switching_center", "frequency_switching_offset_hz")
+
+
+# operator 2026-12-22: "el survey es para todo el cielo po, pa' qué tanto parámetro, pa' eso hago una sesión". A survey
+# made from the SURVEY page is ALWAYS this recipe - the whole sky the site can reach - so every survey is uniform and
+# comparable; only its id, name, simulator flag and IQ choice are the operator's.
+WHOLE_SKY = {"centre_ra_hours": 0.0, "centre_dec_deg": -90.0, "spacing_deg": 7.5, "passes": 1, "min_altitude_deg": 25.0,
+             "sun_avoid_deg": 35.0, "batch_points": 6, "capture_seconds": 120.0, "settle_seconds": 2.0,
+             "frequency_switching": True, "frequency_switching_center": "hi4pi", "frequency_switching_offset_hz": None}
+
+
+def whole_sky_radius_deg(site_lat_deg: float, min_altitude_deg: float) -> float:
+    """Rings around the south celestial pole out to the highest Dec that culminates above the pilot's real floor
+    (min_altitude + ALT_MARGIN_DEG) at the site - a ring that never clears that floor would stay owed forever
+    (Survey_SIM 2026-12-23: the Dec +30 ring peaked at 26.6 deg against a 27 deg floor)."""
+    return round(min(180.0, site_lat_deg + 180.0 - (min_altitude_deg + ALT_MARGIN_DEG)), 3)
+
+
+def whole_sky_recipe(min_altitude_deg: Optional[float] = None, observer_config_path: str = "observer_config.json") -> Dict[str, Any]:
+    """The one recipe; only the lowest altitude is the operator's (operator 2026-12-22: "eso sí es importante") - it
+    sets how far north the survey reaches."""
+    cfg = json.loads((Path(__file__).resolve().parent / observer_config_path).read_text(encoding="utf-8"))["observer"]
+    lat = float(cfg["latitude_deg"])
+    alt = WHOLE_SKY["min_altitude_deg"] if min_altitude_deg is None else float(min_altitude_deg)
+    top = math.floor(abs(lat) - ALT_MARGIN_DEG)    # the pole tile sits at |lat| all day: above this it is never reachable
+    if not (math.isfinite(alt) and 5.0 <= alt <= top):
+        raise SurveyError(f"min_altitude_deg: must be a number in [5, {top}] (the pole is at {abs(lat):.1f} deg here)")
+    radius = whole_sky_radius_deg(lat, alt)
+    return {**WHOLE_SKY, "min_altitude_deg": alt, "radius_deg": radius, "site": cfg.get("name"), "site_lat_deg": lat,
+            "dec_max_deg": round(-90.0 + radius, 2)}
+
+
+def web_create(body: Dict[str, Any], base: Path = SURVEYS_DIR) -> Dict[str, Any]:
+    sid = str(body.get("survey_id") or "").strip()
+    name = str(body.get("name") or "").strip()[:120] or sid
+    params = body.get("params") or {}
+    unknown = set(params) - set(WEB_CREATE_KEYS)
+    if unknown:
+        raise SurveyError(f"unknown survey parameter(s): {sorted(unknown)}")
+    if body.get("whole_sky"):
+        r = whole_sky_recipe(params.get("min_altitude_deg"))
+        params = {**{k: v for k, v in r.items() if k in DEFAULTS},
+                  "allow_simulator": bool(params.get("allow_simulator", False)), "keep_iq": bool(params.get("keep_iq", False))}
+    st = new_survey(sid, name, **params)
+    if (survey_dir(sid, base) / "survey.json").exists():
+        raise SurveyError(f"survey {sid} already exists - choose another id (nothing was overwritten)")
+    if not st["tiles"]:
+        raise SurveyError("that region has no tiles - check the centre and radius")
+    if st["definition"].get("frequency_switching_center") is not None:
+        import fswitch_center
+        fswitch_center.parse_centre(st["definition"]["frequency_switching_center"])     # raises on a bad value
+    if st["definition"].get("frequency_switching_offset_hz") is not None:
+        import fswitch_center
+        st["definition"]["frequency_switching_offset_hz"] = fswitch_center.parse_offset_hz(
+            st["definition"]["frequency_switching_offset_hz"])
+    save(st, base)
+    return {"survey_id": sid, "tiles": len(st["tiles"]), **progress(st)}
+
+
+def web_select(survey_id: str, base: Path = SURVEYS_DIR) -> Dict[str, Any]:
+    if not _ID_RE.match(survey_id or "") or not (survey_dir(survey_id, base) / "survey.json").exists():
+        raise SurveyError(f"no survey {survey_id!r}")
+    if survey_id != active_id(base) and service_state().get("active"):
+        raise RuntimeError("the survey pilot is running - STOP it before choosing another survey")
+    set_active(survey_id, base)
+    return {"active_id": survey_id}

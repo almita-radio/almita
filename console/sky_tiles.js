@@ -157,7 +157,7 @@
       const [x, y] = project(l, b); ctx.fillText(t, x, y + dy); ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill();
     }
     ctx.restore();
-    drawSurvey();
+    // operator 2026-12-22: surveys live on their own page (SURVEY) with their own map - this map is the SESSIONS' sky only
   }
 
   // SURVEY (2026-11-19): the active survey drawn on the SAME 2.5 deg board as the measured tiles (operator: the

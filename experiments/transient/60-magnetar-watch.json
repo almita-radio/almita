@@ -1,0 +1,27 @@
+{
+  "id": "MAGNETAR-WATCH",
+  "order": 60,
+  "name": "Magnetar watch: SGR 1935+2154 (1 h)",
+  "kind": "TRANSIENT",
+  "question": "Does the magnetar SGR 1935+2154 send a burst bright enough for ALMITA while we listen?",
+  "why": "SGR 1935+2154 is the only source known to have sent a radio burst bright enough for a 90 x 60 cm dish: FRB 200428 (28 April 2020, ~1.5 MJy ms at 1.4 GHz), about four times ALMITA's estimated 10-sigma limit (~0.4 MJy ms for 1 ms; assumed A_eff 0.3 m2 and Tsys 200 K, no absolute calibration yet). It bursts in active spells: start this when an ATel/GCN says it is active. From Santiago it rises to 35 deg and spends ~5 h a day above 25 deg; in December-March only by day (it is ~55 deg from the Sun), at night from April. Three 20-minute stares, DM 0-1000 searched, events within DM 332.7 +- 60 flagged. Run SUN-BURST first: if the search does not see the Sun burst, it will not see a magnetar.",
+  "after": ["SUN-BURST"],
+  "targets": [
+    {"id": "SGR1935", "ra_hours": 19.582111, "dec_deg": 21.896667}
+  ],
+  "cycles": 3,
+  "min_altitude_deg": 25,
+  "sun_avoid_deg": 35,
+  "transient": {
+    "goal": "magnetar",
+    "batch_minutes": 20,
+    "chunk_seconds": 4,
+    "threshold": 8,
+    "dm_max": 1000,
+    "target_dm": 332.7,
+    "dm_window": 60,
+    "injection_every": 75,
+    "external": null
+  },
+  "analysis": {}
+}
