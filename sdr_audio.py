@@ -40,7 +40,7 @@ OUT_BINS = 2048                      # the capture's spectrum (main_rfi_mask_lat
 EDGE_FRACTION = 0.05                 # band edges (RTL roll-off) flagged out of "inner", as rfi_mask does
 DC_HALF_HZ = 3000.0                  # the DC spike at the tuning centre: blanked
 UNIT = "almita-sdr-audio.service"
-OTHER_SAMPLERS = ("transit_logger.py",)
+OTHER_SAMPLERS = ("transit_logger.py", "allan_logger.py")
 
 
 def utcnow() -> str:

@@ -11,10 +11,10 @@ Status: **FROZEN / PASS.** This file closes the web hardening and polish pass. D
 | | |
 |---|---|
 | branch | `web-polish-v1` |
-| commit before the pass | `864e59a` (SCIENCE forensics indoor bench) |
-| final web commit | `23f9b5b` |
-| files changed by the pass | 25 (backend glue, `console/`, three web docs, three test files, one docs index row); listing: `git diff --name-only 864e59a 23f9b5b` |
-| local divergence from `origin/main` | at `23f9b5b`: **ahead 6 / behind 7**; with this freeze commit on top: **ahead 7 / behind 7** (both measured after `git fetch`). The 7 remote-only commits touch only `docs/site/index.html` and the Google verification file. **No rebase, merge or reset was done; publication/site reconciliation is a separate, later step.** |
+| commit before the pass | `b3a2f55` (SCIENCE forensics indoor bench) |
+| final web commit | `91d51b7` |
+| files changed by the pass | 25 (backend glue, `console/`, three web docs, three test files, one docs index row); listing: `git diff --name-only b3a2f55 91d51b7` |
+| local divergence from `origin/main` | at `91d51b7`: **ahead 6 / behind 7**; with this freeze commit on top: **ahead 7 / behind 7** (both measured after `git fetch`). The 7 remote-only commits touch only `docs/site/index.html` and the Google verification file. **No rebase, merge or reset was done; publication/site reconciliation is a separate, later step.** |
 | pushed | no |
 | real hardware used (INDI, MAIN/RFI SDR, mount, `capture.py`, calibration, alignment) | **NO**: every test and screenshot uses mocks or stubs |
 
@@ -92,12 +92,12 @@ Total: 234 PASS, 1 FAIL (per-file runs, last verified at this freeze).
 `tests/test_orchestrator_web.py::test_plan_end_to_end_reflects_resolved_core_output` asks the planner for RA 6 h / Dec -30 deg and expects a `PASS` visibility. The planner (core, not the web layer) answers
 "predicted minimum altitude ... falls below planning floor" whenever that part of the sky is below the horizon, so the test depends on the time of day.
 
-* It **reproduces on a clean checkout of `864e59a`** (before this pass), verified from a `git archive` copy of that commit.
+* It **reproduces on a clean checkout of `b3a2f55`** (before this pass), verified from a `git archive` copy of that commit.
 * It is **not a regression introduced by WEB POLISH V1**, and it was deliberately **not modified** here (fixing it needs a time-independent spec or a frozen clock: a separate change).
 
 ## Frozen core (verified unchanged)
 
-No file changed between `864e59a` and `23f9b5b`, and the working tree is clean, for: `reduce_engine`, `science_engine`, `science_forensics`, `capture.py`, `observation_orchestrator.py`, `sdr_capture.py`, `indi_telescope_control.py`, `systemd/`, `examples/science_forensics_experiment.yaml`.
+No file changed between `b3a2f55` and `91d51b7`, and the working tree is clean, for: `reduce_engine`, `science_engine`, `science_forensics`, `capture.py`, `observation_orchestrator.py`, `sdr_capture.py`, `indi_telescope_control.py`, `systemd/`, `examples/science_forensics_experiment.yaml`.
 
 ## Performance (recorded, not re-optimised)
 

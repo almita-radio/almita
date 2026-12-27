@@ -7,7 +7,7 @@ OBSERVE -> REDUCE -> SCIENCE -> PRESENTATION (future, web/PNG/reports)
 ```
 
 SCIENCE's only input is one REDUCE session directory (frozen at commit
-`2afc4c5`, see `docs/REDUCE_V1_FREEZE.md`). It must be possible to run
+`8460ff9`, see `docs/REDUCE_V1_FREEZE.md`). It must be possible to run
 SCIENCE on a machine that has ONLY that REDUCE session copied onto it -
 no `data/mosaic/`, no RAW IQ, no OBSERVE/CALIBRATE/ALIGN runtime state,
 no hardware. If SCIENCE ever needs to open a raw HDF5, the architecture

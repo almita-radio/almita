@@ -1,7 +1,7 @@
 # REDUCE V1: SCIENTIFICALLY ACCEPTED / CONTRACT FROZEN
 
 Status: **FROZEN**, second pass, against `reduce_engine` as committed at
-`9cf7dd7` plus the uncommitted second-pass work integrated by this
+`5858fcd` plus the uncommitted second-pass work integrated by this
 document's own commit. Evidence for every claim below lives in
 `docs/REDUCE_ACCEPTANCE.md` (the full validation writeup) and the test
 suite (`test_reduce_*.py`, 189 tests). This document is the frozen
@@ -145,10 +145,10 @@ because that was independently re-confirmed clean, not assumed.
 
 That document (written by the concurrent session) attributes a sigma-clip
 "swamping" fix and an `equal_weight`/NaN-uncertainty fix to
-`reduce_engine/averaging.py` in this pass. `git diff` against `9cf7dd7`
+`reduce_engine/averaging.py` in this pass. `git diff` against `5858fcd`
 shows **zero changes** to that file - the robust median/MAD outlier
 detector and the per-method `usable` mask it describes are already
-exactly what's committed at `9cf7dd7`. Either that fix was already part
+exactly what's committed at `5858fcd`. Either that fix was already part
 of the first pass, or the description is inaccurate; either way, no code
 change exists to attribute to this pass. What's independently verified
 instead: the code **currently at HEAD already behaves correctly** -

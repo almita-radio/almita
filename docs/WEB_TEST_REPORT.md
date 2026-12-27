@@ -1,6 +1,6 @@
 # ALMITA web hardening: test report
 
-Branch `web-polish-v1` (from `864e59a`). No live hardware was used: INDI, MAIN/RFI SDR, the mount, `capture.py`, calibration and alignment are mocked or stubbed in every test and in every
+Branch `web-polish-v1` (from `b3a2f55`). No live hardware was used: INDI, MAIN/RFI SDR, the mount, `capture.py`, calibration and alignment are mocked or stubbed in every test and in every
 screenshot. Chromium (already required by the console tests) runs the real pages headless with a stubbed `fetch`.
 
 ## Results
@@ -15,7 +15,7 @@ screenshot. Chromium (already required by the console tests) runs the real pages
 | `tests/test_almita_orchestrator_server.py`, `tests/test_dashboard.py` | 3 + 11 | pass |
 
 **Pre-existing failure, not caused by this pass:** `test_plan_end_to_end_reflects_resolved_core_output` plans RA 6 h / Dec -30 deg and the planner refuses it when that sky is below the horizon
-("predicted minimum altitude ... below planning floor"): it fails identically on the untouched `864e59a` tree (verified from a `git archive` copy) whenever it is run in the evening UTC. It needs a time-independent spec or a frozen clock.
+("predicted minimum altitude ... below planning floor"): it fails identically on the untouched `b3a2f55` tree (verified from a `git archive` copy) whenever it is run in the evening UTC. It needs a time-independent spec or a frozen clock.
 
 **Contract changes covered by updated tests:** `POST /api/observe/start` with a `resolved_plan_path` that is not `data/mosaic/<campaign>/observation_resolved.json` is now **400** (was a 500 `FileNotFoundError` or, worse, an arbitrary file read).
 

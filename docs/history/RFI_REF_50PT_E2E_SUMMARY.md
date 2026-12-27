@@ -5,7 +5,7 @@ completo (HDF5, logs, timing CSV, snapshots de runtime, muestras de recursos)
 vive fuera de git en `data/rfi_ref_50pt_field_e2e/` (gitignored) y se
 preserva intacto en disco.
 
-Base de partida: commit `5b73ee1` (DC-spike suppression para RFI_REF +
+Base de partida: commit `88b6e66` (DC-spike suppression para RFI_REF +
 Antenna A interpolated preview).
 
 ## Grid y sesión

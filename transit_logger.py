@@ -48,7 +48,7 @@ WINDOW_MIN = 180                       # what the page shows at most
 FIELDS = ("utc", "status", "power_db", "power_lin", "clipping_fraction", "adc_std_codes", "gain_db",
           "sun_alt_deg", "sun_az_deg", "pi_temp_c", "error")
 SDR_PROCESSES = ("capture.py", "local_rfi_check.py", "lobe_transit.py",    # SDR users outside the web job list
-                 "fswitch.py", "fswitch_settle.py")
+                 "fswitch.py", "fswitch_settle.py", "allan_logger.py")
 
 
 SPECTRUM_NFFT = 8192                   # same frame length as rfi_mask / REDUCE: 293 Hz bins at 2.4 MS/s
@@ -132,14 +132,26 @@ def code_commit() -> Optional[str]:
 
 
 def sdr_process_busy() -> Optional[str]:
-    """An SDR-using program started outside the web job list (capture.py, a manual fswitch.py...), never this process."""
-    me = os.getpid()
+    """An SDR-using program started outside the web job list (capture.py, a manual fswitch.py...), never this process
+    nor its ancestors (the shell or systemd-run that launched it carries the same command line)."""
+    mine = _self_and_ancestors()
     for name in SDR_PROCESSES:
         r = subprocess.run(["pgrep", "-f", f"python[0-9.]* .*{name}"], capture_output=True, text=True)
         pids = (r.stdout or "").split()
-        if r.returncode == 0 and (not pids or any(int(p) != me for p in pids)):
+        if r.returncode == 0 and (not pids or any(int(p) not in mine for p in pids)):
             return name
     return None
+
+
+def _self_and_ancestors() -> set:
+    pids, pid = set(), os.getpid()
+    while pid > 1 and pid not in pids:
+        pids.add(pid)
+        try:
+            pid = int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            break
+    return pids
 
 
 def sdr_busy(ignore_job_id: Optional[str] = None) -> Optional[str]:

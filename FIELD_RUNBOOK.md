@@ -272,8 +272,8 @@ No hay pasos adicionales de hardware documentados más allá de esto.
 *(NO BLOCKER FOR CONSOLE V1 — VERIFY OPERATIONALLY DURING FIELD USE)* — estado revisado 2026-10-13 (BL-050 en
 `docs/BACKLOG.md`):
 
-- ~~`mount_control.py` `connect()` sin `await`~~ — corregido (5ee573a).
-- ~~Dec negativa en la CLI de `mount_control.py`~~ — corregido (7b2eefb): acepta `-33:27:00` y `-33.4`.
+- ~~`mount_control.py` `connect()` sin `await`~~ — corregido (3f08e60).
+- ~~Dec negativa en la CLI de `mount_control.py`~~ — corregido (c42bfc6): acepta `-33:27:00` y `-33.4`.
 - ~~visibility TOCTOU~~ — capture.py recalcula la altitud al momento del GOTO y difiere el punto si no cumple.
 - ~~console header Gain/Bias-T histórico~~ — ya no existe ese texto fijo.
 - ~~CSV de sesión/mosaic no atómico~~ — capture.py escribe vía `.csv.tmp` + `os.replace`.
@@ -281,7 +281,7 @@ No hay pasos adicionales de hardware documentados más allá de esto.
 - ~~INDI process lock~~ — resuelto 2026-10-15: `mount_lock.py`; el primer GOTO/SYNC/tracking ON de un proceso reclama la montura (flock en `data/runtime/mount.lock`) y otro proceso no puede moverla; parar nunca lo necesita. Emergencia: `ALMITA_MOUNT_LOCK=off`
 - ~~`sdr_capture.configure(gain='auto')` como valor por omisión~~ — resuelto 2026-10-15: sin ganancia explícita lanza error
 - ~~duplicación de lectores DS18B20~~ — resuelto 2026-10-15: `telemetry_summary` usa `temperature_sensors.DS18B20Reader` (con CRC y un reintento)
-- ~~`FLUJO_COMPLETO.md` desactualizado~~ — marcado como documento histórico (7b2eefb)
+- ~~`FLUJO_COMPLETO.md` desactualizado~~ — marcado como documento histórico (c42bfc6)
 - `README.md` con referencias desactualizadas — **abierto**; se resuelve al unir con `main` (BL-035)
 
 ## 15. EMERGENCY PRINCIPLE

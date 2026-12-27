@@ -1,7 +1,7 @@
 # SCIENCE V1 - Acceptance evidence (second pass)
 
 Question of this pass: *can we trust the LEVEL 2 products scientifically?* Everything below was measured on this Pi
-(single driver, runs executed sequentially). Foundation commit `fd9ca3a`; REDUCE (`2afc4c5`) untouched (`git diff` on
+(single driver, runs executed sequentially). Foundation commit `ec45325`; REDUCE (`8460ff9`) untouched (`git diff` on
 `reduce_engine/` and `almita_reduce.py` is empty). Reproduce with `pytest tests/test_science_*.py -s` (tables print) and
 `scripts/validation/science_acceptance_measure.py`.
 

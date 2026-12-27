@@ -1,7 +1,7 @@
 # SCIENCE FORENSICS FIELD RUNBOOK
 
 Operator pack for the experiment designed in `docs/SCIENCE_FORENSICS_EXPERIMENT_RUNBOOK.md` (plan `examples/science_forensics_experiment.yaml`,
-commit `02b8e5a`). The plan and the three CSVs are **official, immutable inputs**: this pack never regenerates or edits them.
+commit `54c1f85`). The plan and the three CSVs are **official, immutable inputs**: this pack never regenerates or edits them.
 
 **Status of this pack: READY FOR LIVE PREFLIGHT.** It becomes READY FOR FIELD only when `status` says so after a real `preflight` PASS
 (fresh, same plan/CSV/observer_config/commit). Nothing in this pack has run against hardware. The plan file's own wording "READY FOR FIELD"

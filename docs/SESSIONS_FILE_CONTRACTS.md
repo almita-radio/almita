@@ -26,7 +26,7 @@ Estudio hecho el 2026-10-21 en solo lectura sobre el `data/` del Pi (55 campaña
 | `mosaic.csv` | 55/55 | una fila por punto: `capture_status`, `start_time`/`end_time` (UTC), `grid_row`/`grid_col`, alt/az, errores | el estado de cada punto lo **declara** el orquestador; el catálogo no abre los HDF5 |
 | `data/iq/<iq_session_dir>/` | 31/55 | las capturas `.h5` y `session_identity.json` | **las 31 campañas con carpeta de captura tienen `session_identity.json`**; una tiene `data/iq/` vacío (2026-10-17 07:02, sin capturas) y las 23 restantes no tienen `data/iq/`: son planes que nunca capturaron |
 | `capture_timing_<YYYYMMDD_HHMMSS>.csv` | las que capturaron | el `session_id` de `capture.py` (identificador de captura) | |
-| `stop_report.json` | 8 | parada del operador: fase, punto interrumpido, parada de la montura | desde `3bfeb98` |
+| `stop_report.json` | 8 | parada del operador: fase, punto interrumpido, parada de la montura | desde `94dc76b` |
 | `orchestrator_capture.log` | 32/55 | la línea `Mount  LX200 OnStep` / `Mount  Telescope Simulator` | la campaña del 2026-10-17 07:02 tiene log pero ninguna captura: la pausó la regla de seguridad de la montura (estado NO_CAPTURE) |
 | `quicklook/` | las que capturaron | PNG guardados, `session_waterfall_state.json` (fuente del stack 3D), `points/<n>/` | vistas anteriores a BL-063/BL-067 conservan su aspecto viejo |
 | `observer_config.json`, `rfi_ref/`, `gain_pilot_state.json` | algunas | contexto | `observer_config` → `hardware.sdr_device` es una etiqueta fija (ver decisión 4) |
