@@ -2,7 +2,7 @@
 
 **De la preparación del equipo a REDUCE y SCIENCE, con la versión instalada.**
 
-Versión del software: rama `web-polish-v1`, código de producto en el commit `e696038` (2026-10-13). Revisado el
+Versión del software: rama `web-polish-v1`, código de producto en el commit `3e6a2a5` (2026-10-13). Revisado el
 2026-10-12 y el 2026-10-13 contra el código, la web y las sesiones reales guardadas en `data/`. El servidor web
 corre ese mismo build desde su reinicio del 2026-10-13 a las 15:19 UTC (lo dice el pie de cada página). Este es
 un **primer borrador**.

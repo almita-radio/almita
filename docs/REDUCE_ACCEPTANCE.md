@@ -2,10 +2,10 @@
 
 This document records the second-pass validation/hardening/measurement/
 comparison campaign against `reduce_engine` as it stood at commit
-`9cf7dd7`, and the evidence behind the FREEZE decision in
+`5858fcd`, and the evidence behind the FREEZE decision in
 `docs/REDUCE_V1_FREEZE.md`.
 
-## Audit of 1b2d014..9cf7dd7 (before any new work)
+## Audit of e570e18..5858fcd (before any new work)
 
 Grepped for: hardcoded paths/campaign ids, network access, hardware
 imports, side effects, implicit randomness, timezone assumptions,

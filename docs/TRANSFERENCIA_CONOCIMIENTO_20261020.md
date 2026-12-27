@@ -26,7 +26,7 @@ Resumen del trabajo de Felipe con Claude, para quedar al día. Horas en hora de 
 
 ## 3. Software
 
-- Repo `almita-radio/almita`, rama **`web-polish-v1`**, al día con GitHub (último commit 6b0674d). Ese día se subieron 12 commits, uno por tema:
+- Repo `almita-radio/almita`, rama **`web-polish-v1`**, al día con GitHub (último commit dd422f0). Ese día se subieron 12 commits, uno por tema:
   - temperaturas;
   - invalidación de perfiles;
   - botón del LNA (Bias-T);
@@ -39,7 +39,7 @@ Resumen del trabajo de Felipe con Claude, para quedar al día. Horas en hora de 
   - una entrada del backlog y un arreglo de test.
 - **Tests:** suite completa ~2740, todos pasan (20 oct).
 - **Web:** `http://192.168.1.165:8088/`, usuario `felipe`. Páginas: OBSERVE, CALIBRATE, ALIGN, LOBE, PIPELINE, REDUCE, SCIENCE, STATUS, DESKTOP.
-- **Módulos "congelados":** `capture.py` y `observation_orchestrator.py` tienen un candado de tests. Cualquier cambio necesita el OK de Felipe y actualizar la versión fijada en `scripts/science_forensics_field.py`. Hoy están fijados en 72fd7cf y 8b0659e.
+- **Módulos "congelados":** `capture.py` y `observation_orchestrator.py` tienen un candado de tests. Cualquier cambio necesita el OK de Felipe y actualizar la versión fijada en `scripts/science_forensics_field.py`. Hoy están fijados en 0ad0ff4 y 933488a.
 - Las ramas `science-forensics-v1` (análisis forense, experimento y kit de campo) son **locales, no subidas**.
 - `data/` no se sube a git: capturas, perfiles y análisis viven solo en el Pi.
 

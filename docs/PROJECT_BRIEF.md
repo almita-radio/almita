@@ -78,7 +78,7 @@ Todas las filas están implementadas y desplegadas, salvo donde se indica.
 | **MONITOR** (sesión, quicklook, RFI, stack 3D, cámara, log) | sí: navegador headless; relay de la cámara con cámara simulada | sí: stack 3D con datos reales | sí: usado en vivo. | Cámara: 503 intermitente (3 de 6 pedidos entre el 10-08 y el 10-13). Defecto del relay corregido y desplegado el 2026-10-13; el stream respondió bien tras el reinicio. La causa del lado de la cámara no se puede ver desde el Pi (BL-054). |
 | **REDUCE** (nivel 0 → nivel 1, RELATIVE, LSRK) | sí | sí: cinco reducciones, la última el 2026-10-08 sobre la sesión de 100 puntos | — | Motor congelado. Topocentric exige los mismos metadatos que LSRK (BL-036). Las dos sesiones del 10-08 por la tarde no están reducidas. |
 | **SCIENCE** (mapas A, B y C; LOO; exportes) | sí | sí: 400/400 puntos, calidad GOOD, pico de 1.03 GB; y la sesión de 100 puntos | — | Motor congelado. B y C interpolan: más píxeles no es más resolución. Depende del haz provisional. |
-| **Servicios** (cuatro unidades systemd) | sí | — | sí: activas y habilitadas. `almita-observe-api` reiniciado el 2026-10-13 15:19 UTC con el build `e696038`; los otros tres corren desde el 2026-10-08. Unidades instaladas idénticas a `systemd/`. | Ninguna diferencia entre el servidor y el código de la rama (§4). |
+| **Servicios** (cuatro unidades systemd) | sí | — | sí: activas y habilitadas. `almita-observe-api` reiniciado el 2026-10-13 15:19 UTC con el build `3e6a2a5`; los otros tres corren desde el 2026-10-08. Unidades instaladas idénticas a `systemd/`. | Ninguna diferencia entre el servidor y el código de la rama (§4). |
 | **Manual cortapalos** | — | revisado contra código y `data/` el 2026-10-12 y el 2026-10-13 | no: nunca se hizo el recorrido completo siguiéndolo | BL-033. Falta el procedimiento de Ekos. |
 
 Orden de operación, por dependencias reales:
@@ -96,20 +96,20 @@ Detalle y botones exactos: manual cortapalos.
 
 ## 2. Qué cambió
 
-### Desde fd8a962 (2026-10-08 19:27 UTC)
+### Desde 6e1f48f (2026-10-08 19:27 UTC)
 
 | fecha (UTC) | qué | evidencia |
 |---|---|---|
 | 2026-10-08 20:50 | **Reinicio del Pi.** Los cuatro servicios arrancaron solos. | `last -x`; unidades con `NRestarts=0` |
 | 2026-10-08 21:04 | OBSERVE real, 25 puntos, 30×30°, 10 s, 42.1 dB. | `data/mosaic/ALMITA-OBSERVE-20261008-21:04:06`: 25 HDF5, 0 fallidos, 15 min |
-| 2026-10-08 22:33 | **b6eca65** — RFI REF con Bias-T encendido por defecto (BL-025). | 8 archivos, +66/−8 |
+| 2026-10-08 22:33 | **1ded5c5** — RFI REF con Bias-T encendido por defecto (BL-025). | 8 archivos, +66/−8 |
 | 2026-10-08 22:35 | OBSERVE real, 25 puntos, 50×50°, 1 s, 42.1 dB, altura mínima pedida 1°. | `…20261008-22:34:35`: 25 HDF5, COMPLETED, 12 min |
-| 2026-10-12 | Revisión de estado: este brief, el backlog y el manual. `.gitignore` cubre las salidas de montura. | **7fe9c56**, solo documentación y `.gitignore` |
-| 2026-10-13 | Segunda revisión de estado. Sin cambios de código. Dos hallazgos nuevos sobre la antena B (BL-052, BL-053) y el aviso del manual ampliado. | **71af9d5**, solo documentación |
-| 2026-10-13 | **Pasada autónoma del backlog**, sin hardware. Cierra BL-041, BL-044 a BL-049, BL-051, BL-052 y BL-056; corrige el relay de la cámara; abre BL-054 y BL-055. | **7b2eefb**, **4a472ce**, **2017a14**, **bc03cc2**, **e696038**; detalle en [BACKLOG.md §1.1](BACKLOG.md) |
-| 2026-10-13 15:19 | **Reinicio de `almita-observe-api`**, una vez y sin trabajos activos. Carga b6eca65 y toda la pasada. | PID 711914, build `e696038`; comprobado con la web autenticada |
+| 2026-10-12 | Revisión de estado: este brief, el backlog y el manual. `.gitignore` cubre las salidas de montura. | **397959b**, solo documentación y `.gitignore` |
+| 2026-10-13 | Segunda revisión de estado. Sin cambios de código. Dos hallazgos nuevos sobre la antena B (BL-052, BL-053) y el aviso del manual ampliado. | **a6687a3**, solo documentación |
+| 2026-10-13 | **Pasada autónoma del backlog**, sin hardware. Cierra BL-041, BL-044 a BL-049, BL-051, BL-052 y BL-056; corrige el relay de la cámara; abre BL-054 y BL-055. | **c42bfc6**, **c1a10e1**, **80c7332**, **b261734**, **3e6a2a5**; detalle en [BACKLOG.md §1.1](BACKLOG.md) |
+| 2026-10-13 15:19 | **Reinicio de `almita-observe-api`**, una vez y sin trabajos activos. Carga 1ded5c5 y toda la pasada. | PID 711914, build `3e6a2a5`; comprobado con la web autenticada |
 
-No hubo ALIGN, CALIBRATE, gain pilot, REDUCE ni SCIENCE después de fd8a962.
+No hubo ALIGN, CALIBRATE, gain pilot, REDUCE ni SCIENCE después de 6e1f48f.
 
 **Pasada autónoma del 2026-10-13: qué cambia para quien opera**
 - **Bias-T de RFI REF encendido por defecto en todas partes:** el esquema de las especificaciones YAML
@@ -129,7 +129,7 @@ No hubo ALIGN, CALIBRATE, gain pilot, REDUCE ni SCIENCE después de fd8a962.
   evidencia, en vez de una traza.
 - Todo lo anterior está activo desde el reinicio de las 15:19 UTC (§4).
 
-**b6eca65 — Bias-T de RFI REF**
+**1ded5c5 — Bias-T de RFI REF**
 - `/api/observe/defaults` devuelve `rfi_ref.bias_tee: true` y el formulario lo sigue y lo conserva al RE-PLAN.
 - En ese commit el esquema (`observation_spec.py`) mantenía `false` por omisión; pasó a `true` el 2026-10-13 (BL-041).
 - Cargado en el servidor desde el reinicio del 2026-10-13 (§4).
@@ -149,10 +149,10 @@ Hallazgos de la revisión del 2026-10-13:
   sin autenticación). No se verificó cuáles reenvía el router (BL-040);
 - los escáneres de Internet siguen llegando a :8088 (§4).
 
-### Desde 8dfb3ab hasta fd8a962
+### Desde e994f08 hasta 6e1f48f
 
 
-Base: **8dfb3ab** (2026-10-07). Arregla el incidente del wizard con 50 Ω:
+Base: **e994f08** (2026-10-07). Arregla el incidente del wizard con 50 Ω:
 - detecta un handle USB de MAIN viejo (dispositivo re-enumerado después de iniciar `rtl_tcp`);
 - las fallas de librtlsdr anulan el ACK de sintonía;
 - las fallas se muestran en la web;
@@ -164,19 +164,19 @@ Commits posteriores, en orden. Casi todos salen de pedidos directos del operador
 
 | commit | cambio | decisión / cambio de comportamiento |
 |---|---|---|
-| 547c5b0 | Lista de trabajos | `list_jobs` ordena por `started_epoch` (lo más nuevo primero). La falla del wizard se muestra una sola vez, en su paso. |
-| c9d6316 | Cámara de montura | Rotación de la imagen persistente (0/90/180/270) en `data/runtime/mount_camera_config.json`, fijada en 180° porque la cámara está montada al revés. |
-| 4aae46f | REDUCE: elegir perfil | Explorador de archivos del **servidor**, compartido con OBSERVE (`U.mountProfileExplorer`, `console/common.js`). Los perfiles con el mismo nombre de archivo se distinguen por sesión, fecha y Hz/sps/dB. |
-| b1f9331 | OBSERVE: estado efectivo | Una sesión que terminó sola ya no aparece como RUNNING. `reconcile_observation_status` deriva `effective_state` desde la propia sesión, porque la etiqueta del orquestador solo se cierra con STOP. |
-| f4cd4c5 | Gain pilot: 404 | Las capturas reales del pilot no llegaban al servidor: la regex de rutas `_OPS_START_RE` era demasiado corta para `observe_gain_pilot_capture`. Ahora es `[a-z_]{3,40}`. Las fallas se muestran en el panel y las esperas son de 300 s. |
-| ae4242b | Gain pilot: re-plan | Con una ganancia aprobada distinta de la del plan, el botón **RE-PLAN GRID AT X dB** replanifica la grilla con esa ganancia y prepara **una** recaptura de control. Antes caía en un bucle (pilot NOT PLANNED, plan todavía en la ganancia vieja). |
-| d2efeac | MONITOR stack 3D | Altura y color con el rango completo de los datos, como la cascada. Antes, el rango 2–98 % sin recorte exageraba los picos unas 2.3 veces. Ahora hay una etiqueta con la escala en dB. |
-| 67df4a6 | Log de trabajos | REDUCE muestra el avance punto por punto (lee el `events.jsonl` del motor congelado, sin tocarlo). SCIENCE muestra etapas y bloques (tiles). Las líneas no llevan llaves para no romper el parseo del JSON final. |
-| 71e70d2 | Manual cortapalos | `docs/MANUAL_CORTAPALOS.{md,pdf}` y `scripts/build_manual_pdf.py`, enlazados desde `FIELD_RUNBOOK.md`. |
-| 4012330 | **ALIGN con SYNC** | Decisión del operador: ALIGN debe corregir, no solo medir, tanto con el Sol como con HI. Ver el detalle debajo de la tabla. |
-| 8f7ab05 | Aviso del gain pilot y etiqueta topocentric | Ver el detalle debajo de la tabla. |
+| ceacc0d | Lista de trabajos | `list_jobs` ordena por `started_epoch` (lo más nuevo primero). La falla del wizard se muestra una sola vez, en su paso. |
+| ad4b8e4 | Cámara de montura | Rotación de la imagen persistente (0/90/180/270) en `data/runtime/mount_camera_config.json`, fijada en 180° porque la cámara está montada al revés. |
+| cea84a3 | REDUCE: elegir perfil | Explorador de archivos del **servidor**, compartido con OBSERVE (`U.mountProfileExplorer`, `console/common.js`). Los perfiles con el mismo nombre de archivo se distinguen por sesión, fecha y Hz/sps/dB. |
+| 9b64b5c | OBSERVE: estado efectivo | Una sesión que terminó sola ya no aparece como RUNNING. `reconcile_observation_status` deriva `effective_state` desde la propia sesión, porque la etiqueta del orquestador solo se cierra con STOP. |
+| 6122883 | Gain pilot: 404 | Las capturas reales del pilot no llegaban al servidor: la regex de rutas `_OPS_START_RE` era demasiado corta para `observe_gain_pilot_capture`. Ahora es `[a-z_]{3,40}`. Las fallas se muestran en el panel y las esperas son de 300 s. |
+| 5804861 | Gain pilot: re-plan | Con una ganancia aprobada distinta de la del plan, el botón **RE-PLAN GRID AT X dB** replanifica la grilla con esa ganancia y prepara **una** recaptura de control. Antes caía en un bucle (pilot NOT PLANNED, plan todavía en la ganancia vieja). |
+| ecd64d8 | MONITOR stack 3D | Altura y color con el rango completo de los datos, como la cascada. Antes, el rango 2–98 % sin recorte exageraba los picos unas 2.3 veces. Ahora hay una etiqueta con la escala en dB. |
+| 1a8f961 | Log de trabajos | REDUCE muestra el avance punto por punto (lee el `events.jsonl` del motor congelado, sin tocarlo). SCIENCE muestra etapas y bloques (tiles). Las líneas no llevan llaves para no romper el parseo del JSON final. |
+| fc91115 | Manual cortapalos | `docs/MANUAL_CORTAPALOS.{md,pdf}` y `scripts/build_manual_pdf.py`, enlazados desde `FIELD_RUNBOOK.md`. |
+| 0055b07 | **ALIGN con SYNC** | Decisión del operador: ALIGN debe corregir, no solo medir, tanto con el Sol como con HI. Ver el detalle debajo de la tabla. |
+| 3813d85 | Aviso del gain pilot y etiqueta topocentric | Ver el detalle debajo de la tabla. |
 
-**4012330 — ALIGN con SYNC**
+**0055b07 — ALIGN con SYNC**
 - Hay un único camino de SYNC, `AlignmentRunner.maybe_sync` en `alignment.py`.
 - Envía SYNC solo si se cumplen las cuatro condiciones:
   1. el operador lo marcó (casilla en la web, marcada por defecto);
@@ -191,7 +191,7 @@ Commits posteriores, en orden. Casi todos salen de pedidos directos del operador
   `--no-sync`.
 - **El SYNC nunca se ha enviado a la montura real.**
 
-**8f7ab05 — Aviso del gain pilot y etiqueta topocentric**
+**3813d85 — Aviso del gain pilot y etiqueta topocentric**
 - Antes de APPROVE THIS GAIN, el gain pilot avisa si la ganancia no la cubre el perfil de QUICKLOOK. Usa el mismo
   `/validate` que el preflight. El aviso dice que el PLAN quedará BLOCKED y que REDUCE no calibrará esos puntos,
   ofrece salidas y lista los perfiles que sí sirven. Es solo un aviso; no bloquea. Caso real del 2026-10-08:
@@ -202,7 +202,7 @@ Commits posteriores, en orden. Casi todos salen de pedidos directos del operador
 Este brief (commit de sincronización) agrega `docs/PROJECT_BRIEF.md`, actualiza `docs/BACKLOG.md` y versiona
 scripts de evidencia que ya cita la documentación del producto (§6).
 
-Alcance: 33 archivos y unas 1.8 mil líneas desde 8dfb3ab (`git diff --stat 8dfb3ab HEAD`).
+Alcance: 33 archivos y unas 1.8 mil líneas desde e994f08 (`git diff --stat e994f08 HEAD`).
 
 ---
 
@@ -305,9 +305,9 @@ había trabajos ni observaciones (los dos PID de la última sesión eran proceso
 servicios corren desde el reinicio del Pi del 2026-10-08 a las 20:50:50 UTC. Las unidades instaladas en
 `/etc/systemd/system/` son idénticas a las de `systemd/` del repo.
 
-| servicio | PID | código que tiene cargado | diferencia con HEAD (el código de producto de HEAD es el de b6eca65) |
+| servicio | PID | código que tiene cargado | diferencia con HEAD (el código de producto de HEAD es el de 1ded5c5) |
 |---|---|---|---|
-| `almita-observe-api` (:8088) | 711914 | Build **`e696038`** (lo informa `/api/system/version`, resuelto al arrancar). `console/` se sirve en vivo. | Ninguna en código. Los commits posteriores de la rama solo cambian documentación. |
+| `almita-observe-api` (:8088) | 711914 | Build **`3e6a2a5`** (lo informa `/api/system/version`, resuelto al arrancar). `console/` se sirve en vivo. | Ninguna en código. Los commits posteriores de la rama solo cambian documentación. |
 | `almita-console-watcher` | 824 | `almita_console_watcher.py`, sin cambios desde el 2026-10-06 | Ninguna |
 | `almita-system-blackbox` | 679 | `almita_system_blackbox.py`, sin cambios desde el 2026-10-05 | Ninguna |
 | `rtl_tcp` | 848 | Binario del sistema: `rtl_tcp -d 00000001 -a 127.0.0.1 -p 1234 -f 1420405752 -s 2400000 -g 40.2 -T` | Ninguna; coincide con `observer_config.json` |
@@ -318,14 +318,14 @@ servicios corren desde el reinicio del Pi del 2026-10-08 a las 20:50:50 UTC. Las
 - No se reinició ningún otro servicio: `almita-console-watcher`, `almita-system-blackbox` y `rtl_tcp` no
   cambiaron, y conservan sus PID del 2026-10-08, igual que `indiserver`.
 - **Comprobado en la web autenticada tras el reinicio** (pedidos locales con las credenciales del operador):
-  - `/api/system/version` y `version.json`: build `e696038`, «HTTP (no TLS), single-user Basic authentication»;
+  - `/api/system/version` y `version.json`: build `3e6a2a5`, «HTTP (no TLS), single-user Basic authentication»;
   - las ocho páginas y `common.js` responden 200; sin credenciales o con contraseña equivocada, 401;
   - `/api/system/health`: `observe_api`, `field_console` y `console_watcher` en UP;
   - `/api/observe/defaults`: `rfi_ref.bias_tee: true`, 1420405752 Hz, 2400000 sps, 40.2 dB, altura mínima 30°;
   - cámara: con cero espectadores, el stream respondió 200 y entregó 2.1 MB en 6 s; estado STREAMING sin error;
   - gain pilot: la consulta de estado sobre una sesión sin pilot terminó con código 0 y PASS;
   - el journal del servicio no tiene errores desde el reinicio.
-- Antes del reinicio el pie decía build `fd8a962` y «HTTP (LAN, no TLS, no authentication)».
+- Antes del reinicio el pie decía build `6e1f48f` y «HTTP (LAN, no TLS, no authentication)».
 - **No comprobado en un navegador real:** las páginas se pidieron por HTTP, no se miraron renderizadas.
 - Fuera de systemd: `indiserver` en :7624, levantado por Ekos el 2026-10-08 a las 20:58. `almita-console-web`
   (la web vieja) está deshabilitada.
@@ -351,10 +351,10 @@ verificado:** cuáles de ellos reenvía el router; desde el Pi no se puede saber
 
 | qué | SHA |
 |---|---|
-| Código desplegado en `almita-observe-api` | `e6960383…` (`e696038`), el último commit que cambia código |
+| Código desplegado en `almita-observe-api` | `e6960383…` (`3e6a2a5`), el último commit que cambia código |
 | Último commit de la rama de trabajo | el de documentación más reciente; se informa al entregar cada revisión |
 
-Los commits posteriores a `e696038` solo tocan `docs/`, `FIELD_RUNBOOK.md` y el PDF del manual, así que el
+Los commits posteriores a `3e6a2a5` solo tocan `docs/`, `FIELD_RUNBOOK.md` y el PDF del manual, así que el
 servidor no necesita reinicio por ellos.
 
 ### Ramas
@@ -362,7 +362,7 @@ servidor no necesita reinicio por ellos.
 - **Repositorio:** `git@github.com:almita-radio/almita.git` (https://github.com/almita-radio/almita).
 - **Rama de trabajo:** `web-polish-v1`. El último SHA publicado antes de la pasada autónoma es
   `71af9d5e1fe04738fee0e33148ade2147f327108`. El SHA publicado con la pasada se informa al entregarla.
-- **`main`** (`origin/main` = `9161fe8`, igual que el `main` local): base común `70b4a5c`.
+- **`main`** (`origin/main` = `75154ce`, igual que el `main` local): base común `de33044`.
   - `web-polish-v1` tiene todo el producto actual: 84 commits que `main` no tenía el 2026-10-13, antes del commit
     de esta revisión.
   - `main` tiene 19 commits de documentación y sitio (licencias open hardware, `docs/hardware/` con BOM, cableado
@@ -374,7 +374,7 @@ servidor no necesita reinicio por ellos.
 - Otras ramas locales (`backlog/wizard-preview-profile-picker`, `science/abc-shared-projection-wip`,
   `web/backlog-integration`, `science-forensics-v1`): todas son ancestros de `web-polish-v1`, así que no tienen
   nada que la rama de trabajo no tenga.
-- **Servidor frente a ramas:** el proceso de :8088 corre `e696038`, el último commit con código de la rama.
+- **Servidor frente a ramas:** el proceso de :8088 corre `3e6a2a5`, el último commit con código de la rama.
   `main` no tiene nada del producto actual.
 
 ---
@@ -383,7 +383,7 @@ servidor no necesita reinicio por ellos.
 
 ### Tests automatizados
 
-**Corrida completa vigente: 2026-10-13** (14:29:35 a 15:05:39 UTC, 36 min 2 s), sobre `bc03cc2`, con
+**Corrida completa vigente: 2026-10-13** (14:29:35 a 15:05:39 UTC, 36 min 2 s), sobre `b261734`, con
 `.venv/bin/python -m pytest tests -q -p no:cacheprovider`. Se repitió la suite completa porque los cambios lo
 pedían: los fallos de BL-047 solo aparecían en corrida completa, y BL-046 exigía comprobar que ningún test
 tocara `data/`.
@@ -398,12 +398,12 @@ tocara `data/`.
 - Las dos fallas son `test_hw_hi_night_scan.py::test_blocked_without_obstime_override…` y
   `…::test_evidence_logging_complete_on_blocked_preflight`. Dependen de la hora: a las 14:40 UTC ningún objetivo
   HI era utilizable y el script terminaba con una traza. El 12, a las 23:10, pasaban. Es BL-056, corregido
-  después en `e696038`.
+  después en `3e6a2a5`.
 - La corrida guardó un listado de `data/` (archivos, tamaños y fechas, sin `data/runtime`) antes y después: ningún
   archivo nuevo, borrado ni modificado, pero cambiaron las fechas de `data/alignment`, `data/calibration` y
-  `data/IQ`. Tres suites creaban y borraban cosas ahí; corregido en `e696038`.
+  `data/IQ`. Tres suites creaban y borraban cosas ahí; corregido en `3e6a2a5`.
 
-**Corridas parciales del 2026-10-13, posteriores a la completa** (sobre `e696038`; la suite completa no se
+**Corridas parciales del 2026-10-13, posteriores a la completa** (sobre `3e6a2a5`; la suite completa no se
 repitió):
 
 | qué | resultado |
@@ -424,7 +424,7 @@ contra el instrumento.
 
 **Resultados anteriores**
 
-**Corrida completa del 2026-10-12** (23:10 a 23:43 UTC, 33 min 29 s), sobre el código de b6eca65, con
+**Corrida completa del 2026-10-12** (23:10 a 23:43 UTC, 33 min 29 s), sobre el código de 1ded5c5, con
 `.venv/bin/python -m pytest tests -q`. No usa hardware: la sintonía y RFI REF están sustituidos en
 `tests/conftest.py`.
 
@@ -438,7 +438,7 @@ Las tres fallas, vueltas a correr aisladas el mismo día (corrida parcial, 3 tes
 
 | test | en la corrida completa | aislado | causa |
 |---|---|---|---|
-| `test_sdr_tuning.py::test_no_frequency_literal_in_operational_python` | falla | **falla** | Real y determinista. fd8a962 versionó `rf_chain_characterization.py`, `rf_gain_control_test.py` y `sun_detectability_test.py`, que llevan el literal `1420405752`. BL-051. |
+| `test_sdr_tuning.py::test_no_frequency_literal_in_operational_python` | falla | **falla** | Real y determinista. 6e1f48f versionó `rf_chain_characterization.py`, `rf_gain_control_test.py` y `sun_detectability_test.py`, que llevan el literal `1420405752`. BL-051. |
 | `test_quicklook_live.py::test_run_exits_on_its_own_once_capture_reports_the_session_ended` | falla | pasa | Depende del orden: otro test deja `quicklook_live.STOP_REQUESTED` activado. BL-047. |
 | `test_web_frontend.py::test_field_console_left_open_for_30_minutes…` | falla | pasa | Sensible al reloj con el Pi cargado. Ya conocida. BL-047. |
 
@@ -563,11 +563,11 @@ scripts personales, siguen fuera de Git y la regla de BL-051 solo mira los versi
   headless.
 - Está enlazado al inicio de `FIELD_RUNBOOK.md`.
 - Revisado el 2026-10-12 contra el código, la web y `data/`. Cambios:
-  - la versión del encabezado, que citaba `67df4a6` y un servidor arrancado a las 00:41;
+  - la versión del encabezado, que citaba `1a8f961` y un servidor arrancado a las 00:41;
   - la altura mínima por defecto: la web rellena 30°, no 10°;
   - el Bias-T de RFI REF: evidencia de las seis sesiones, y el aviso sobre las especificaciones YAML;
   - las sesiones de 25 puntos del 2026-10-08.
-- Revisado de nuevo el 2026-10-13. Las referencias de versión seguían vigentes (`b6eca65` es el último commit
+- Revisado de nuevo el 2026-10-13. Las referencias de versión seguían vigentes (`1ded5c5` es el último commit
   con código de producto). Cambios: el aviso sobre el plan de forensics (BL-052), la nota sobre el filtro notch
   FM de la antena B (BL-053) y la fecha de revisión. PDF regenerado.
 - **§14, «Pruebas de validación para el operador»** (2026-10-13): STOP OBSERVATION, STOP CURRENT STEP, ALIGN
